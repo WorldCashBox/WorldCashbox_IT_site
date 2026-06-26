@@ -14,10 +14,10 @@ import SectionShell from '@/components/ui/SectionShell.astro';
       {
         STEPS.map((step) => (
           <li class="card-surface list-none" data-reveal>
-            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-400/15 text-lg font-bold text-brand-300">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-lg font-bold text-brand-600">
               {step.number}
             </span>
-            <h3 class="mt-4 text-lg font-semibold text-white">{step.title}</h3>
+            <h3 class="mt-4 text-lg font-semibold text-text-primary">{step.title}</h3>
             <p class="mt-2 text-sm text-text-secondary">{step.description}</p>
           </li>
         ))

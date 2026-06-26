@@ -60,23 +60,23 @@ const articleSchema = {
         {entry.data.industry && (
           <p class="text-sm text-text-muted">{entry.data.industry}</p>
         )}
-        <h1 class="mt-2 text-4xl font-bold text-white">{entry.data.title}</h1>
+        <h1 class="mt-2 text-4xl font-bold text-text-primary">{entry.data.title}</h1>
 
         <div class="mt-8 space-y-4 text-lg text-text-secondary">
-          <p><strong class="text-white">Задача:</strong> {entry.data.task}</p>
-          <p><strong class="text-white">Решение:</strong> {entry.data.solution}</p>
+          <p><strong class="text-text-primary">Задача:</strong> {entry.data.task}</p>
+          <p><strong class="text-text-primary">Решение:</strong> {entry.data.solution}</p>
         </div>
 
         {
           projectMeta && (
-            <div class="mt-8 rounded-xl border border-white/8 bg-surface-900/50 p-6">
+            <div class="mt-8 rounded-xl border border-gray-200 bg-brand-50/50 p-6">
               <p class="text-sm leading-relaxed text-text-secondary">
                 <span>{projectMeta.before}</span>
-                <span class="mx-2 text-brand-400/60" aria-hidden="true">→</span>
+                <span class="mx-2 text-brand-500/60" aria-hidden="true">→</span>
                 <span>{projectMeta.after}</span>
               </p>
               <p class="mt-4 text-sm text-text-muted">
-                <span class="font-medium text-white">{projectMeta.metric}</span>
+                <span class="font-medium text-text-primary">{projectMeta.metric}</span>
                 {' '}
                 {projectMeta.metricLabel}
               </p>
@@ -85,12 +85,12 @@ const articleSchema = {
         }
 
         <section class="mt-10">
-          <h2 class="text-2xl font-semibold text-white">Что сделали</h2>
+          <h2 class="text-2xl font-semibold text-text-primary">Что сделали</h2>
           <ul class="mt-4 space-y-3">
             {
               entry.data.deliverables.map((item) => (
                 <li class="flex items-start gap-3 text-text-secondary">
-                  <CheckCircle2 class="mt-1 shrink-0 text-brand-400" size={18} aria-hidden="true" />
+                  <CheckCircle2 class="mt-1 shrink-0 text-brand-500" size={18} aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))
@@ -99,12 +99,12 @@ const articleSchema = {
         </section>
 
         <section class="mt-10">
-          <h2 class="text-2xl font-semibold text-white">Результат</h2>
+          <h2 class="text-2xl font-semibold text-text-primary">Результат</h2>
           <ul class="mt-4 space-y-3">
             {
               entry.data.results.map((item) => (
                 <li class="flex items-start gap-3 text-text-secondary">
-                  <CheckCircle2 class="mt-1 shrink-0 text-brand-400" size={18} aria-hidden="true" />
+                  <CheckCircle2 class="mt-1 shrink-0 text-brand-500" size={18} aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))

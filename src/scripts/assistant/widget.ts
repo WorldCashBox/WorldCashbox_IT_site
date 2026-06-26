@@ -1,6 +1,7 @@
 import { fetchSuggestions, sendMessage, type AssistantSuggestion } from '@/scripts/assistant/api';
 import { AssistantAudio } from '@/scripts/assistant/audio';
 import type { AssistantAvatar } from '@/scripts/assistant/avatar';
+import { initHeroDirectionsGuide } from '@/scripts/assistant/hero-guide';
 import { initAssistantShell } from '@/scripts/assistant/shell-animation';
 import type { Mood } from '@/scripts/assistant/visemes';
 
@@ -282,7 +283,15 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       renderSuggestions();
     });
 
+  const cleanupHeroGuide = initHeroDirectionsGuide({
+    root,
+    audio,
+    ensureAvatar,
+    isPanelOpen: () => opened,
+  });
+
   return () => {
+    cleanupHeroGuide();
     clearThinkingTimer();
     audio.stop();
     avatar?.dispose();

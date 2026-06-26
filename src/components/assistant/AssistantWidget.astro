@@ -3,6 +3,8 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
 ---
 
 <div id="assistant-root" class="assistant-root" aria-live="polite">
+  <p id="assistant-hero-hint" class="assistant-hero-hint" hidden aria-live="polite"></p>
+
   <div id="assistant-shell" class="assistant-shell" data-state="closed">
     <button
       type="button"
@@ -97,22 +99,83 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     font-family: var(--font-sans);
   }
 
+  .assistant-hero-hint {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.75rem);
+    z-index: 5;
+    width: min(15.5rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.75rem 0.875rem;
+    border-radius: 1rem 1rem 0.35rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-text-primary);
+    text-wrap: pretty;
+    background: #ffffff;
+    border: 1px solid rgb(var(--accent-rgb) / 0.28);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.04) inset,
+      0 12px 32px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+    pointer-events: none;
+    transition:
+      opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+      visibility 0.35s ease;
+    visibility: hidden;
+  }
+
+  .assistant-hero-hint.is-visible {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  .assistant-hero-hint[hidden] {
+    display: block;
+  }
+
+  .assistant-root--guiding .assistant-toggle {
+    box-shadow:
+      0 0 0 1px rgba(163, 230, 53, 0.45),
+      0 0 24px rgb(var(--accent-rgb) / 0.28);
+  }
+
+  .assistant-toggle[data-speaking='true'] .assistant-toggle__icon {
+    animation: assistant-speaking-pulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes assistant-speaking-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 rgba(163, 230, 53, 0));
+    }
+    50% {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 6px rgba(163, 230, 53, 0.55));
+    }
+  }
+
   .assistant-shell {
     position: relative;
     overflow: hidden;
     transform-origin: bottom right;
-    border: 1px solid rgba(41, 182, 246, 0.28);
-    background: linear-gradient(160deg, rgba(17, 24, 39, 0.98), rgba(12, 12, 19, 0.99));
+    border: 1px solid rgb(var(--accent-rgb) / 0.28);
+    background: #ffffff;
     box-shadow:
       var(--shadow-glow),
-      0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-      0 18px 48px rgba(0, 0, 0, 0.42);
+      0 0 0 1px rgba(0, 0, 0, 0.04) inset,
+      0 18px 48px rgba(0, 0, 0, 0.12);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
 
   .assistant-shell[data-state='open'] {
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(0, 0, 0, 0.08);
     box-shadow: var(--shadow-card-hover);
   }
 
@@ -163,7 +226,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   }
 
   .assistant-toggle__icon {
-    color: var(--color-brand-300);
+    color: var(--color-brand-600);
     flex-shrink: 0;
   }
 
@@ -210,7 +273,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     justify-content: space-between;
     gap: 0.75rem;
     padding: 1rem 1rem 0.75rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     flex-shrink: 0;
   }
 
@@ -220,7 +283,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-brand-300);
+    color: var(--color-brand-600);
   }
 
   .assistant-title {
@@ -266,7 +329,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
 
   .assistant-status-pill[data-state='idle'] {
     background: rgba(34, 197, 94, 0.14);
-    color: #86efac;
+    color: #4ade80;
   }
 
   .assistant-status-pill[data-state='thinking'] {
@@ -275,8 +338,8 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   }
 
   .assistant-status-pill[data-state='speaking'] {
-    background: rgba(41, 182, 246, 0.16);
-    color: var(--color-brand-200);
+    background: rgb(var(--accent-rgb) / 0.16);
+    color: var(--color-brand-700);
   }
 
   .assistant-close {
@@ -285,9 +348,9 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     justify-content: center;
     min-width: 2.25rem;
     min-height: 2.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 0.625rem;
-    background: rgba(255, 255, 255, 0.04);
+    background: #f9fafb;
     color: var(--color-text-secondary);
     cursor: pointer;
     transition:
@@ -297,9 +360,9 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   }
 
   .assistant-close:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: #f3f4f6;
     color: var(--color-text-primary);
-    border-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(0, 0, 0, 0.12);
   }
 
   .assistant-close:focus-visible {
@@ -313,16 +376,16 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     margin: 0.75rem 0.75rem 0;
     overflow: hidden;
     border-radius: 1rem;
-    border: 1px solid rgba(41, 182, 246, 0.18);
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(0, 0, 0, 0.88));
-    box-shadow: 0 0 0 1px rgba(41, 182, 246, 0.06) inset;
+    border: 1px solid rgb(var(--accent-rgb) / 0.18);
+    background: linear-gradient(180deg, #f7fee7, #ecfccb);
+    box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.06) inset;
     flex-shrink: 0;
   }
 
   .assistant-avatar-glow {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 18%, rgba(66, 164, 255, 0.22), transparent 58%);
+    background: radial-gradient(circle at 50% 18%, rgb(var(--accent-rgb) / 0.18), transparent 58%);
     pointer-events: none;
   }
 
@@ -344,7 +407,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     justify-content: center;
     font-size: 0.8125rem;
     color: var(--color-text-muted);
-    background: rgba(12, 12, 19, 0.72);
+    background: rgba(255, 255, 255, 0.85);
     backdrop-filter: blur(4px);
   }
 
@@ -391,16 +454,16 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
 
   .assistant-message--bot {
     align-self: flex-start;
-    background: rgba(255, 255, 255, 0.06);
+    background: #f3f4f6;
     color: var(--color-text-secondary);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.06);
   }
 
   .assistant-message--user {
     align-self: flex-end;
-    background: rgba(41, 182, 246, 0.16);
+    background: rgb(var(--accent-rgb) / 0.12);
     color: var(--color-text-primary);
-    border: 1px solid rgba(41, 182, 246, 0.22);
+    border: 1px solid rgb(var(--accent-rgb) / 0.22);
   }
 
   .assistant-suggestions-wrap {
@@ -431,9 +494,9 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   .assistant-chip {
     min-height: 2rem;
     padding: 0.375rem 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.1);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
+    background: #ffffff;
     color: var(--color-text-secondary);
     font-size: 0.75rem;
     font-weight: 500;
@@ -447,8 +510,8 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   }
 
   .assistant-chip:hover:not(:disabled) {
-    background: rgba(41, 182, 246, 0.1);
-    border-color: rgba(41, 182, 246, 0.28);
+    background: rgb(var(--accent-rgb) / 0.1);
+    border-color: rgb(var(--accent-rgb) / 0.28);
     color: var(--color-text-primary);
     transform: translateY(-1px);
   }
@@ -475,8 +538,8 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.75rem 1rem 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    background: #f9fafb;
     flex-shrink: 0;
   }
 
@@ -490,9 +553,9 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     width: 100%;
     min-height: 2.75rem;
     padding: 0.625rem 0.875rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.12);
     border-radius: 0.75rem;
-    background: rgba(255, 255, 255, 0.04);
+    background: #ffffff;
     color: var(--color-text-primary);
     font-size: 0.875rem;
     transition:
@@ -506,12 +569,12 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
 
   .assistant-input:focus {
     outline: none;
-    border-color: rgba(41, 182, 246, 0.45);
-    background: rgba(255, 255, 255, 0.06);
+    border-color: rgb(var(--accent-rgb) / 0.45);
+    background: #ffffff;
   }
 
   .assistant-input:focus-visible {
-    box-shadow: 0 0 0 2px rgba(41, 182, 246, 0.25);
+    box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.25);
   }
 
   .assistant-input:disabled {
@@ -543,7 +606,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   }
 
   .assistant-send:focus-visible {
-    outline: 2px solid var(--color-brand-300);
+    outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
   }
 
@@ -560,7 +623,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     gap: 0.375rem;
     min-height: 2.25rem;
     padding: 0.375rem 0.625rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.08);
     border-radius: 0.625rem;
     background: transparent;
     color: var(--color-text-muted);
@@ -574,7 +637,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
   }
 
   .assistant-voice:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: #f3f4f6;
     color: var(--color-text-secondary);
   }
 
@@ -585,7 +648,7 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
 
   .assistant-voice[aria-pressed='false'] {
     color: var(--color-text-muted);
-    border-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(0, 0, 0, 0.08);
   }
 
   .assistant-voice[aria-pressed='false'] .assistant-voice__on {
@@ -612,6 +675,11 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     .assistant-root {
       right: max(0.75rem, env(safe-area-inset-right, 0px));
       bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .assistant-hero-hint {
+      width: min(16rem, calc(100vw - 1.5rem));
+      border-radius: 1rem 1rem 1rem 0.35rem;
     }
 
     .assistant-root.assistant-root--open {
@@ -660,11 +728,13 @@ import { MessageCircle, Send, Volume2, VolumeX, X } from '@lucide/astro';
     .assistant-panel,
     .assistant-chip,
     .assistant-send,
-    .assistant-close {
+    .assistant-close,
+    .assistant-hero-hint {
       transition: none !important;
     }
 
-    .assistant-message {
+    .assistant-message,
+    .assistant-toggle[data-speaking='true'] .assistant-toggle__icon {
       animation: none;
     }
   }

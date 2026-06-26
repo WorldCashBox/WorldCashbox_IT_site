@@ -13,7 +13,7 @@ const icons = {
 };
 ---
 
-<SectionShell id="about" class="bg-surface-900/30">
+<SectionShell id="about" class="section-alt">
   <div class="container-page relative z-[1]">
     <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
       <div class="photo-frame aspect-[4/3] lg:aspect-auto lg:min-h-[420px]" data-reveal>
@@ -26,7 +26,7 @@ const icons = {
           decoding="async"
         />
         <div
-          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/20 to-transparent"
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
           aria-hidden="true"
         ></div>
         <p class="absolute bottom-5 left-5 right-5 text-lg font-semibold text-white md:text-xl">
@@ -37,7 +37,7 @@ const icons = {
       <div data-reveal>
         <h2 class="section-title">Кто мы такие</h2>
         <p class="section-subtitle mt-4">
-          <strong class="text-white">WorldCashbox</strong> — команда разработчиков и интеграторов: внедряем CRM и сторонние системы, пишем сайты, ботов, ИИ-сервисы и интеграции. Не только настраиваем — дорабатываем и создаём с нуля. Работаем с компаниями по всей России.
+          <strong class="text-text-primary">WorldCashbox</strong> — команда разработчиков и интеграторов: внедряем CRM и сторонние системы, пишем сайты, ботов, ИИ-сервисы и интеграции. Не только настраиваем — дорабатываем и создаём с нуля. Работаем с компаниями по всей России.
         </p>
         <ul class="mt-6 space-y-3 text-text-secondary">
           <li class="flex items-start gap-3">
@@ -53,14 +53,14 @@ const icons = {
             <span>Офис во Владивостоке, проекты по всей России — очно, онлайн и на поддержке</span>
           </li>
         </ul>
-        <div class="mt-6 inline-flex items-center gap-3 rounded-xl bg-white/[0.04] px-4 py-3" style="box-shadow: 0 0 0 1px rgba(255,255,255,0.08)">
+        <div class="mt-6 inline-flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
           <img
             src="/images/partners/bitrix24.jpg"
             alt="Bitrix24"
             width="88"
             height="32"
             class="h-8 w-auto rounded"
-            style="outline: 1px solid rgba(255,255,255,0.1); outline-offset: -1px"
+            style="outline: 1px solid rgba(0,0,0,0.06); outline-offset: -1px"
             loading="lazy"
           />
           <span class="text-sm text-text-muted">Партнёр Bitrix24 · полный цикл внедрения</span>
@@ -75,7 +75,7 @@ const icons = {
     <div class="mb-12 text-center" data-reveal>
       <h2 class="section-title">Что мы делаем</h2>
       <p class="section-subtitle mx-auto">
-        Внедряем, разрабатываем и интегрируем — <a href="/services" class="text-brand-300 hover:underline">все услуги</a>
+        Внедряем, разрабатываем и интегрируем — <a href="/services" class="text-brand-600 hover:underline">все услуги</a>
       </p>
     </div>
 
@@ -86,12 +86,12 @@ const icons = {
           return (
             <article id={`service-${service.id}`} class="card-surface scroll-mt-24" data-reveal>
               <a href={service.href} class="block">
-                <div class="mb-4 inline-flex rounded-lg bg-brand-400/10 p-3 text-brand-300">
+                <div class="mb-4 inline-flex rounded-lg bg-brand-50 p-3 text-brand-600">
                   <Icon size={24} aria-hidden="true" />
                 </div>
-                <h3 class="text-xl font-semibold text-white">{service.title}</h3>
+                <h3 class="text-xl font-semibold text-text-primary">{service.title}</h3>
                 <p class="mt-3 text-text-secondary">{service.description}</p>
-                <span class="mt-4 inline-flex text-sm font-medium text-brand-300">Подробнее →</span>
+                <span class="mt-4 inline-flex text-sm font-medium text-brand-600">Подробнее →</span>
               </a>
             </article>
           );
@@ -101,7 +101,7 @@ const icons = {
   </div>
 </SectionShell>
 
-<SectionShell class="bg-surface-900/30">
+<SectionShell class="section-alt">
   <div class="container-page relative z-[1] text-center" data-reveal>
     <h2 class="section-title">Есть задача — разберёмся</h2>
     <p class="section-subtitle mx-auto">

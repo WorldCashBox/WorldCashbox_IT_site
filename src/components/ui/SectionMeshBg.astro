@@ -30,16 +30,16 @@ const { class: className = '', variant = 'default' } = Astro.props;
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(ellipse 75% 55% at 50% -5%, rgba(41, 182, 246, 0.12), transparent 62%),
-      radial-gradient(ellipse 45% 35% at 88% 45%, rgba(3, 155, 229, 0.06), transparent 55%);
+      radial-gradient(ellipse 75% 55% at 50% -5%, rgb(var(--accent-rgb) / 0.1), transparent 62%),
+      radial-gradient(ellipse 45% 35% at 88% 45%, rgb(var(--accent-strong-rgb) / 0.05), transparent 55%);
   }
 
   .section-mesh-bg__grid {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(41, 182, 246, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(41, 182, 246, 0.04) 1px, transparent 1px);
+      linear-gradient(rgb(var(--accent-rgb) / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--accent-rgb) / 0.04) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 5%, transparent 70%);
     -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 5%, transparent 70%);
@@ -52,14 +52,14 @@ const { class: className = '', variant = 'default' } = Astro.props;
     opacity: var(--spot-opacity, 0);
     background: radial-gradient(
       circle 280px at var(--spot-x, 50%) var(--spot-y, 40%),
-      rgba(41, 182, 246, 0.12),
+      rgb(var(--accent-rgb) / 0.1),
       transparent 68%
     );
     transition: opacity 0.25s ease;
   }
 
   .section-mesh-bg--subtle .section-mesh-bg__wash {
-    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(41, 182, 246, 0.08), transparent 65%);
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgb(var(--accent-rgb) / 0.07), transparent 65%);
   }
 
   .section-mesh-bg--subtle .section-mesh-bg__grid {

@@ -5,7 +5,7 @@ import { INDUSTRY_SLUGS, INDUSTRY_PAGES } from '@/data/industries';
 const preview = INDUSTRY_SLUGS.slice(0, 3).map((slug) => INDUSTRY_PAGES[slug]);
 ---
 
-<SectionShell id="industries-preview" class="bg-surface-900/30">
+<SectionShell id="industries-preview" class="section-alt">
   <div class="container-page relative z-[1]">
     <div class="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div data-reveal>
@@ -24,7 +24,7 @@ const preview = INDUSTRY_SLUGS.slice(0, 3).map((slug) => INDUSTRY_PAGES[slug]);
             data-reveal
           >
             {item.emoji && <span class="text-2xl" aria-hidden="true">{item.emoji}</span>}
-            <h3 class="mt-2 font-semibold text-white">{item.navLabel}</h3>
+            <h3 class="mt-2 font-semibold text-text-primary">{item.navLabel}</h3>
             <p class="mt-2 text-sm text-text-muted line-clamp-2">{item.subtitle}</p>
           </a>
         ))

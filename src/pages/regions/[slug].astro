@@ -65,7 +65,7 @@ const schemaGraph = [
 >
   <LandingPage landing={landing} section="regions" />
 
-  <SectionShell class="bg-surface-900/30">
+  <SectionShell class="section-alt">
     <div class="container-page relative z-[1]">
       <div class="grid gap-10 lg:grid-cols-2">
         <div data-reveal>
@@ -73,22 +73,22 @@ const schemaGraph = [
           <ul class="mt-6 space-y-3 text-text-secondary">
             <li>{SITE.address.locality}, {SITE.address.street}, {SITE.localBrand.office}</li>
             <li>
-              <a href={`tel:${SITE.phone}`} class="text-brand-300 hover:underline">{SITE.phoneDisplay}</a>
+              <a href={`tel:${SITE.phone}`} class="text-brand-600 hover:underline">{SITE.phoneDisplay}</a>
             </li>
             <li>
               IT и CRM:{' '}
-              <a href={`mailto:${SITE.email}`} class="text-brand-300 hover:underline">{SITE.email}</a>
+              <a href={`mailto:${SITE.email}`} class="text-brand-600 hover:underline">{SITE.email}</a>
             </li>
             <li>
               Кассы и оборудование:{' '}
-              <a href={`mailto:${SITE.localBrand.email}`} class="text-brand-300 hover:underline">
+              <a href={`mailto:${SITE.localBrand.email}`} class="text-brand-600 hover:underline">
                 {SITE.localBrand.email}
               </a>
             </li>
           </ul>
         </div>
         <div class="card-surface" data-reveal>
-          <h3 class="text-lg font-semibold text-white">Кассы и каталог оборудования</h3>
+          <h3 class="text-lg font-semibold text-text-primary">Кассы и каталог оборудования</h3>
           <p class="mt-3 text-text-secondary">
             POS-терминалы, маркировка, iiko и товароучёт для точек во Владивостоке — на отдельном сайте
             с каталогом и акциями.

@@ -30,7 +30,7 @@ const projects = await getCollection('projects-websites');
         {
           projects.map((project) => (
             <article class="card-surface flex flex-col">
-              <h2 class="text-xl font-semibold text-white">{project.data.title}</h2>
+              <h2 class="text-xl font-semibold text-text-primary">{project.data.title}</h2>
               <p class="mt-2 flex-1 text-text-secondary">{project.data.description}</p>
               <a
                 href={project.data.url}

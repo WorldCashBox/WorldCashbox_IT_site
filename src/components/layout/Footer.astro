@@ -1,34 +1,22 @@
 ---
 import { SITE } from '@/data/site';
+import Logo from '@/components/ui/Logo.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-white/5 bg-surface-900">
+<footer class="border-t border-gray-800 bg-gray-900 text-white">
   <div class="container-page section-padding pb-8">
     <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
       <div>
-        <a href="/" class="mb-4 inline-flex items-center gap-3">
-          <img
-            src="/favicon-32.png"
-            alt=""
-            width="32"
-            height="32"
-            class="h-8 w-8 object-contain"
-            loading="lazy"
-            aria-hidden="true"
-          />
-          <span class="bg-gradient-to-r from-brand-400 to-white bg-clip-text text-base font-extrabold tracking-tight text-transparent">
-            WorldCashbox
-          </span>
-        </a>
-        <p class="text-sm text-text-muted">
+        <Logo variant="footer" class="mb-4" />
+        <p class="text-sm text-gray-400">
           Разработка, CRM, сайты, боты, ИИ и интеграции — по всей России.
         </p>
       </div>
 
       <div>
         <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Навигация</h2>
-        <ul class="space-y-2 text-sm text-text-secondary">
+        <ul class="space-y-2 text-sm text-gray-400">
           <li><a href="/services" class="hover:text-brand-300">Услуги</a></li>
           <li><a href="/services/amocrm" class="hover:text-brand-300">amoCRM</a></li>
           <li><a href="/services/iiko" class="hover:text-brand-300">iiko</a></li>
@@ -47,7 +35,7 @@ const year = new Date().getFullYear();
 
       <div>
         <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Контакты</h2>
-        <ul class="space-y-2 text-sm text-text-secondary">
+        <ul class="space-y-2 text-sm text-gray-400">
           <li>{SITE.address.locality}, {SITE.address.street}, {SITE.localBrand.office}</li>
           <li><a href={`tel:${SITE.phone}`} class="hover:text-brand-300">{SITE.phoneDisplay}</a></li>
           <li><a href={`mailto:${SITE.email}`} class="hover:text-brand-300">{SITE.email}</a></li>
@@ -56,7 +44,7 @@ const year = new Date().getFullYear();
 
       <div>
         <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Экосистема</h2>
-        <p class="text-sm text-text-muted">
+        <p class="text-sm text-gray-400">
           Другие продукты и сервисы автоматизации — на сайте{' '}
           <a href={SITE.parentBrand.url} class="text-brand-300 hover:underline" target="_blank" rel="noopener noreferrer">
             {SITE.parentBrand.name}
@@ -65,7 +53,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
 
-    <div class="mt-10 border-t border-white/5 pt-6 text-center text-sm text-text-muted">
+    <div class="mt-10 border-t border-gray-800 pt-6 text-center text-sm text-gray-400">
       © {year} {SITE.name}. Все права защищены.
     </div>
   </div>

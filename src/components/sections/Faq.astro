@@ -4,7 +4,7 @@ import SectionShell from '@/components/ui/SectionShell.astro';
 import { ChevronDown } from '@lucide/astro';
 ---
 
-<SectionShell id="faq" class="bg-surface-900/30">
+<SectionShell id="faq" class="section-alt">
   <div class="container-page relative z-[1]">
     <div class="mb-12 text-center" data-reveal>
       <h2 class="section-title">Частые вопросы</h2>
@@ -13,14 +13,14 @@ import { ChevronDown } from '@lucide/astro';
       </p>
     </div>
 
-    <div class="mx-auto max-w-3xl divide-y divide-white/8 rounded-2xl border border-white/8 bg-surface-900/40">
+    <div class="faq-panel mx-auto max-w-3xl divide-y divide-gray-200 rounded-2xl border">
       {
         FAQ_ITEMS.map((item) => (
           <details class="group px-6 py-1" data-reveal>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-semibold text-white marker:content-none [&::-webkit-details-marker]:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-semibold text-text-primary marker:content-none [&::-webkit-details-marker]:hidden">
               <span>{item.question}</span>
               <ChevronDown
-                class="shrink-0 text-brand-400 transition-transform duration-200 group-open:rotate-180"
+                class="shrink-0 text-brand-500 transition-transform duration-200 group-open:rotate-180"
                 size={20}
                 aria-hidden="true"
               />

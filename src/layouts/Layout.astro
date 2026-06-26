@@ -27,7 +27,18 @@ const props = Astro.props;
   <head>
     <Meta {...props} />
     <JsonLd type={props.schemaType} data={props.schema} />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline>
+      (function () {
+        var key = 'wcb-theme';
+        var theme = localStorage.getItem(key);
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        document.documentElement.classList.add('js');
+      })();
+    </script>
   </head>
   <body class="relative">
     <CustomCursor />
@@ -47,6 +58,7 @@ const props = Astro.props;
 <script>
   import '@/scripts/reveal.ts';
   import '@/scripts/spotlight-cursor.ts';
+  import '@/scripts/theme.ts';
 </script>
 
 <style is:global>

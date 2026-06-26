@@ -55,14 +55,18 @@ export const PROOF_STATS = [
 ] as const;
 
 export const HERO_DIRECTIONS = [
-  { label: 'CRM', href: '/services/crm' },
-  { label: 'Bitrix24', href: '/services/bitrix24' },
-  { label: 'Разработка', href: '/services/development' },
-  { label: 'Сайты', href: '/services/websites' },
-  { label: 'Боты', href: '/services/bots' },
-  { label: 'ИИ', href: '/services/ai' },
-  { label: 'Интеграции', href: '/services/integrations' },
+  { label: 'CRM', href: '/services/crm', hint: 'Воронки, лиды и автоматизация продаж' },
+  { label: 'Bitrix24', href: '/services/bitrix24', hint: 'Внедрение и настройка под ключ' },
+  { label: 'Разработка', href: '/services/development', hint: 'Веб-приложения и внутренние системы' },
+  { label: 'Сайты', href: '/services/websites', hint: 'Лендинги, корпоративные сайты, каталоги' },
+  { label: 'Боты', href: '/services/bots', hint: 'Telegram, WhatsApp и чат-боты' },
+  { label: 'ИИ', href: '/services/ai', hint: 'Ассистенты, аналитика и автоматизация' },
+  { label: 'Интеграции', href: '/services/integrations', hint: '1С, API, платёжки и CRM-связки' },
 ] as const;
+
+export function heroDirectionId(href: string): string {
+  return href.split('/').filter(Boolean).pop() ?? href;
+}
 
 /** Короткие подписи для плавающих блоков в hero */
 export const MAGNETIC_BOX_LABELS = [

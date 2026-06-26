@@ -1,0 +1,92 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-pressed="false"
+  aria-label="Включить тёмную тему"
+  title="Тёмная тема"
+>
+  <span class="theme-toggle__icons" aria-hidden="true">
+    <Sun class="theme-toggle__icon theme-toggle__icon--sun" data-theme-icon="sun" size={18} stroke-width={2} />
+    <Moon class="theme-toggle__icon theme-toggle__icon--moon" data-theme-icon="moon" size={18} stroke-width={2} />
+  </span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--theme-toggle-border);
+    border-radius: 0.625rem;
+    background: var(--theme-toggle-bg);
+    color: var(--theme-toggle-color);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.25s ease;
+  }
+
+  .theme-toggle:hover {
+    background: var(--theme-toggle-bg-hover);
+    color: var(--theme-toggle-color-hover);
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.12);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.94);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .theme-toggle__icons {
+    position: relative;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .theme-toggle__icon {
+    position: absolute;
+    inset: 0;
+    transition:
+      transform 0.85s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-toggle__icon--sun {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .theme-toggle__icon--moon {
+    opacity: 0;
+    transform: rotate(80deg) scale(0.35);
+  }
+
+  .theme-toggle.is-dark .theme-toggle__icon--sun {
+    opacity: 0;
+    transform: rotate(-80deg) scale(0.35);
+  }
+
+  .theme-toggle.is-dark .theme-toggle__icon--moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  html.theme-transitioning .theme-toggle {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.14);
+  }
+</style>
