@@ -1,0 +1,64 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown>;
+  schemaType?: 'LocalBusiness' | 'Article' | 'BreadcrumbList';
+}
+
+import '@/styles/global.css';
+import Meta from '@/components/seo/Meta.astro';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import CookieBanner from '@/components/ui/CookieBanner.astro';
+import CustomCursor from '@/components/ui/CustomCursor.astro';
+import AssistantWidget from '@/components/assistant/AssistantWidget.astro';
+
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <Meta {...props} />
+    <JsonLd type={props.schemaType} data={props.schema} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body class="relative">
+    <CustomCursor />
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:text-white">
+      Перейти к содержимому
+    </a>
+    <Header />
+    <main id="main-content" class="relative z-[1]">
+      <slot />
+    </main>
+    <Footer />
+    <CookieBanner />
+    <AssistantWidget />
+  </body>
+</html>
+
+<script>
+  import '@/scripts/reveal.ts';
+  import '@/scripts/spotlight-cursor.ts';
+</script>
+
+<style is:global>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Contact from '@/components/sections/Contact.astro';
+import { INDUSTRY_PAGES, INDUSTRY_GROUPS } from '@/data/industries';
+import { SITE } from '@/data/site';
+---
+
+<Layout
+  title="Решения по отраслям — WorldCashbox"
+  description="Автоматизация для общепита, розницы, услуг, e-commerce и EdTech по всей России. CRM, 1С, интеграции и разработка — опыт WorldCashbox 10+ лет."
+  canonical={`${SITE.url}/industries`}
+>
+  <section class="section-padding">
+    <div class="container-page">
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Отрасли' }]} />
+
+      <h1 class="hero-title hero-title--hub">
+        Решения<br />
+        <span class="hero-title__accent">для вашего бизнеса</span>
+      </h1>
+      <p class="section-subtitle max-w-3xl">
+        Подбираем CRM, интеграции и разработку под отрасль — от ресторана и магазина до онлайн-школы.
+        Опыт автоматизации более 10 лет, проекты по всей России.
+      </p>
+
+      <div class="mt-8">
+        <a href="#contact" class="btn-primary-glow">Получить консультацию</a>
+      </div>
+
+      <div class="mt-14 space-y-14">
+        {
+          INDUSTRY_GROUPS.map((group) => (
+            <section data-reveal>
+              <div class="mb-8">
+                <h2 class="text-2xl font-bold tracking-tight text-white">{group.title}</h2>
+                <p class="mt-2 text-text-secondary">{group.subtitle}</p>
+              </div>
+              <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {group.slugs.map((slug) => {
+                  const item = INDUSTRY_PAGES[slug];
+                  if (!item) return null;
+                  return (
+                    <a
+                      href={`/industries/${item.slug}`}
+                      class="card-surface group block transition-transform hover:-translate-y-1"
+                      aria-label={`${item.navLabel} — подробнее`}
+                    >
+                      {item.emoji && (
+                        <span class="text-3xl" aria-hidden="true">{item.emoji}</span>
+                      )}
+                      <h3 class="mt-3 text-xl font-semibold text-white group-hover:text-brand-300">
+                        {item.navLabel}
+                      </h3>
+                      <p class="mt-3 text-sm text-text-secondary">{item.subtitle}</p>
+                      <span class="mt-4 inline-flex text-sm font-medium text-brand-300">Подробнее →</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          ))
+        }
+      </div>
+
+      <div class="mt-14 rounded-2xl border border-white/8 bg-surface-900/40 p-8 text-center" data-reveal>
+        <p class="text-text-secondary">
+          Нужны кассы, маркировка или оснащение точки? Смотрите также каталог и услуги на{' '}
+          <a
+            href="https://www.worldcashboxvl.ru"
+            class="text-brand-300 hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            worldcashboxvl.ru
+          </a>
+          — оборудование и товароучёт для Владивостока и региона.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <Contact source="Хаб: Отрасли" />
+</Layout>

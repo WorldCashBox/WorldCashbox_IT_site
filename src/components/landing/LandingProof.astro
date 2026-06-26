@@ -1,0 +1,92 @@
+---
+import { PROOF_STATS } from '@/data/site';
+---
+
+<div class="landing-proof">
+  <ul class="landing-proof__grid" role="list">
+    {
+      PROOF_STATS.map((stat) => (
+        <li class="landing-proof__item list-none">
+          <p class="landing-proof__value tabular-nums">{stat.value}</p>
+          <p class="landing-proof__label text-pretty">{stat.label}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .landing-proof {
+    position: relative;
+    margin-top: 3rem;
+    max-width: 48rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 2rem;
+  }
+
+  .landing-proof::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(41, 182, 246, 0.28) 50%, transparent);
+  }
+
+  .landing-proof__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .landing-proof__item {
+    padding: 1rem 0.625rem;
+    text-align: center;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .landing-proof__value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fafbfc;
+  }
+
+  .landing-proof__label {
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: #94a3b8;
+  }
+
+  @media (max-width: 480px) {
+    .landing-proof__grid {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .landing-proof__item {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      text-align: left;
+    }
+
+    .landing-proof__value {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .landing-proof__label {
+      margin-top: 0;
+    }
+  }
+</style>

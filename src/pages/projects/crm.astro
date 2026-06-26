@@ -1,0 +1,36 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
+import crmProjects from '@/data/crm-projects.json';
+---
+
+<Layout
+  title="Кейсы внедрения CRM — WorldCashbox"
+  description="Примеры внедрения CRM и автоматизации: Bitrix24, e-commerce, EdTech, строительство, салоны красоты. Интеграции и разработка."
+  canonical="https://worldcashbox24.ru/projects/crm"
+>
+  <section class="section-padding">
+    <div class="container-page">
+      <Breadcrumbs
+        items={[
+          { label: 'Главная', href: '/' },
+          { label: 'Кейсы CRM' },
+        ]}
+      />
+
+      <h1 class="section-title-display">Кейсы внедрения CRM</h1>
+      <p class="section-subtitle">
+        Настраиваем и дорабатываем CRM под задачи бизнеса — в основном Bitrix24, также другие платформы.
+      </p>
+
+      <div class="mt-12 grid gap-6 sm:grid-cols-2">
+        {crmProjects.map((project) => <CaseSpotlightCard {...project} />)}
+      </div>
+
+      <div class="mt-12 text-center">
+        <a href="/#contact" class="btn-primary-glow">Обсудить проект</a>
+      </div>
+    </div>
+  </section>
+</Layout>

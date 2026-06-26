@@ -1,0 +1,72 @@
+---
+interface Props {
+  type?: 'LocalBusiness' | 'Article' | 'BreadcrumbList' | 'FAQPage';
+  data?: Record<string, unknown>;
+}
+
+import { SITE } from '@/data/site';
+
+const { type = 'LocalBusiness', data = {} } = Astro.props;
+
+const localBusiness = {
+  '@type': ['LocalBusiness', 'ProfessionalService'],
+  name: SITE.name,
+  url: SITE.url,
+  telephone: SITE.phone,
+  email: SITE.email,
+  image: new URL(SITE.ogImage, SITE.url).href,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: SITE.address.locality,
+    streetAddress: SITE.address.street,
+    addressRegion: SITE.address.region,
+    addressCountry: SITE.address.country,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: 43.115542,
+    longitude: 131.885494,
+  },
+  areaServed: {
+    '@type': 'Country',
+    name: SITE.areaServed,
+  },
+  ...(SITE.sameAs.length > 0 ? { sameAs: [...SITE.sameAs] } : {}),
+  serviceType: [
+    'Внедрение CRM',
+    'Внедрение Bitrix24',
+    'Внедрение amoCRM',
+    'Интеграция 1С',
+    'Внедрение iiko',
+    'Маркировка товаров',
+    'Разработка программного обеспечения',
+    'Разработка сайтов',
+    'Чат-боты',
+    'ИИ-ассистенты',
+    'Интеграция информационных систем',
+  ],
+};
+
+const extraGraph = Array.isArray(data['@graph']) ? data['@graph'] : [];
+
+let schema: Record<string, unknown>;
+
+if (type === 'LocalBusiness' && extraGraph.length > 0) {
+  schema = {
+    '@context': 'https://schema.org',
+    '@graph': [localBusiness, ...extraGraph],
+  };
+} else if (type === 'LocalBusiness') {
+  schema = {
+    '@context': 'https://schema.org',
+    ...localBusiness,
+    ...data,
+  };
+} else if (extraGraph.length > 0) {
+  schema = { '@context': 'https://schema.org', '@graph': extraGraph };
+} else {
+  schema = { '@context': 'https://schema.org', ...data };
+}
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

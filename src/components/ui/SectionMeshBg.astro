@@ -1,0 +1,74 @@
+---
+interface Props {
+  class?: string;
+  variant?: 'default' | 'subtle';
+}
+
+const { class: className = '', variant = 'default' } = Astro.props;
+---
+
+<div
+  class:list={['section-mesh-bg', variant === 'subtle' && 'section-mesh-bg--subtle', className]}
+  aria-hidden="true"
+>
+  <div class="section-mesh-bg__wash"></div>
+  <div class="section-mesh-bg__grid"></div>
+  <div class="section-mesh-bg__spotlight"></div>
+</div>
+
+<style>
+  .section-mesh-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    contain: strict;
+  }
+
+  .section-mesh-bg__wash {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 75% 55% at 50% -5%, rgba(41, 182, 246, 0.12), transparent 62%),
+      radial-gradient(ellipse 45% 35% at 88% 45%, rgba(3, 155, 229, 0.06), transparent 55%);
+  }
+
+  .section-mesh-bg__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(41, 182, 246, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(41, 182, 246, 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 5%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 5%, transparent 70%);
+    opacity: 0.8;
+  }
+
+  .section-mesh-bg__spotlight {
+    position: absolute;
+    inset: 0;
+    opacity: var(--spot-opacity, 0);
+    background: radial-gradient(
+      circle 280px at var(--spot-x, 50%) var(--spot-y, 40%),
+      rgba(41, 182, 246, 0.12),
+      transparent 68%
+    );
+    transition: opacity 0.25s ease;
+  }
+
+  .section-mesh-bg--subtle .section-mesh-bg__wash {
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(41, 182, 246, 0.08), transparent 65%);
+  }
+
+  .section-mesh-bg--subtle .section-mesh-bg__grid {
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-mesh-bg__spotlight {
+      display: none;
+    }
+  }
+</style>

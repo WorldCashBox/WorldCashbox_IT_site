@@ -1,0 +1,305 @@
+---
+import { PROOF_STATS, HERO_DIRECTIONS } from '@/data/site';
+import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
+import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
+---
+
+<section class="section-padding relative overflow-hidden text-center" data-section-mesh>
+  <SectionMeshBg variant="subtle" />
+
+  <MagneticBoxesBg />
+
+  <div class="container-page relative z-[1]">
+    <p class="section-eyebrow mx-auto mb-5">
+      Разработка · CRM · интеграции · по всей России
+    </p>
+
+    <h1 class="hero-title hero-title--center hero-title--home">
+      Разрабатываем и внедряем<br />
+      <span class="hero-title__accent">цифровые решения для бизнеса</span>
+    </h1>
+
+    <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg text-text-secondary md:text-xl">
+      CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ и интеграции — делаем сами и внедряем под ключ. По всей России, офис во Владивостоке.
+    </p>
+
+    <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+      <a href="#contact" class="btn-primary-glow min-w-[220px]">Начать сейчас</a>
+      <a href="/projects/crm" class="btn-secondary min-w-[220px]">Смотреть кейсы</a>
+    </div>
+
+    <nav class="directions-nav mx-auto mt-14 max-w-4xl" aria-label="Направления работы">
+      <ul class="flex flex-wrap justify-center gap-3">
+        {
+          HERO_DIRECTIONS.map((item) => (
+            <li class="list-none">
+              <a href={item.href} class="direction-chip">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hero-proof mx-auto mt-14 max-w-3xl" data-reveal>
+      <ul class="hero-proof__grid" role="list">
+        {
+          PROOF_STATS.map((stat, index) => (
+            <li class="hero-proof__item list-none" style={`--item-index: ${index}`}>
+              <p class="hero-proof__value tabular-nums">{stat.value}</p>
+              <p class="hero-proof__label text-pretty">{stat.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="hero-proof__footer">
+        <a href="#steps" class="hero-proof__link">
+          <span class="hero-proof__link-text">Как проходит внедрение</span>
+          <span class="hero-proof__arrow" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m13 6 6 6-6 6"></path>
+            </svg>
+          </span>
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { bootMagneticBoxes } from '@/scripts/magnetic-boxes.ts';
+  bootMagneticBoxes();
+</script>
+
+<style>
+  .hero-proof {
+    position: relative;
+    padding-top: 2.5rem;
+  }
+
+  .hero-proof[data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-proof::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(41, 182, 246, 0.28) 50%,
+      transparent
+    );
+    box-shadow: 0 1px 24px rgba(41, 182, 246, 0.12);
+  }
+
+  .hero-proof__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .hero-proof__item {
+    padding: 1.125rem 0.75rem;
+    text-align: center;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 4px 20px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.5s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.5s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.2s ease;
+    transition-delay: calc(80ms + var(--item-index, 0) * 100ms);
+  }
+
+  .hero-proof.is-visible .hero-proof__item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-proof__value {
+    font-size: clamp(1.625rem, 4.5vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(180deg, #fff 30%, rgba(79, 195, 247, 0.92));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-proof__label {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .hero-proof__footer {
+    margin: 1.5rem 0 0;
+    text-align: center;
+  }
+
+  .hero-proof__link {
+    position: relative;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0.625rem 0.875rem 0.625rem 1.125rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-brand-300);
+    text-decoration: none;
+    background: rgba(41, 182, 246, 0.08);
+    box-shadow:
+      0 0 0 1px rgba(41, 182, 246, 0.18),
+      0 4px 18px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 0.45s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+      color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: 380ms;
+  }
+
+  .hero-proof.is-visible .hero-proof__link {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-proof__link-text {
+    line-height: 1.2;
+  }
+
+  .hero-proof__arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 9999px;
+    background: rgba(41, 182, 246, 0.14);
+    box-shadow: 0 0 0 1px rgba(41, 182, 246, 0.2);
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease,
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hero-proof__link:hover {
+    color: #fff;
+    background: rgba(41, 182, 246, 0.11);
+    box-shadow:
+      0 0 0 1px rgba(41, 182, 246, 0.36),
+      0 6px 22px rgba(41, 182, 246, 0.14);
+    transform: translateY(-1px);
+  }
+
+  .hero-proof.is-visible .hero-proof__link:hover {
+    transform: translateY(-1px);
+  }
+
+  .hero-proof__link:hover .hero-proof__arrow {
+    transform: translateX(2px);
+    background: rgba(41, 182, 246, 0.26);
+    box-shadow: 0 0 0 1px rgba(79, 195, 247, 0.45);
+  }
+
+  .hero-proof__link:active {
+    transform: scale(0.96);
+  }
+
+  .hero-proof.is-visible .hero-proof__link:active {
+    transform: scale(0.96);
+  }
+
+  @media (max-width: 480px) {
+    .hero-proof__grid {
+      gap: 0.5rem;
+    }
+
+    .hero-proof__item {
+      padding: 0.875rem 0.5rem;
+      border-radius: 10px;
+    }
+
+    .hero-proof__label {
+      font-size: 0.6875rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-proof__item,
+    .hero-proof__link {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .hero-proof__link:active {
+      transform: none;
+    }
+  }
+
+  .direction-chip {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    border-radius: 0.625rem;
+    padding: 0.625rem 1.25rem;
+    font-size: clamp(0.95rem, 2.5vw, 1.125rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-brand-300);
+    text-decoration: none;
+    background: rgba(41, 182, 246, 0.06);
+    box-shadow: 0 0 0 1px rgba(41, 182, 246, 0.22);
+    transition:
+      transform 0.15s cubic-bezier(0.2, 0, 0, 1),
+      color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .direction-chip:hover {
+    transform: translateY(-1px);
+    background: rgba(41, 182, 246, 0.1);
+    box-shadow:
+      0 0 0 1px rgba(41, 182, 246, 0.4),
+      0 4px 16px rgba(41, 182, 246, 0.1);
+    color: #fff;
+  }
+
+  .direction-chip:active {
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .direction-chip:hover,
+    .direction-chip:active {
+      transform: none;
+    }
+  }
+</style>

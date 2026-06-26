@@ -1,0 +1,54 @@
+server {
+    listen 80;
+    server_name worldcashbox24.ru www.worldcashbox24.ru;
+    return 301 https://worldcashbox24.ru$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name worldcashbox24.ru;
+
+    root /var/www/worldcashbox24/dist;
+    index index.html;
+
+    # SSL certificates (Let's Encrypt example)
+    # ssl_certificate /etc/letsencrypt/live/worldcashbox24.ru/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/worldcashbox24.ru/privkey.pem;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location ~* \.(js|css|png|jpg|jpeg|gif|svg|ico|woff2?|glb|fbx|mp3|json)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # AI-консультант (FAQ API на Node.js, порт 3100)
+    location /api/assistant/ {
+        proxy_pass http://127.0.0.1:3100/api/assistant/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # 301 redirects from old Bitrix URLs
+    location = /pustayastranitsa_xduk { return 301 /projects/websites; }
+    location = /pustayastranitsa_xduk/ { return 301 /projects/websites; }
+    location = /pustayastranitsa_dvjh { return 301 /projects/crm; }
+    location = /pustayastranitsa_dvjh/ { return 301 /projects/crm; }
+    location = /pustayastranitsa_yhen { return 301 /cases/distributor-stroymaterials; }
+    location = /pustayastranitsa_yhen/ { return 301 /cases/distributor-stroymaterials; }
+    location = /pustayastranitsa_tjol { return 301 /cases/beauty-salon; }
+    location = /pustayastranitsa_tjol/ { return 301 /cases/beauty-salon; }
+    location = /pustayastranitsa_ucbn { return 301 /cases/electronics-store; }
+    location = /pustayastranitsa_ucbn/ { return 301 /cases/electronics-store; }
+    location = /pustayastranitsa_ujfg { return 301 /cases/online-school; }
+    location = /pustayastranitsa_ujfg/ { return 301 /cases/online-school; }
+}

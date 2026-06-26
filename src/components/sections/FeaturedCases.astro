@@ -1,0 +1,33 @@
+---
+import crmProjects from '@/data/crm-projects.json';
+import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { ArrowRight } from '@lucide/astro';
+
+const featured = crmProjects.slice(0, 2);
+---
+
+<SectionShell id="cases-preview">
+  <div class="container-page relative z-[1]">
+    <div class="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div data-reveal>
+        <h2 class="section-title">Наши кейсы</h2>
+        <p class="section-subtitle mt-2">Примеры из нашей практики</p>
+      </div>
+      <a href="/projects/crm" class="btn-secondary inline-flex items-center gap-2 self-start text-sm" data-reveal>
+        Все кейсы
+        <ArrowRight size={16} aria-hidden="true" />
+      </a>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        featured.map((project) => (
+          <div data-reveal>
+            <CaseSpotlightCard {...project} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</SectionShell>

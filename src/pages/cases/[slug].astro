@@ -1,0 +1,131 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE } from '@/data/site';
+import crmProjects from '@/data/crm-projects.json';
+import { ArrowLeft, CheckCircle2 } from '@lucide/astro';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases');
+  return cases.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const caseUrl = new URL(`/cases/${entry.id}`, SITE.url).href;
+const projectMeta = crmProjects.find((p) => p.slug === entry.id);
+
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Кейсы CRM', item: `${SITE.url}/projects/crm` },
+    { '@type': 'ListItem', position: 3, name: entry.data.title, item: caseUrl },
+  ],
+};
+
+const articleSchema = {
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: caseUrl,
+};
+---
+
+<Layout
+  title={`${entry.data.title} — кейс CRM Bitrix24 | WorldCashbox`}
+  description={entry.data.description}
+  canonical={caseUrl}
+  ogType="article"
+  schemaType="Article"
+  schema={{ '@graph': [articleSchema, breadcrumbSchema] }}
+>
+  <section class="section-padding">
+    <div class="container-page max-w-4xl">
+      <Breadcrumbs
+        items={[
+          { label: 'Главная', href: '/' },
+          { label: 'Кейсы CRM', href: '/projects/crm' },
+          { label: entry.data.title },
+        ]}
+      />
+
+      <article>
+        {entry.data.industry && (
+          <p class="text-sm text-text-muted">{entry.data.industry}</p>
+        )}
+        <h1 class="mt-2 text-4xl font-bold text-white">{entry.data.title}</h1>
+
+        <div class="mt-8 space-y-4 text-lg text-text-secondary">
+          <p><strong class="text-white">Задача:</strong> {entry.data.task}</p>
+          <p><strong class="text-white">Решение:</strong> {entry.data.solution}</p>
+        </div>
+
+        {
+          projectMeta && (
+            <div class="mt-8 rounded-xl border border-white/8 bg-surface-900/50 p-6">
+              <p class="text-sm leading-relaxed text-text-secondary">
+                <span>{projectMeta.before}</span>
+                <span class="mx-2 text-brand-400/60" aria-hidden="true">→</span>
+                <span>{projectMeta.after}</span>
+              </p>
+              <p class="mt-4 text-sm text-text-muted">
+                <span class="font-medium text-white">{projectMeta.metric}</span>
+                {' '}
+                {projectMeta.metricLabel}
+              </p>
+            </div>
+          )
+        }
+
+        <section class="mt-10">
+          <h2 class="text-2xl font-semibold text-white">Что сделали</h2>
+          <ul class="mt-4 space-y-3">
+            {
+              entry.data.deliverables.map((item) => (
+                <li class="flex items-start gap-3 text-text-secondary">
+                  <CheckCircle2 class="mt-1 shrink-0 text-brand-400" size={18} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="mt-10">
+          <h2 class="text-2xl font-semibold text-white">Результат</h2>
+          <ul class="mt-4 space-y-3">
+            {
+              entry.data.results.map((item) => (
+                <li class="flex items-start gap-3 text-text-secondary">
+                  <CheckCircle2 class="mt-1 shrink-0 text-brand-400" size={18} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <blockquote class="card-surface mt-10 border-l-4 border-brand-400">
+          <p class="text-text-secondary italic">«{entry.data.testimonial.quote}»</p>
+          <footer class="mt-4 text-sm text-text-muted">— {entry.data.testimonial.author}</footer>
+        </blockquote>
+
+        <div class="prose prose-invert mt-8 max-w-none text-text-muted">
+          <Content />
+        </div>
+
+        <a href="/projects/crm" class="btn-secondary mt-12 inline-flex items-center gap-2">
+          <ArrowLeft size={18} aria-hidden="true" />
+          Назад к кейсам
+        </a>
+      </article>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /prototypes/
+
+Sitemap: https://worldcashbox24.ru/sitemap-index.xml

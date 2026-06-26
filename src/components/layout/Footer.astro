@@ -1,0 +1,72 @@
+---
+import { SITE } from '@/data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/5 bg-surface-900">
+  <div class="container-page section-padding pb-8">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <a href="/" class="mb-4 inline-flex items-center gap-3">
+          <img
+            src="/favicon-32.png"
+            alt=""
+            width="32"
+            height="32"
+            class="h-8 w-8 object-contain"
+            loading="lazy"
+            aria-hidden="true"
+          />
+          <span class="bg-gradient-to-r from-brand-400 to-white bg-clip-text text-base font-extrabold tracking-tight text-transparent">
+            WorldCashbox
+          </span>
+        </a>
+        <p class="text-sm text-text-muted">
+          Разработка, CRM, сайты, боты, ИИ и интеграции — по всей России.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Навигация</h2>
+        <ul class="space-y-2 text-sm text-text-secondary">
+          <li><a href="/services" class="hover:text-brand-300">Услуги</a></li>
+          <li><a href="/services/amocrm" class="hover:text-brand-300">amoCRM</a></li>
+          <li><a href="/services/iiko" class="hover:text-brand-300">iiko</a></li>
+          <li><a href="/services/markirovka" class="hover:text-brand-300">Маркировка</a></li>
+          <li><a href="/services/1c" class="hover:text-brand-300">Интеграция 1С</a></li>
+          <li><a href="/industries" class="hover:text-brand-300">Отрасли</a></li>
+          <li><a href="/regions/vladivostok" class="hover:text-brand-300">Владивосток</a></li>
+          <li><a href="/projects/crm" class="hover:text-brand-300">Кейсы CRM</a></li>
+          <li><a href="/projects/websites" class="hover:text-brand-300">Проекты сайтов</a></li>
+          <li><a href="/demo" class="hover:text-brand-300">Демо</a></li>
+          <li><a href="/#contact" class="hover:text-brand-300">Контакты</a></li>
+          <li><a href="/personal-data" class="hover:text-brand-300">Конфиденциальность</a></li>
+          <li><a href="/privacy" class="hover:text-brand-300">Политика cookie</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Контакты</h2>
+        <ul class="space-y-2 text-sm text-text-secondary">
+          <li>{SITE.address.locality}, {SITE.address.street}, {SITE.localBrand.office}</li>
+          <li><a href={`tel:${SITE.phone}`} class="hover:text-brand-300">{SITE.phoneDisplay}</a></li>
+          <li><a href={`mailto:${SITE.email}`} class="hover:text-brand-300">{SITE.email}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-white">Экосистема</h2>
+        <p class="text-sm text-text-muted">
+          Другие продукты и сервисы автоматизации — на сайте{' '}
+          <a href={SITE.parentBrand.url} class="text-brand-300 hover:underline" target="_blank" rel="noopener noreferrer">
+            {SITE.parentBrand.name}
+          </a>.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 border-t border-white/5 pt-6 text-center text-sm text-text-muted">
+      © {year} {SITE.name}. Все права защищены.
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,54 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { getCollection } from 'astro:content';
+import { ArrowUpRight } from '@lucide/astro';
+
+const projects = await getCollection('projects-websites');
+---
+
+<Layout
+  title="Наши проекты: сайты под ключ — WorldCashbox"
+  description="Примеры сайтов, созданных WorldCashbox: агентства, школы, авто и архитектурные студии."
+  canonical="https://worldcashbox24.ru/projects/websites"
+>
+  <section class="section-padding">
+    <div class="container-page">
+      <Breadcrumbs
+        items={[
+          { label: 'Главная', href: '/' },
+          { label: 'Проекты сайтов' },
+        ]}
+      />
+
+      <h1 class="section-title">Наши проекты: сайты под ключ</h1>
+      <p class="section-subtitle">
+        Создаём функциональные сайты, адаптированные под задачи бизнеса. Примеры наших работ:
+      </p>
+
+      <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          projects.map((project) => (
+            <article class="card-surface flex flex-col">
+              <h2 class="text-xl font-semibold text-white">{project.data.title}</h2>
+              <p class="mt-2 flex-1 text-text-secondary">{project.data.description}</p>
+              <a
+                href={project.data.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary mt-6 inline-flex items-center gap-2 text-sm"
+              >
+                Перейти
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="mt-12 text-center">
+        <a href="/" class="btn-secondary">На главную</a>
+      </div>
+    </div>
+  </section>
+</Layout>

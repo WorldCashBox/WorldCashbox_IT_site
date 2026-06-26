@@ -1,0 +1,53 @@
+<div class="custom-cursor" data-custom-cursor aria-hidden="true">
+  <span class="custom-cursor__dot"></span>
+</div>
+
+<style is:global>
+  .custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .custom-cursor.is-ready {
+    opacity: 1;
+  }
+
+  .custom-cursor__dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 9999px;
+    background: #4fc3f7;
+    box-shadow: 0 0 10px rgba(41, 182, 246, 0.55);
+    transition:
+      transform 0.15s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .custom-cursor.is-hover .custom-cursor__dot {
+    transform: scale(1.6);
+    background: #fff;
+    box-shadow: 0 0 14px rgba(79, 195, 247, 0.75);
+  }
+
+  .custom-cursor.is-pressed .custom-cursor__dot {
+    transform: scale(0.85);
+  }
+
+  .custom-cursor.is-hover.is-pressed .custom-cursor__dot {
+    transform: scale(1.2);
+  }
+
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .custom-cursor {
+      display: none !important;
+    }
+  }
+</style>

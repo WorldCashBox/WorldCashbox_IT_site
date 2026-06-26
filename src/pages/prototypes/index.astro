@@ -1,0 +1,40 @@
+---
+import Layout from '@/layouts/Layout.astro';
+---
+
+<Layout
+  title="Прототипы направлений — WorldCashbox"
+  description="Сравнение двух визуальных направлений для сайта WorldCashbox"
+  noindex={true}
+>
+  <section class="section-padding">
+    <div class="container-page max-w-3xl">
+      <h1 class="section-title">Два направления дизайна</h1>
+      <p class="section-subtitle">
+        Откройте оба прототипа и сравните. Они не связаны с текущей главной — это черновики для обсуждения с командой.
+      </p>
+
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <a href="/prototypes/enterprise-trust" class="card-surface block transition-transform hover:-translate-y-1">
+          <p class="text-sm font-medium uppercase tracking-wide text-brand-300">Направление A</p>
+          <h2 class="mt-2 text-2xl font-bold text-white">Enterprise Trust</h2>
+          <p class="mt-3 text-text-secondary">
+            Спокойный B2B для ЦФО: serif-заголовки, цифры, «было/стало», geo-блок, минимум glow.
+          </p>
+          <span class="btn-primary mt-6 inline-block text-sm">Открыть A →</span>
+        </a>
+
+        <a href="/prototypes/tech-studio" class="card-surface block transition-transform hover:-translate-y-1">
+          <p class="text-sm font-medium uppercase tracking-wide text-brand-300">Направление B</p>
+          <h2 class="mt-2 text-2xl font-bold text-white">Tech Studio</h2>
+          <p class="mt-3 text-text-secondary">
+            Энергичнее, grid + glow, крупная типографика. Playground (/demo) для AI-аватара и игры — отдельно.
+          </p>
+          <span class="btn-primary mt-6 inline-block text-sm">Открыть B →</span>
+        </a>
+      </div>
+
+      <a href="/" class="btn-secondary mt-10 inline-block">← На текущий сайт</a>
+    </div>
+  </section>
+</Layout>

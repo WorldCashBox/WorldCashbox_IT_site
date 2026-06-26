@@ -1,0 +1,27 @@
+---
+import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
+
+interface Props {
+  id?: string;
+  class?: string;
+  variant?: 'default' | 'subtle';
+}
+
+const { id, class: className = '', variant = 'default' } = Astro.props;
+---
+
+<section
+  {id}
+  class:list={['section-shell section-padding relative overflow-hidden', className]}
+  data-section-mesh
+>
+  <SectionMeshBg variant={variant} />
+  <slot />
+</section>
+
+<style>
+  .section-shell {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
+  }
+</style>

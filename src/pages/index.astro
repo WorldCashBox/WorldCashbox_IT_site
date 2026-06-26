@@ -1,0 +1,41 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import FeaturedCases from '@/components/sections/FeaturedCases.astro';
+import IndustryPreview from '@/components/sections/IndustryPreview.astro';
+import Services from '@/components/sections/Services.astro';
+import Faq from '@/components/sections/Faq.astro';
+import Steps from '@/components/sections/Steps.astro';
+import Reviews from '@/components/sections/Reviews.astro';
+import Contact from '@/components/sections/Contact.astro';
+import { SITE } from '@/data/site';
+import { FAQ_ITEMS } from '@/data/faq';
+
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+---
+
+<Layout
+  title={SITE.title}
+  description={SITE.description}
+  schemaType="LocalBusiness"
+  schema={{ '@graph': [faqSchema] }}
+>
+  <Hero />
+  <Services />
+  <IndustryPreview />
+  <FeaturedCases />
+  <Faq />
+  <Steps />
+  <Reviews />
+  <Contact />
+</Layout>

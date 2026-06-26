@@ -1,0 +1,237 @@
+export const SITE = {
+  name: 'WorldCashbox',
+  title: 'Разработка, CRM и автоматизация бизнеса — WorldCashbox',
+  description:
+    'Разрабатываем ПО, внедряем CRM (Bitrix24, amoCRM и др.), делаем сайты, ботов и ИИ-ассистентов по всей России. Интеграции, доработки и поддержка после запуска.',
+  url: 'https://worldcashbox24.ru',
+  locale: 'ru_RU',
+  phone: '+74232799759',
+  phoneDisplay: '+7 (423) 279-97-59',
+  email: 'worldcashbox24@mail.ru',
+  address: {
+    locality: 'Владивосток',
+    street: 'ул. Толстого, 32А',
+    region: 'Приморский край',
+    country: 'RU',
+  },
+  areaServed: 'Россия',
+  parentBrand: {
+    name: 'WorldCashBox',
+    url: 'https://worldcashbox.ru/',
+  },
+  /** Локальное направление: кассы, оборудование, маркировка во Владивостоке */
+  localBrand: {
+    name: 'WorldCashbox Владивосток',
+    url: 'https://www.worldcashboxvl.ru',
+    email: 'vl@worldcashbox.ru',
+    office: 'офис 308',
+  },
+  sameAs: [
+    'https://worldcashbox.ru/',
+    'https://www.worldcashboxvl.ru/',
+  ],
+  verification: {
+    google: '5eeZsRhmTDmDc6mykfy1_OqiEuhL9ZYkQoAaaY9sYFs',
+    yandex: '866eb6bb8dbd04be',
+  },
+  metrikaId: import.meta.env.PUBLIC_YANDEX_METRIKA_ID ?? '110156631',
+  ogImage: '/images/og-default.png',
+} as const;
+
+export const NAV_LINKS = [
+  { href: '/services', label: 'Услуги' },
+  { href: '/industries', label: 'Отрасли' },
+  { href: '/projects/crm', label: 'Кейсы' },
+  { href: '/#faq', label: 'FAQ' },
+  { href: '/#steps', label: 'Этапы' },
+  { href: '/demo', label: 'Демо' },
+  { href: '/#contact', label: 'Контакты' },
+] as const;
+
+export const PROOF_STATS = [
+  { value: '70%', label: 'быстрее обработка заявок' },
+  { value: '4', label: 'недели типовой запуск' },
+  { value: '12+', label: 'отраслей по России' },
+] as const;
+
+export const HERO_DIRECTIONS = [
+  { label: 'CRM', href: '/services/crm' },
+  { label: 'Bitrix24', href: '/services/bitrix24' },
+  { label: 'Разработка', href: '/services/development' },
+  { label: 'Сайты', href: '/services/websites' },
+  { label: 'Боты', href: '/services/bots' },
+  { label: 'ИИ', href: '/services/ai' },
+  { label: 'Интеграции', href: '/services/integrations' },
+] as const;
+
+/** Короткие подписи для плавающих блоков в hero */
+export const MAGNETIC_BOX_LABELS = [
+  'CRM',
+  'Bitrix24',
+  'amoCRM',
+  'Сайты',
+  'Боты',
+  'ИИ',
+  'API',
+  '1С',
+  'Telegram',
+  'WhatsApp',
+  'Интеграции',
+  'Разработка',
+  'Автоматизация',
+  'MVP',
+  'Webhook',
+  'Поддержка',
+] as const;
+
+export const SERVICES = [
+  {
+    id: 'crm',
+    href: '/services/crm',
+    title: 'CRM и автоматизация',
+    description:
+      'Внедряем Bitrix24, amoCRM и другие CRM: воронки, роботы, отчётность. Дорабатываем, если коробки не хватает.',
+    icon: 'settings' as const,
+  },
+  {
+    id: 'websites',
+    href: '/services/websites',
+    title: 'Сайты под ключ',
+    description:
+      'Сами разрабатываем лендинги и корпоративные сайты с формами, аналитикой и связкой с CRM.',
+    icon: 'globe' as const,
+  },
+  {
+    id: 'bots',
+    href: '/services/bots',
+    title: 'Боты',
+    description:
+      'Telegram, WhatsApp и другие каналы: заявки, уведомления, сценарии продаж — с интеграцией в CRM.',
+    icon: 'bot' as const,
+  },
+  {
+    id: 'ai',
+    href: '/services/ai',
+    title: 'ИИ-ассистенты',
+    description:
+      'Разрабатываем ИИ-консультантов на сайте, помощников менеджерам и автообработку обращений.',
+    icon: 'sparkles' as const,
+  },
+  {
+    id: 'integrations',
+    href: '/services/integrations',
+    title: 'Интеграции',
+    description:
+      '1С, телефония, CRM, маркетплейсы и API — проектируем и пишем обмены данных сами.',
+    icon: 'puzzle' as const,
+  },
+  {
+    id: 'custom',
+    href: '/services/development',
+    title: 'Разработка под заказ',
+    description:
+      'Веб-сервисы, модули, MVP и доработки — полный цикл от ТЗ до поддержки, своей командой.',
+    icon: 'code' as const,
+  },
+] as const;
+
+export const STEPS = [
+  { number: 1, title: 'Брифинг и анализ', description: 'Созвон, аудит процессов и целей' },
+  { number: 2, title: 'Проектирование решений', description: 'ТЗ, сроки и состав работ' },
+  { number: 3, title: 'Настройка, разработка и интеграции', description: 'Внедрение и связки систем' },
+  { number: 4, title: 'Запуск и поддержка', description: 'Обучение и сопровождение' },
+] as const;
+
+export function normalizePath(pathname: string): string {
+  const path = pathname.replace(/\/$/, '');
+  return path || '/';
+}
+
+const LANDING_SECTION_PREFIXES = ['/services/', '/industries/', '/regions/'] as const;
+
+const CONTACT_HUB_PATHS = new Set(['/services', '/industries']);
+
+function isLandingDetailPath(path: string): boolean {
+  return LANDING_SECTION_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
+
+export function hasOnPageContact(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return path === '/' || isLandingDetailPath(path) || CONTACT_HUB_PATHS.has(path);
+}
+
+export function isNavPageActive(pathname: string, href: string): boolean {
+  const path = normalizePath(pathname);
+
+  if (href === '/services') return path === '/services' || path.startsWith('/services/');
+  if (href === '/industries') return path === '/industries' || path.startsWith('/industries/');
+  if (href === '/projects/crm') return path.startsWith('/projects/');
+  if (href === '/demo') return path === '/demo' || path.startsWith('/demo/');
+
+  return false;
+}
+
+/** Визуальная подсветка пункта меню (включая якоря на текущей странице) */
+export function isNavLinkHighlighted(pathname: string, href: string): boolean {
+  if (isNavPageActive(pathname, href)) return true;
+
+  const path = normalizePath(pathname);
+  if (href === '/#faq') return isLandingDetailPath(path);
+  if (href === '/#steps') return path === '/' || isLandingDetailPath(path);
+  if (href === '/#contact') return hasOnPageContact(pathname);
+
+  return false;
+}
+
+/** @deprecated Use isNavPageActive / isNavLinkHighlighted */
+export function isNavLinkActive(pathname: string, href: string): boolean {
+  return isNavLinkHighlighted(pathname, href);
+}
+
+export function resolveNavHref(pathname: string, href: string): string {
+  const path = normalizePath(pathname);
+
+  if (href === '/#faq' && isLandingDetailPath(path)) return '#faq';
+  if (href === '/#steps' && isLandingDetailPath(path)) return '#steps';
+  if (href === '/#contact' && hasOnPageContact(pathname)) return '#contact';
+
+  return href;
+}
+
+export function resolveContactHref(pathname: string): string {
+  if (hasOnPageContact(pathname)) return '#contact';
+  return '/#contact';
+}
+
+/** Страницы с noindex — не попадают в sitemap */
+export const NOINDEX_PATHS = [
+  '/demo',
+  '/demo/',
+  '/privacy',
+  '/privacy/',
+  '/prototypes',
+  '/prototypes/',
+  '/prototypes/enterprise-trust',
+  '/prototypes/enterprise-trust/',
+  '/prototypes/tech-studio',
+  '/prototypes/tech-studio/',
+] as const;
+
+export const REDIRECTS: Record<string, string> = {
+  '/vladivostok': '/regions/vladivostok',
+  '/vladivostok/': '/regions/vladivostok',
+  '/regions': '/regions/vladivostok',
+  '/regions/': '/regions/vladivostok',
+  '/pustayastranitsa_xduk/': '/projects/websites',
+  '/pustayastranitsa_xduk': '/projects/websites',
+  '/pustayastranitsa_dvjh/': '/projects/crm',
+  '/pustayastranitsa_dvjh': '/projects/crm',
+  '/pustayastranitsa_yhen/': '/cases/distributor-stroymaterials',
+  '/pustayastranitsa_yhen': '/cases/distributor-stroymaterials',
+  '/pustayastranitsa_tjol/': '/cases/beauty-salon',
+  '/pustayastranitsa_tjol': '/cases/beauty-salon',
+  '/pustayastranitsa_ucbn/': '/cases/electronics-store',
+  '/pustayastranitsa_ucbn': '/cases/electronics-store',
+  '/pustayastranitsa_ujfg/': '/cases/online-school',
+  '/pustayastranitsa_ujfg': '/cases/online-school',
+};

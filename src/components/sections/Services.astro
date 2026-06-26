@@ -1,0 +1,115 @@
+---
+import { SERVICES } from '@/data/site';
+import { Settings, Globe, Bot, Sparkles, Puzzle, Code } from '@lucide/astro';
+import SectionShell from '@/components/ui/SectionShell.astro';
+
+const icons = {
+  settings: Settings,
+  globe: Globe,
+  bot: Bot,
+  sparkles: Sparkles,
+  puzzle: Puzzle,
+  code: Code,
+};
+---
+
+<SectionShell id="about" class="bg-surface-900/30">
+  <div class="container-page relative z-[1]">
+    <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div class="photo-frame aspect-[4/3] lg:aspect-auto lg:min-h-[420px]" data-reveal>
+        <img
+          src="/images/hero/office-main.jpeg"
+          alt="Офис WorldCashbox — команда интеграторов Bitrix24"
+          width="960"
+          height="720"
+          loading="lazy"
+          decoding="async"
+        />
+        <div
+          class="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/20 to-transparent"
+          aria-hidden="true"
+        ></div>
+        <p class="absolute bottom-5 left-5 right-5 text-lg font-semibold text-white md:text-xl">
+          Действуем в ваших интересах
+        </p>
+      </div>
+
+      <div data-reveal>
+        <h2 class="section-title">Кто мы такие</h2>
+        <p class="section-subtitle mt-4">
+          <strong class="text-white">WorldCashbox</strong> — команда разработчиков и интеграторов: внедряем CRM и сторонние системы, пишем сайты, ботов, ИИ-сервисы и интеграции. Не только настраиваем — дорабатываем и создаём с нуля. Работаем с компаниями по всей России.
+        </p>
+        <ul class="mt-6 space-y-3 text-text-secondary">
+          <li class="flex items-start gap-3">
+            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" aria-hidden="true"></span>
+            <span>CRM, разработка, мессенджеры и ИИ — одна команда, без цепочки подрядчиков</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" aria-hidden="true"></span>
+            <span>Bitrix24, amoCRM, 1С и API — внедряем и связываем в единую схему</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" aria-hidden="true"></span>
+            <span>Офис во Владивостоке, проекты по всей России — очно, онлайн и на поддержке</span>
+          </li>
+        </ul>
+        <div class="mt-6 inline-flex items-center gap-3 rounded-xl bg-white/[0.04] px-4 py-3" style="box-shadow: 0 0 0 1px rgba(255,255,255,0.08)">
+          <img
+            src="/images/partners/bitrix24.jpg"
+            alt="Bitrix24"
+            width="88"
+            height="32"
+            class="h-8 w-auto rounded"
+            style="outline: 1px solid rgba(255,255,255,0.1); outline-offset: -1px"
+            loading="lazy"
+          />
+          <span class="text-sm text-text-muted">Партнёр Bitrix24 · полный цикл внедрения</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</SectionShell>
+
+<SectionShell id="services">
+  <div class="container-page relative z-[1]">
+    <div class="mb-12 text-center" data-reveal>
+      <h2 class="section-title">Что мы делаем</h2>
+      <p class="section-subtitle mx-auto">
+        Внедряем, разрабатываем и интегрируем — <a href="/services" class="text-brand-300 hover:underline">все услуги</a>
+      </p>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        SERVICES.map((service) => {
+          const Icon = icons[service.icon];
+          return (
+            <article id={`service-${service.id}`} class="card-surface scroll-mt-24" data-reveal>
+              <a href={service.href} class="block">
+                <div class="mb-4 inline-flex rounded-lg bg-brand-400/10 p-3 text-brand-300">
+                  <Icon size={24} aria-hidden="true" />
+                </div>
+                <h3 class="text-xl font-semibold text-white">{service.title}</h3>
+                <p class="mt-3 text-text-secondary">{service.description}</p>
+                <span class="mt-4 inline-flex text-sm font-medium text-brand-300">Подробнее →</span>
+              </a>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</SectionShell>
+
+<SectionShell class="bg-surface-900/30">
+  <div class="container-page relative z-[1] text-center" data-reveal>
+    <h2 class="section-title">Есть задача — разберёмся</h2>
+    <p class="section-subtitle mx-auto">
+      Расскажите, что нужно: CRM, сайт, бот, ИИ или нестандартная интеграция. Предложим план и сроки. Первая консультация бесплатно.
+    </p>
+    <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+      <a href="#contact" class="btn-primary-glow">Оставить заявку</a>
+      <a href="/demo" class="btn-secondary">Посмотреть ИИ-демо</a>
+    </div>
+  </div>
+</SectionShell>

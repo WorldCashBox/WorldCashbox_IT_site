@@ -1,0 +1,208 @@
+const BOX_COUNT = 12;
+const BOX_W = 128;
+const BOX_H = 60;
+const MAGNET_RADIUS = 165;
+const MAGNET_RADIUS_SQ = MAGNET_RADIUS * MAGNET_RADIUS;
+
+function readLabels(container: HTMLElement): string[] {
+  try {
+    const raw = container.dataset.labels;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+interface Box {
+  el: HTMLDivElement;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  active: boolean;
+}
+
+function boxSize(el: HTMLDivElement) {
+  const w = el.offsetWidth || BOX_W;
+  const h = el.offsetHeight || BOX_H;
+  return { w, h };
+}
+
+export function initMagneticBoxes(container: HTMLElement): () => void {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layer = document.createElement('div');
+  layer.className = 'magnetic-boxes__layer';
+  container.appendChild(layer);
+
+  const boxes: Box[] = [];
+  let mouse = { x: -9999, y: -9999 };
+  let frameId = 0;
+  let visible = false;
+  let cachedSize = { w: BOX_W, h: BOX_H };
+  let cachedBounds = { maxX: 0, maxY: 0 };
+
+  const refreshBounds = () => {
+    cachedSize = boxes[0] ? boxSize(boxes[0].el) : { w: BOX_W, h: BOX_H };
+    const cw = container.clientWidth;
+    const ch = container.clientHeight;
+    cachedBounds = {
+      maxX: Math.max(cw - cachedSize.w, 0),
+      maxY: Math.max(ch - cachedSize.h, 0),
+    };
+  };
+
+  const labels = readLabels(container);
+  const fallback = ['CRM', 'Сайты', 'Боты', 'ИИ'];
+
+  for (let i = 0; i < BOX_COUNT; i++) {
+    const el = document.createElement('div');
+    el.className = 'magnetic-boxes__box';
+
+    const label = document.createElement('span');
+    label.className = 'magnetic-boxes__label';
+    label.textContent = labels[i % labels.length] ?? fallback[i % fallback.length] ?? 'CRM';
+    el.appendChild(label);
+    layer.appendChild(el);
+
+    boxes.push({
+      el,
+      x: 0,
+      y: 0,
+      vx: reducedMotion ? 0 : (Math.random() - 0.5) * 0.85,
+      vy: reducedMotion ? 0 : (Math.random() - 0.5) * 0.85,
+      active: false,
+    });
+  }
+
+  refreshBounds();
+  boxes.forEach((b) => {
+    b.x = Math.random() * (cachedBounds.maxX || 1);
+    b.y = Math.random() * (cachedBounds.maxY || 1);
+    b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+  });
+
+  const setActive = (box: Box, active: boolean) => {
+    if (box.active === active) return;
+    box.active = active;
+    box.el.classList.toggle('is-active', active);
+  };
+
+  const tick = () => {
+    if (!visible) {
+      frameId = 0;
+      return;
+    }
+
+    frameId = requestAnimationFrame(tick);
+    const { w, h } = cachedSize;
+    const { maxX, maxY } = cachedBounds;
+    const halfW = w / 2;
+    const halfH = h / 2;
+
+    for (const b of boxes) {
+      if (!reducedMotion) {
+        b.x += b.vx;
+        b.y += b.vy;
+
+        if (b.x <= 0 || b.x >= maxX) b.vx *= -1;
+        if (b.y <= 0 || b.y >= maxY) b.vy *= -1;
+
+        b.x = Math.min(Math.max(b.x, 0), maxX);
+        b.y = Math.min(Math.max(b.y, 0), maxY);
+      }
+
+      const dx = mouse.x - (b.x + halfW);
+      const dy = mouse.y - (b.y + halfH);
+      const distSq = dx * dx + dy * dy;
+
+      if (!reducedMotion && distSq < MAGNET_RADIUS_SQ) {
+        b.x += dx * 0.018;
+        b.y += dy * 0.018;
+        setActive(b, true);
+      } else {
+        setActive(b, false);
+      }
+
+      b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+    }
+  };
+
+  const start = () => {
+    if (frameId || reducedMotion) return;
+    frameId = requestAnimationFrame(tick);
+  };
+
+  const stop = () => {
+    if (!frameId) return;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  };
+
+  const syncMouse = (clientX: number, clientY: number) => {
+    const rect = container.getBoundingClientRect();
+    const inside =
+      clientX >= rect.left &&
+      clientX <= rect.right &&
+      clientY >= rect.top &&
+      clientY <= rect.bottom;
+
+    if (!inside) {
+      mouse.x = -9999;
+      mouse.y = -9999;
+      return;
+    }
+
+    mouse.x = clientX - rect.left;
+    mouse.y = clientY - rect.top;
+  };
+
+  const onMouseMove = (e: MouseEvent) => syncMouse(e.clientX, e.clientY);
+
+  const onResize = () => {
+    refreshBounds();
+    boxes.forEach((b) => {
+      b.x = Math.min(b.x, cachedBounds.maxX);
+      b.y = Math.min(b.y, cachedBounds.maxY);
+    });
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      visible = entries[0]?.isIntersecting ?? false;
+      if (visible) start();
+      else stop();
+    },
+    { threshold: 0.05 },
+  );
+
+  window.addEventListener('mousemove', onMouseMove, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  observer.observe(container);
+
+  if (!reducedMotion) {
+    visible = true;
+    start();
+  }
+
+  return () => {
+    stop();
+    observer.disconnect();
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('resize', onResize);
+    layer.remove();
+  };
+}
+
+export function bootMagneticBoxes() {
+  const nodes = document.querySelectorAll<HTMLElement>('[data-magnetic-boxes]:not([data-boxes-ready])');
+  const cleanups: Array<() => void> = [];
+
+  nodes.forEach((node) => {
+    node.setAttribute('data-boxes-ready', 'true');
+    cleanups.push(initMagneticBoxes(node));
+  });
+
+  return () => cleanups.forEach((fn) => fn());
+}

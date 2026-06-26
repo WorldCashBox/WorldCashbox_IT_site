@@ -1,0 +1,101 @@
+---
+import { NAV_LINKS, SITE, isNavPageActive, isNavLinkHighlighted, resolveNavHref, resolveContactHref } from '@/data/site';
+
+const pathname = Astro.url.pathname;
+const contactHref = resolveContactHref(pathname);
+
+const navLinkClass = (href: string) => {
+  const highlighted = isNavLinkHighlighted(pathname, href);
+  return [
+    'min-h-11 py-2 text-sm font-medium uppercase tracking-wide transition-colors hover:text-brand-300',
+    highlighted ? 'text-brand-300' : 'text-text-secondary',
+  ];
+};
+---
+
+<header class="sticky top-0 z-50 bg-surface-950/90 backdrop-blur-md" style="box-shadow: 0 1px 0 rgba(255,255,255,0.06)">
+  <div class="container-page flex min-h-[72px] items-center justify-between gap-4">
+    <a href="/" class="flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-brand-400">
+      <img
+        src="/favicon-32.png"
+        alt=""
+        width="32"
+        height="32"
+        class="h-9 w-9 object-contain"
+        loading="eager"
+        aria-hidden="true"
+      />
+      <span class="bg-gradient-to-r from-brand-400 to-white bg-clip-text text-lg font-extrabold tracking-tight text-transparent">
+        WorldCashbox
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Основная навигация">
+      {
+        NAV_LINKS.map((link) => {
+          const href = resolveNavHref(pathname, link.href);
+          const pageActive = isNavPageActive(pathname, link.href);
+          return (
+            <a href={href} class:list={navLinkClass(link.href)} aria-current={pageActive ? 'page' : undefined}>
+              {link.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="hidden items-center gap-4 lg:flex">
+      <a href={`tel:${SITE.phone}`} class="text-sm font-medium text-text-secondary hover:text-white">
+        {SITE.phoneDisplay}
+      </a>
+      <a href={contactHref} class="btn-primary-glow text-sm">Оставить заявку</a>
+    </div>
+
+    <button
+      type="button"
+      id="mobile-menu-button"
+      class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/10 lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Открыть меню"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" x2="20" y1="12" y2="12"></line>
+        <line x1="4" x2="20" y1="6" y2="6"></line>
+        <line x1="4" x2="20" y1="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-white/5 lg:hidden" aria-hidden="true">
+    <nav class="container-page flex flex-col gap-1 py-4" aria-label="Мобильное меню">
+      {
+        NAV_LINKS.map((link) => {
+          const href = resolveNavHref(pathname, link.href);
+          const highlighted = isNavLinkHighlighted(pathname, link.href);
+          const pageActive = isNavPageActive(pathname, link.href);
+          return (
+            <a
+              href={href}
+              class:list={[
+                'min-h-11 rounded-lg px-3 py-2 text-sm font-medium hover:bg-white/5 hover:text-white',
+                highlighted ? 'bg-white/5 text-brand-300' : 'text-text-secondary',
+              ]}
+              aria-current={pageActive ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          );
+        })
+      }
+      <a href={`tel:${SITE.phone}`} class="min-h-11 px-3 py-2 text-sm text-brand-300">
+        {SITE.phoneDisplay}
+      </a>
+      <a href={contactHref} class="btn-primary-glow mx-3 mt-2 text-center">Оставить заявку</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import '@/scripts/mobile-menu.ts';
+</script>

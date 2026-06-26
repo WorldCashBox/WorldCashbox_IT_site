@@ -1,0 +1,336 @@
+import * as THREE from 'three';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { SkeletonUtils } from 'three-stdlib';
+import type { AssistantAudio } from '@/scripts/assistant/audio';
+import {
+  findActiveCue,
+  probeAudioDuration,
+  scaleLipsyncToDuration,
+} from '@/scripts/assistant/lipsync';
+import {
+  ALL_VISEMES,
+  MOOD_TARGETS,
+  VISEME_MAP,
+  type LipSyncData,
+  type Mood,
+} from '@/scripts/assistant/visemes';
+
+const MODEL_URL = import.meta.env.PUBLIC_ASSISTANT_MODEL_URL ?? '/models/avatar.glb';
+const IDLE_URL = import.meta.env.PUBLIC_ASSISTANT_IDLE_URL ?? '/animations/Idle.fbx';
+const AUDIO_JSON_BASE = import.meta.env.PUBLIC_ASSISTANT_AUDIO_URL ?? '/audio';
+
+const MORPH_SMOOTHING = 0.35;
+const BLINK_INTERVAL_MIN = 2.5;
+const BLINK_INTERVAL_MAX = 5.5;
+
+export type AvatarState = 'idle' | 'thinking' | 'speaking';
+
+type MorphNode = THREE.Mesh & {
+  morphTargetDictionary?: Record<string, number>;
+  morphTargetInfluences?: number[];
+};
+
+function setMorph(
+  node: MorphNode | undefined,
+  name: string,
+  value: number,
+  smooth = true,
+): void {
+  if (!node?.morphTargetDictionary || !node.morphTargetInfluences) return;
+  const index = node.morphTargetDictionary[name];
+  if (index === undefined) return;
+
+  node.morphTargetInfluences[index] = smooth
+    ? THREE.MathUtils.lerp(node.morphTargetInfluences[index], value, MORPH_SMOOTHING)
+    : value;
+}
+
+function resetVisemes(head?: MorphNode, teeth?: MorphNode): void {
+  for (const viseme of ALL_VISEMES) {
+    setMorph(head, viseme, 0);
+    setMorph(teeth, viseme, 0);
+  }
+}
+
+function applyMood(head: MorphNode | undefined, mood: Mood, intensity: number): void {
+  const config = MOOD_TARGETS[mood];
+  if (!head) return;
+
+  for (const key of ['mouthSmile', 'browInnerUp', 'browDownLeft', 'browDownRight', 'mouthPucker']) {
+    setMorph(head, key, 0);
+  }
+
+  for (const [target, weight] of Object.entries(config.targets)) {
+    setMorph(head, target, weight * intensity);
+  }
+}
+
+function getSpeechEndTime(activeAudio: HTMLAudioElement, lipsync: LipSyncData | null): number {
+  const audioDuration = activeAudio.duration;
+  if (Number.isFinite(audioDuration) && audioDuration > 0) {
+    return audioDuration;
+  }
+
+  const lipsyncDuration = lipsync?.metadata.duration ?? 0;
+  // Metadata may load after playback starts — don't stop lips before the track ends.
+  return Math.max(lipsyncDuration, activeAudio.currentTime + 0.2);
+}
+
+function applySpeakingMouth(
+  head: MorphNode | undefined,
+  teeth: MorphNode | undefined,
+  activeAudio: HTMLAudioElement,
+  lipsync: LipSyncData | null,
+): void {
+  resetVisemes(head, teeth);
+
+  const currentTime = activeAudio.currentTime;
+  const speechEndTime = getSpeechEndTime(activeAudio, lipsync);
+
+  if (currentTime >= speechEndTime - 0.05) {
+    setMorph(head, 'jawOpen', 0.06);
+    return;
+  }
+
+  const activeCue = lipsync ? findActiveCue(lipsync, currentTime, speechEndTime) : null;
+
+  if (!activeCue) {
+    return;
+  }
+
+  const viseme = VISEME_MAP[activeCue.value];
+  if (!viseme) {
+    return;
+  }
+
+  setMorph(head, viseme, 1);
+  setMorph(teeth, viseme, 1);
+}
+
+export class AssistantAvatar {
+  private canvas: HTMLCanvasElement;
+  private audio: AssistantAudio;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  private renderer: THREE.WebGLRenderer;
+  private root = new THREE.Group();
+  private mixer: THREE.AnimationMixer | null = null;
+  private head?: MorphNode;
+  private teeth?: MorphNode;
+  private headBone?: THREE.Object3D;
+  private clock = new THREE.Clock();
+  private animationId = 0;
+  private disposed = false;
+  private resizeObserver: ResizeObserver | null = null;
+  private state: AvatarState = 'idle';
+  private mood: Mood = 'neutral';
+  private lipsync: LipSyncData | null = null;
+  private lipsyncSource: LipSyncData | null = null;
+  private lipsyncDuration = 0;
+  private moodIntensity = 0;
+  private blinkTimer = 0;
+  private nextBlink = BLINK_INTERVAL_MIN;
+
+  constructor(canvas: HTMLCanvasElement, audio: AssistantAudio) {
+    this.canvas = canvas;
+    this.audio = audio;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    this.camera.position.set(0, 1.05, 1.2);
+    this.camera.lookAt(0, 1.0, 0);
+
+    this.scene.add(this.root);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+    const key = new THREE.DirectionalLight(0xffffff, 1.1);
+    key.position.set(2, 4, 3);
+    const fill = new THREE.DirectionalLight(0xa78bfa, 0.35);
+    fill.position.set(-2, 2, -1);
+    this.scene.add(ambient, key, fill);
+
+    const resizeTarget = canvas.parentElement ?? canvas;
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(resizeTarget);
+    this.animate();
+    this.resize();
+    void this.loadAvatar();
+  }
+
+  resize(): void {
+    this.resizeRenderer();
+  }
+
+  setState(state: AvatarState, mood: Mood = 'neutral'): void {
+    this.state = state;
+    this.mood = mood;
+  }
+
+  async prepareSpeech(audioFile: string): Promise<void> {
+    const jsonUrl = `${AUDIO_JSON_BASE}/${audioFile}.json`;
+    const mp3Url = `${AUDIO_JSON_BASE}/${audioFile}.mp3`;
+
+    try {
+      const [response, duration] = await Promise.all([
+        fetch(jsonUrl),
+        probeAudioDuration(mp3Url),
+      ]);
+
+      if (!response.ok) {
+        this.lipsync = null;
+        this.lipsyncSource = null;
+        this.lipsyncDuration = 0;
+        return;
+      }
+
+      const raw = (await response.json()) as LipSyncData;
+      this.lipsyncSource = raw;
+      const targetDuration = duration > 0 ? duration : raw.metadata.duration;
+      this.lipsync = scaleLipsyncToDuration(raw, targetDuration);
+      this.lipsyncDuration = targetDuration;
+    } catch {
+      this.lipsync = null;
+      this.lipsyncSource = null;
+      this.lipsyncDuration = 0;
+    }
+  }
+
+  private syncLipsyncToAudio(activeAudio: HTMLAudioElement): void {
+    if (!this.lipsyncSource) return;
+
+    const audioDuration = activeAudio.duration;
+    if (!Number.isFinite(audioDuration) || audioDuration <= 0) return;
+    if (Math.abs(audioDuration - this.lipsyncDuration) < 0.08) return;
+
+    this.lipsync = scaleLipsyncToDuration(this.lipsyncSource, audioDuration);
+    this.lipsyncDuration = audioDuration;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    cancelAnimationFrame(this.animationId);
+    this.resizeObserver?.disconnect();
+    this.mixer?.stopAllAction();
+    this.renderer.dispose();
+    this.scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => material.dispose());
+      }
+    });
+  }
+
+  private resizeRenderer(): void {
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+  }
+
+  private async loadAvatar(): Promise<void> {
+    const gltfLoader = new GLTFLoader();
+
+    try {
+      const gltf = await gltfLoader.loadAsync(MODEL_URL);
+      if (this.disposed) return;
+
+      const clone = SkeletonUtils.clone(gltf.scene) as THREE.Object3D;
+      clone.position.set(0, -2.0, 0);
+      clone.scale.setScalar(1.85);
+      this.root.add(clone);
+
+      this.head = clone.getObjectByName('Wolf3D_Head') as MorphNode | undefined;
+      this.teeth = clone.getObjectByName('Wolf3D_Teeth') as MorphNode | undefined;
+      this.headBone = clone.getObjectByName('Head') ?? undefined;
+
+      this.mixer = new THREE.AnimationMixer(clone);
+      await this.loadIdleAnimation();
+    } catch (error) {
+      console.error('Assistant avatar model failed to load', error);
+    }
+  }
+
+  private async loadIdleAnimation(): Promise<void> {
+    if (!this.mixer) return;
+
+    try {
+      const fbx = await new FBXLoader().loadAsync(IDLE_URL);
+      if (this.disposed || !fbx.animations[0]) return;
+
+      const clip = fbx.animations[0];
+      clip.name = 'Idle';
+      const action = this.mixer.clipAction(clip);
+      action.reset().fadeIn(0.5).play();
+    } catch {
+      // Idle animation is optional.
+    }
+  }
+
+  private animate = (): void => {
+    this.animationId = requestAnimationFrame(this.animate);
+    const delta = this.clock.getDelta();
+
+    if (this.mixer) this.mixer.update(delta);
+
+    const activeAudio = this.audio.getActiveAudio();
+    const audioActive = Boolean(
+      activeAudio && !activeAudio.paused && !activeAudio.ended,
+    );
+
+    if (this.state === 'thinking') {
+      this.moodIntensity = THREE.MathUtils.lerp(this.moodIntensity, 1, 0.08);
+      applyMood(this.head, 'thinking', this.moodIntensity);
+      resetVisemes(this.head, this.teeth);
+    } else if (audioActive) {
+      this.syncLipsyncToAudio(activeAudio!);
+      this.moodIntensity = THREE.MathUtils.lerp(this.moodIntensity, 0.35, 0.05);
+      applyMood(this.head, this.mood, 1 - this.moodIntensity * 0.5);
+      applySpeakingMouth(this.head, this.teeth, activeAudio!, this.lipsync);
+    } else {
+      this.moodIntensity = THREE.MathUtils.lerp(this.moodIntensity, 0, 0.1);
+      resetVisemes(this.head, this.teeth);
+      applyMood(this.head, 'neutral', 1 - this.moodIntensity);
+      this.animateBlink(delta);
+    }
+
+    if (this.headBone) {
+      const targetY = audioActive ? 0.08 : 0;
+      this.headBone.rotation.y = THREE.MathUtils.lerp(this.headBone.rotation.y, targetY, 0.02);
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  private animateBlink(delta: number): void {
+    if (!this.head) return;
+
+    this.blinkTimer += delta;
+    if (this.blinkTimer < this.nextBlink) return;
+
+    const blinkAmount = Math.min(1, (this.blinkTimer - this.nextBlink) * 12);
+    const blink = blinkAmount < 0.15 ? blinkAmount / 0.15 : 1 - (blinkAmount - 0.15) / 0.1;
+
+    if (blink > 0) {
+      setMorph(this.head, 'eyeBlinkLeft', Math.max(0, blink), false);
+      setMorph(this.head, 'eyeBlinkRight', Math.max(0, blink), false);
+    }
+
+    if (this.blinkTimer >= this.nextBlink + 0.25) {
+      this.blinkTimer = 0;
+      this.nextBlink = BLINK_INTERVAL_MIN + Math.random() * (BLINK_INTERVAL_MAX - BLINK_INTERVAL_MIN);
+      setMorph(this.head, 'eyeBlinkLeft', 0, false);
+      setMorph(this.head, 'eyeBlinkRight', 0, false);
+    }
+  }
+}

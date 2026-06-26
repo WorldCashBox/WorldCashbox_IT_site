@@ -1,0 +1,26 @@
+---
+import reviews from '@/data/reviews.json';
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { Quote } from '@lucide/astro';
+---
+
+<SectionShell id="reviews" class="bg-surface-900/30">
+  <div class="container-page relative z-[1]">
+    <div class="mb-12 text-center" data-reveal>
+      <h2 class="section-title">Отзывы клиентов</h2>
+      <p class="section-subtitle mx-auto">После внедрения CRM и автоматизации</p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-3">
+      {
+        reviews.map((review) => (
+          <blockquote class="card-surface" data-reveal>
+            <Quote class="mb-4 text-brand-400" size={24} aria-hidden="true" />
+            <p class="text-text-secondary">«{review.text}»</p>
+            <footer class="mt-4 text-sm font-medium text-text-muted">— {review.author}</footer>
+          </blockquote>
+        ))
+      }
+    </div>
+  </div>
+</SectionShell>

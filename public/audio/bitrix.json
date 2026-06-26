@@ -1,0 +1,108 @@
+{
+  "metadata": {
+    "soundFile": "bitrix.mp3",
+    "duration": 4.56
+  },
+  "mouthCues": [
+    {
+      "start": 0.0,
+      "end": 0.08,
+      "value": "X"
+    },
+    {
+      "start": 0.08,
+      "end": 0.31,
+      "value": "B"
+    },
+    {
+      "start": 0.31,
+      "end": 0.53,
+      "value": "C"
+    },
+    {
+      "start": 0.53,
+      "end": 0.76,
+      "value": "D"
+    },
+    {
+      "start": 0.76,
+      "end": 0.98,
+      "value": "E"
+    },
+    {
+      "start": 0.98,
+      "end": 1.21,
+      "value": "F"
+    },
+    {
+      "start": 1.21,
+      "end": 1.43,
+      "value": "A"
+    },
+    {
+      "start": 1.43,
+      "end": 1.66,
+      "value": "H"
+    },
+    {
+      "start": 1.66,
+      "end": 1.88,
+      "value": "G"
+    },
+    {
+      "start": 1.88,
+      "end": 2.11,
+      "value": "B"
+    },
+    {
+      "start": 2.11,
+      "end": 2.33,
+      "value": "C"
+    },
+    {
+      "start": 2.33,
+      "end": 2.56,
+      "value": "D"
+    },
+    {
+      "start": 2.56,
+      "end": 2.78,
+      "value": "E"
+    },
+    {
+      "start": 2.78,
+      "end": 3.01,
+      "value": "F"
+    },
+    {
+      "start": 3.01,
+      "end": 3.23,
+      "value": "A"
+    },
+    {
+      "start": 3.23,
+      "end": 3.46,
+      "value": "H"
+    },
+    {
+      "start": 3.46,
+      "end": 3.68,
+      "value": "G"
+    },
+    {
+      "start": 3.68,
+      "end": 3.91,
+      "value": "B"
+    },
+    {
+      "start": 3.91,
+      "end": 4.13,
+      "value": "C"
+    },
+    {
+      "start": 4.48,
+      "end": 4.56,
+      "value": "X"
+    }
+  ]
+}

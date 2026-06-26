@@ -1,0 +1,230 @@
+---
+import { SITE } from '@/data/site';
+import { MapPin, Phone, Mail } from '@lucide/astro';
+import SectionShell from '@/components/ui/SectionShell.astro';
+
+interface Props {
+  /** Контекст страницы для CRM-заявки, напр. «Услуга: CRM» */
+  source?: string;
+}
+
+const { source } = Astro.props;
+---
+
+<SectionShell id="contact">
+  <div class="container-page relative z-[1]">
+    <div class="grid gap-10 lg:grid-cols-2">
+      <div data-reveal>
+        <h2 class="section-title">Контакты</h2>
+        <p class="section-subtitle">
+          Оставьте заявку — свяжемся и обсудим задачу. Работаем с компаниями по всей России, офис во{' '}
+          <a href="/regions/vladivostok" class="text-brand-300 hover:underline">Владивостоке</a>.
+        </p>
+
+        <div class="photo-frame mt-8 aspect-[16/10] max-w-md">
+          <img
+            src="/images/hero/office-team.jpeg"
+            alt="Команда WorldCashbox в офисе"
+            width="800"
+            height="500"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <ul class="mt-8 space-y-4">
+          <li class="flex items-start gap-3 text-text-secondary">
+            <MapPin class="mt-1 shrink-0 text-brand-400" size={20} aria-hidden="true" />
+            <span>{SITE.address.locality}, {SITE.address.street}, {SITE.localBrand.office}</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <Phone class="shrink-0 text-brand-400" size={20} aria-hidden="true" />
+            <a href={`tel:${SITE.phone}`} class="text-text-secondary hover:text-white">{SITE.phoneDisplay}</a>
+          </li>
+          <li class="flex items-center gap-3">
+            <Mail class="shrink-0 text-brand-400" size={20} aria-hidden="true" />
+            <a href={`mailto:${SITE.email}`} class="text-text-secondary hover:text-white">{SITE.email}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card-surface" data-reveal>
+        <h3 class="text-xl font-semibold text-white">Оставить заявку</h3>
+        <p class="mt-2 text-sm text-text-muted">Ответим в рабочее время — обычно в тот же день.</p>
+
+        <form id="contact-form" class="mt-6 space-y-4" novalidate>
+          {source && <input type="hidden" name="source" value={source} />}
+          <div>
+            <label for="name" class="mb-1 block text-sm font-medium text-text-secondary">Имя *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              class="min-h-11 w-full rounded-xl border border-white/10 bg-surface-950 px-4 text-white placeholder:text-text-muted focus:border-brand-400"
+              placeholder="Как к вам обращаться"
+            />
+            <p id="name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+          </div>
+
+          <div>
+            <label for="phone" class="mb-1 block text-sm font-medium text-text-secondary">Телефон *</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              required
+              autocomplete="tel"
+              class="min-h-11 w-full rounded-xl border border-white/10 bg-surface-950 px-4 text-white placeholder:text-text-muted focus:border-brand-400"
+              placeholder="+7 (___) ___-__-__"
+            />
+            <p id="phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+          </div>
+
+          <div>
+            <label for="email" class="mb-1 block text-sm font-medium text-text-secondary">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              class="min-h-11 w-full rounded-xl border border-white/10 bg-surface-950 px-4 text-white placeholder:text-text-muted focus:border-brand-400"
+              placeholder="email@company.ru"
+            />
+            <p id="email-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+          </div>
+
+          <div>
+            <label for="message" class="mb-1 block text-sm font-medium text-text-secondary">Комментарий</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="4"
+              class="w-full rounded-xl border border-white/10 bg-surface-950 px-4 py-3 text-white placeholder:text-text-muted focus:border-brand-400"
+              placeholder="Кратко опишите задачу"
+            ></textarea>
+          </div>
+
+          <label class="flex items-start gap-3 text-sm text-text-secondary">
+            <input
+              id="consent"
+              name="consent"
+              type="checkbox"
+              required
+              class="mt-1 h-4 w-4 shrink-0 rounded border-white/20 bg-surface-950 text-brand-400 focus:ring-brand-400"
+            />
+            <span>
+              Соглашаюсь на обработку персональных данных в соответствии с{' '}
+              <a href="/personal-data" class="text-brand-300 underline hover:text-brand-200">политикой конфиденциальности</a>
+            </span>
+          </label>
+          <p id="consent-error" class="hidden text-sm text-red-400" role="alert"></p>
+
+          <button type="submit" id="contact-submit" class="btn-primary-glow w-full">Отправить заявку</button>
+        </form>
+
+        <div id="form-success" class="mt-4 hidden rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-green-300" role="status" aria-live="polite">
+          Спасибо! Мы свяжемся с вами в ближайшее время.
+        </div>
+        <div id="form-error" class="mt-4 hidden rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-300" role="alert"></div>
+      </div>
+    </div>
+  </div>
+</SectionShell>
+
+<script>
+  import { submitContactForm } from '@/scripts/contact-form';
+
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const success = document.getElementById('form-success');
+  const formError = document.getElementById('form-error');
+  const submitButton = document.getElementById('contact-submit') as HTMLButtonElement | null;
+
+  function showError(id: string, message: string) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+  }
+
+  function clearErrors() {
+    ['name-error', 'phone-error', 'email-error', 'consent-error'].forEach((id) => {
+      document.getElementById(id)?.classList.add('hidden');
+    });
+    formError?.classList.add('hidden');
+  }
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+    success?.classList.add('hidden');
+
+    const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+    const phone = (form.elements.namedItem('phone') as HTMLInputElement).value.trim();
+    const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+    const message = (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim();
+    const consent = (form.elements.namedItem('consent') as HTMLInputElement).checked;
+    const sourceField = form.elements.namedItem('source') as HTMLInputElement | null;
+    const source = sourceField?.value.trim() || undefined;
+
+    let valid = true;
+    if (!name) {
+      showError('name-error', 'Укажите имя');
+      valid = false;
+    }
+    if (!phone || phone.length < 6) {
+      showError('phone-error', 'Укажите корректный телефон');
+      valid = false;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('email-error', 'Некорректный email');
+      valid = false;
+    }
+    if (!consent) {
+      showError('consent-error', 'Нужно согласие на обработку персональных данных');
+      valid = false;
+    }
+
+    if (!valid || !form) return;
+
+    const defaultLabel = submitButton?.textContent ?? 'Отправить заявку';
+    submitButton?.setAttribute('disabled', 'true');
+    if (submitButton) submitButton.textContent = 'Отправляем…';
+
+    try {
+      await submitContactForm({
+        name,
+        phone,
+        email: email || undefined,
+        message: message || undefined,
+        source,
+      });
+      form.reset();
+      success?.classList.remove('hidden');
+    } catch (error) {
+      const messageText =
+        error instanceof Error && error.message === 'NOT_CONFIGURED'
+          ? 'Сервис заявок временно недоступен. Позвоните нам или напишите на почту — контакты слева.'
+          : 'Не удалось отправить заявку. Попробуйте позже или свяжитесь с нами по телефону.';
+
+      if (formError) {
+        formError.textContent = messageText;
+        formError.classList.remove('hidden');
+      }
+    } finally {
+      submitButton?.removeAttribute('disabled');
+      if (submitButton) submitButton.textContent = defaultLabel;
+    }
+  });
+
+  form?.querySelectorAll('input').forEach((input) => {
+    input.addEventListener('blur', () => {
+      const target = input as HTMLInputElement;
+      if (target.name === 'email' && target.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target.value)) {
+        showError('email-error', 'Некорректный email');
+      }
+    });
+  });
+</script>

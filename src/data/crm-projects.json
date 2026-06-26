@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "distributor-stroymaterials",
+    "title": "Дистрибьютор стройматериалов",
+    "summary": "Автоматизировали заявки с сайта, запустили автозадачи менеджерам",
+    "industry": "Строительство",
+    "metric": "−70%",
+    "metricLabel": "быстрее обработка заявок",
+    "before": "Excel + почта, ручные задачи",
+    "after": "CRM + автозадачи, категории заявок"
+  },
+  {
+    "slug": "beauty-salon",
+    "title": "Салон красоты",
+    "summary": "Настроили запись через Instagram, ввели клиентскую базу и напоминания",
+    "industry": "Красота и wellness",
+    "metric": "+40%",
+    "metricLabel": "повторных записей",
+    "before": "Запись в Direct, блокноты",
+    "after": "Instagram → CRM, напоминания"
+  },
+  {
+    "slug": "electronics-store",
+    "title": "Интернет-магазин электроники",
+    "summary": "Создали воронки, подключили Telegram-бота и настроили аналитику продаж",
+    "industry": "E-commerce",
+    "metric": "24/7",
+    "metricLabel": "прозрачность воронки",
+    "before": "Заказы в мессенджерах",
+    "after": "Воронки + Telegram-бот"
+  },
+  {
+    "slug": "online-school",
+    "title": "Онлайн-школа для предпринимателей",
+    "summary": "Внедрили CRM, связали с WhatsApp и обучили команду",
+    "industry": "EdTech",
+    "metric": "1",
+    "metricLabel": "единая база заявок",
+    "before": "Разрозненные каналы",
+    "after": "CRM + WhatsApp + обучение"
+  }
+]

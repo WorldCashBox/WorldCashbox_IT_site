@@ -1,0 +1,108 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { SITE } from '@/data/site';
+---
+
+<Layout
+  title="Политика конфиденциальности — WorldCashbox"
+  description="Политика обработки персональных данных на сайте WorldCashbox: цели, сроки хранения и права субъектов данных."
+  canonical="https://worldcashbox24.ru/personal-data"
+>
+  <section class="section-padding">
+    <div class="container-page max-w-3xl">
+      <h1 class="section-title">Политика конфиденциальности</h1>
+      <p class="mt-4 text-sm text-text-muted">Дата публикации: 26 июня 2026 г.</p>
+
+      <div class="prose prose-invert mt-8 max-w-none space-y-6 text-text-secondary">
+        <section>
+          <h2 class="text-xl font-semibold text-white">1. Общие положения</h2>
+          <p>
+            Настоящая политика определяет порядок обработки персональных данных пользователей сайта{' '}
+            <a href={SITE.url} class="text-brand-300 hover:underline">{SITE.url}</a> (далее — Сайт)
+            оператором — командой WorldCashbox (далее — Оператор).
+          </p>
+          <p>
+            Оператор обрабатывает персональные данные в соответствии с Федеральным законом № 152-ФЗ «О персональных данных»
+            и только в объёме, необходимом для связи с пользователем и оказания услуг.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">2. Какие данные мы собираем</h2>
+          <ul class="list-disc space-y-2 pl-5">
+            <li>имя и фамилия (или обращение), указанные в форме заявки;</li>
+            <li>номер телефона и адрес электронной почты;</li>
+            <li>текст сообщения в комментарии к заявке;</li>
+            <li>технические данные при использовании Сайта (cookie, IP-адрес, данные браузера) — при согласии на аналитику.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">3. Цели обработки</h2>
+          <ul class="list-disc space-y-2 pl-5">
+            <li>обработка входящих заявок и обратная связь;</li>
+            <li>подготовка коммерческого предложения и заключение договора;</li>
+            <li>улучшение работы Сайта и аналитика посещений (при согласии на cookie).</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">4. Правовые основания</h2>
+          <p>
+            Обработка заявок осуществляется на основании согласия субъекта персональных данных, выраженного при отправке формы,
+            а также в случаях, предусмотренных законодательством РФ для исполнения договора.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">5. Передача третьим лицам</h2>
+          <p>
+            Данные могут передаваться CRM Bitrix24 и сервису Яндекс.Метрика (при согласии на аналитику) исключительно для целей,
+            указанных в настоящей политике. Передача иным лицам возможна только по требованию закона или с отдельного согласия пользователя.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">6. Срок хранения</h2>
+          <p>
+            Персональные данные хранятся не дольше, чем это необходимо для целей обработки, или до отзыва согласия,
+            если иное не предусмотрено законом и договором.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">7. Права субъекта данных</h2>
+          <p>Вы вправе:</p>
+          <ul class="list-disc space-y-2 pl-5">
+            <li>запросить уточнение, блокирование или удаление своих данных;</li>
+            <li>отозвать согласие на обработку;</li>
+            <li>обжаловать действия Оператора в уполномоченный орган.</li>
+          </ul>
+          <p>
+            Запросы направляйте на{' '}
+            <a href={`mailto:${SITE.email}`} class="text-brand-300 hover:underline">{SITE.email}</a>
+            {' '}или по телефону{' '}
+            <a href={`tel:${SITE.phone}`} class="text-brand-300 hover:underline">{SITE.phoneDisplay}</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">8. Cookie</h2>
+          <p>
+            Подробности об использовании cookie и Яндекс.Метрики — в{' '}
+            <a href="/privacy" class="text-brand-300 hover:underline">политике использования cookie</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-xl font-semibold text-white">9. Контакты оператора</h2>
+          <p>
+            {SITE.address.locality}, {SITE.address.street}<br />
+            Email: <a href={`mailto:${SITE.email}`} class="text-brand-300 hover:underline">{SITE.email}</a><br />
+            Телефон: <a href={`tel:${SITE.phone}`} class="text-brand-300 hover:underline">{SITE.phoneDisplay}</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</Layout>

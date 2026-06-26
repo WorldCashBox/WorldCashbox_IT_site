@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #e3f6fd;
+  --color-brand-100: #bbdefb;
+  --color-brand-200: #81d4fa;
+  --color-brand-300: #4fc3f7;
+  --color-brand-400: #29b6f6;
+  --color-brand-500: #039be5;
+  --color-brand-600: #0288d1;
+  --color-brand-700: #0277bd;
+
+  --color-surface-950: #000000;
+  --color-surface-900: #111827;
+  --color-surface-800: #1a2230;
+  --color-surface-700: #243044;
+  --color-surface-600: #334155;
+
+  --color-text-primary: #fafbfc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  --shadow-glow: 0 0 28px rgba(41, 182, 246, 0.35);
+  --shadow-card:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 4px 24px rgba(0, 0, 0, 0.32),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-card-hover:
+    0 0 0 1px rgba(41, 182, 246, 0.12),
+    0 10px 36px rgba(0, 0, 0, 0.4),
+    0 2px 8px rgba(41, 182, 246, 0.06);
+
+  --scrollbar-size: 10px;
+  --scrollbar-track: #0a0a0a;
+  --scrollbar-thumb: #1a2230;
+  --scrollbar-thumb-hover: #29b6f6;
+  --scrollbar-thumb-active: #039be5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-surface-950 text-text-primary font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  body.mobile-menu-open {
+    overflow: hidden;
+  }
+
+  #contact,
+  #faq,
+  #steps {
+    scroll-margin-top: 5.5rem;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-400;
+  }
+
+  ::selection {
+    @apply bg-brand-400/30 text-white;
+  }
+
+  /* Custom scrollbar — Chrome, Edge, Safari */
+  *::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--color-brand-600), var(--color-brand-400));
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 9999px;
+    min-height: 48px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--scrollbar-thumb-active), var(--scrollbar-thumb-hover));
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-16 md:py-24;
+  }
+
+  .card-surface {
+    @apply rounded-2xl bg-white/[0.05] p-6;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.2s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-surface:hover {
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+  }
+
+  @media not ((hover: hover) and (pointer: fine)) {
+    .card-surface:hover {
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: var(--shadow-card);
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-surface:hover {
+      transform: none;
+    }
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-500 px-6 py-3 text-base font-semibold text-white;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.2),
+      0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    transition:
+      transform 0.15s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    @apply bg-brand-600;
+  }
+
+  .btn-primary:active {
+    transform: scale(0.96);
+    @apply bg-brand-700;
+  }
+
+  .btn-primary-glow {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-brand-400 to-brand-500 px-6 py-3 text-base font-semibold text-white;
+    box-shadow:
+      var(--shadow-glow),
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .btn-primary-glow:hover {
+    transform: scale(1.02);
+  }
+
+  .btn-primary-glow:active {
+    transform: scale(0.96);
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-transparent px-6 py-3 text-base font-semibold text-brand-300;
+    box-shadow: 0 0 0 1px rgba(41, 182, 246, 0.28);
+    transition:
+      transform 0.15s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease,
+      box-shadow 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(41, 182, 246, 0.08);
+    box-shadow: 0 0 0 1px rgba(41, 182, 246, 0.45);
+    @apply text-brand-200;
+  }
+
+  .btn-secondary:active {
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary-glow:hover,
+    .btn-primary-glow:active,
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: none;
+    }
+  }
+
+  .section-title {
+    @apply text-3xl font-bold tracking-tight text-white md:text-4xl;
+    text-wrap: balance;
+  }
+
+  .section-title-display {
+    font-family: var(--font-display);
+    @apply text-3xl font-semibold tracking-tight text-white md:text-4xl;
+    text-wrap: balance;
+  }
+
+  .hero-title {
+    font-family: var(--font-sans);
+    @apply max-w-4xl text-balance text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl;
+  }
+
+  .hero-title--center {
+    @apply mx-auto text-center;
+  }
+
+  .hero-title--hub {
+    @apply max-w-3xl text-4xl md:text-5xl lg:text-6xl;
+  }
+
+  .hero-title--home {
+    @apply md:text-6xl lg:text-7xl;
+  }
+
+  .hero-title__accent {
+    @apply text-brand-300;
+  }
+
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .hero-title__accent {
+      @apply bg-gradient-to-r from-brand-400 to-[#4fc3f7] bg-clip-text text-transparent;
+    }
+  }
+
+  .card-enterprise {
+    @apply rounded-xl border border-surface-600 bg-surface-900 p-6;
+  }
+
+  .tag-region {
+    @apply inline-flex rounded-full border border-surface-600 px-3 py-1.5 text-sm text-text-muted;
+  }
+
+  .tag-region-active {
+    @apply border-brand-400/50 bg-brand-400/10 text-brand-300;
+  }
+
+  .section-subtitle {
+    @apply mt-4 max-w-2xl text-lg text-text-secondary;
+    text-wrap: pretty;
+  }
+
+  .section-eyebrow {
+    @apply mb-3 inline-flex items-center gap-2 text-sm font-medium text-brand-300;
+  }
+
+  .photo-frame {
+    @apply relative overflow-hidden rounded-2xl;
+    box-shadow: var(--shadow-card);
+  }
+
+  .photo-frame img {
+    @apply h-full w-full object-cover;
+    outline: 1px solid rgba(255, 255, 255, 0.1);
+    outline-offset: -1px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .elevation-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    body.has-custom-cursor a,
+    body.has-custom-cursor button,
+    body.has-custom-cursor input,
+    body.has-custom-cursor textarea,
+    body.has-custom-cursor select,
+    body.has-custom-cursor label,
+    body.has-custom-cursor summary,
+    body.has-custom-cursor [role='button'] {
+      cursor: pointer;
+    }
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.55s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.55s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  html.js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.js [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,292 @@
+import { fetchSuggestions, sendMessage, type AssistantSuggestion } from '@/scripts/assistant/api';
+import { AssistantAudio } from '@/scripts/assistant/audio';
+import type { AssistantAvatar } from '@/scripts/assistant/avatar';
+import { initAssistantShell } from '@/scripts/assistant/shell-animation';
+import type { Mood } from '@/scripts/assistant/visemes';
+
+type MessageRole = 'assistant' | 'user';
+type AssistantUiState = 'idle' | 'thinking' | 'speaking';
+
+type ChatMessage = {
+  role: MessageRole;
+  text: string;
+};
+
+const THINKING_DELAY_MS = 600;
+const FALLBACK_AUDIO = 'fallback';
+
+const STATE_LABELS: Record<AssistantUiState, string> = {
+  idle: 'Онлайн',
+  thinking: 'Думает…',
+  speaking: 'Отвечает',
+};
+
+export function initAssistantWidget(root: HTMLElement): () => void {
+  const shell = root.querySelector<HTMLElement>('#assistant-shell');
+  const toggle = root.querySelector<HTMLButtonElement>('#assistant-toggle');
+  const panel = root.querySelector<HTMLElement>('#assistant-panel');
+  const closeBtn = root.querySelector<HTMLButtonElement>('#assistant-close');
+  const messagesEl = root.querySelector<HTMLElement>('#assistant-messages');
+  const suggestionsEl = root.querySelector<HTMLElement>('#assistant-suggestions');
+  const suggestionsWrap = root.querySelector<HTMLElement>('.assistant-suggestions-wrap');
+  const form = root.querySelector<HTMLFormElement>('#assistant-form');
+  const input = root.querySelector<HTMLInputElement>('#assistant-input');
+  const sendBtn = root.querySelector<HTMLButtonElement>('#assistant-send');
+  const voiceBtn = root.querySelector<HTMLButtonElement>('#assistant-voice-toggle');
+  const statusPill = root.querySelector<HTMLElement>('#assistant-status-pill');
+  const avatarWrap = root.querySelector<HTMLElement>('.assistant-avatar-wrap');
+  const canvas = root.querySelector<HTMLCanvasElement>('#assistant-avatar-canvas');
+  const voiceLabel = voiceBtn?.querySelector<HTMLElement>('.assistant-voice__label');
+
+  if (!shell || !toggle || !panel || !messagesEl || !suggestionsEl || !form || !input || !canvas) {
+    return () => undefined;
+  }
+
+  const shellController = initAssistantShell({ root, shell, toggle, panel });
+
+  const audio = new AssistantAudio();
+  let avatar: AssistantAvatar | null = null;
+  let avatarPromise: Promise<AssistantAvatar> | null = null;
+  let suggestions: AssistantSuggestion[] = [];
+  let messages: ChatMessage[] = [];
+  let busy = false;
+  let opened = false;
+  let thinkingTimer: number | null = null;
+
+  const setUiState = (state: AssistantUiState) => {
+    if (statusPill) {
+      statusPill.dataset.state = state;
+      statusPill.textContent = STATE_LABELS[state];
+    }
+    if (state === 'thinking') {
+      avatar?.setState('thinking', 'thinking');
+    } else if (state === 'idle') {
+      avatar?.setState('idle', 'neutral');
+    }
+  };
+
+  const setControlsDisabled = (disabled: boolean) => {
+    input.disabled = disabled;
+    if (sendBtn) sendBtn.disabled = disabled;
+    suggestionsEl.querySelectorAll<HTMLButtonElement>('.assistant-chip').forEach((chip) => {
+      chip.disabled = disabled;
+    });
+  };
+
+  const updateVoiceButton = () => {
+    if (!voiceBtn) return;
+    const enabled = audio.isEnabled();
+    voiceBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    if (voiceLabel) {
+      voiceLabel.textContent = enabled ? 'Озвучка включена' : 'Озвучка выключена';
+    }
+  };
+
+  const renderMessages = (items: ChatMessage[]) => {
+    messagesEl.innerHTML = '';
+    for (const message of items) {
+      const item = document.createElement('div');
+      item.className =
+        message.role === 'assistant'
+          ? 'assistant-message assistant-message--bot'
+          : 'assistant-message assistant-message--user';
+      item.textContent = message.text;
+      messagesEl.appendChild(item);
+    }
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  };
+
+  const renderSuggestions = () => {
+    suggestionsEl.innerHTML = '';
+    if (!suggestions.length) {
+      suggestionsWrap?.classList.add('hidden');
+      return;
+    }
+
+    suggestionsWrap?.classList.remove('hidden');
+    for (const suggestion of suggestions) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'assistant-chip';
+      button.textContent = suggestion.label;
+      button.disabled = busy;
+      button.addEventListener('click', () => {
+        void handleUserMessage(suggestion.label);
+      });
+      suggestionsEl.appendChild(button);
+    }
+  };
+
+  const ensureAvatar = async (): Promise<AssistantAvatar | null> => {
+    if (avatar) return avatar;
+
+    if (!avatarPromise) {
+      avatarWrap?.setAttribute('data-loading', 'true');
+      avatarPromise = import('@/scripts/assistant/avatar')
+        .then(({ AssistantAvatar: AvatarClass }) => {
+          avatar = new AvatarClass(canvas, audio);
+          return avatar;
+        })
+        .finally(() => {
+          avatarWrap?.removeAttribute('data-loading');
+        });
+    }
+
+    try {
+      return await avatarPromise;
+    } catch {
+      avatarPromise = null;
+      return null;
+    }
+  };
+
+  const clearThinkingTimer = () => {
+    if (thinkingTimer !== null) {
+      window.clearTimeout(thinkingTimer);
+      thinkingTimer = null;
+    }
+  };
+
+  const speakReply = async (audioFile: string, mood: Mood): Promise<void> => {
+    const activeAvatar = await ensureAvatar();
+    setUiState('thinking');
+    await activeAvatar?.prepareSpeech(audioFile);
+
+    await new Promise<void>((resolve) => {
+      clearThinkingTimer();
+      thinkingTimer = window.setTimeout(() => {
+        thinkingTimer = null;
+        resolve();
+      }, THINKING_DELAY_MS);
+    });
+
+    setUiState('speaking');
+
+    await new Promise<void>((resolve) => {
+      audio.play(audioFile, {
+        onStart: () => {
+          activeAvatar?.setState('speaking', mood);
+        },
+        onEnd: () => {
+          activeAvatar?.setState('idle');
+          setUiState('idle');
+          resolve();
+        },
+      });
+
+      if (!audio.isEnabled()) {
+        activeAvatar?.setState('idle');
+        setUiState('idle');
+        resolve();
+      }
+    });
+  };
+
+  const openPanel = () => {
+    if (opened || shellController.isAnimating()) return;
+    opened = true;
+    document.body.classList.add('assistant-open');
+    setUiState('idle');
+    void shellController.open().then(() => {
+      void ensureAvatar().then((instance) => {
+        instance?.resize();
+      });
+      input.focus();
+    });
+  };
+
+  const closePanel = () => {
+    if (!opened || shellController.isAnimating()) return;
+    opened = false;
+    document.body.classList.remove('assistant-open');
+    clearThinkingTimer();
+    audio.stop();
+    avatar?.setState('idle');
+    setUiState('idle');
+    void shellController.close();
+  };
+
+  const handleUserMessage = async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || busy) return;
+
+    busy = true;
+    input.value = '';
+    setControlsDisabled(true);
+
+    messages = [...messages, { role: 'user', text: trimmed }];
+    renderMessages(messages);
+
+    try {
+      const reply = await sendMessage(trimmed);
+      messages = [...messages, { role: 'assistant', text: reply.answer }];
+      renderMessages(messages);
+      await speakReply(reply.audioFile, reply.mood);
+    } catch {
+      const fallback =
+        'Сейчас не удаётся связаться с сервером. Позвоните +7 (423) 279-97-59 или оставьте заявку в разделе «Контакты».';
+      messages = [...messages, { role: 'assistant', text: fallback }];
+      renderMessages(messages);
+      await speakReply(FALLBACK_AUDIO, 'thinking');
+    } finally {
+      busy = false;
+      setControlsDisabled(false);
+      renderSuggestions();
+      input.focus();
+    }
+  };
+
+  toggle.addEventListener('click', () => {
+    if (shellController.isAnimating()) return;
+    if (opened) void closePanel();
+    else openPanel();
+  });
+
+  closeBtn?.addEventListener('click', closePanel);
+
+  voiceBtn?.addEventListener('click', () => {
+    audio.setEnabled(!audio.isEnabled());
+    updateVoiceButton();
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void handleUserMessage(input.value);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && opened) closePanel();
+  });
+
+  updateVoiceButton();
+
+  void fetchSuggestions()
+    .then((payload) => {
+      if (payload.welcome) {
+        messages = [{ role: 'assistant', text: payload.welcome }];
+        renderMessages(messages);
+      }
+      suggestions = payload.suggestions;
+      renderSuggestions();
+    })
+    .catch(() => {
+      messages = [
+        {
+          role: 'assistant',
+          text:
+            'Здравствуйте! Я Елена, виртуальный помощник WorldCashbox24. Спросите о CRM, Bitrix24 или наших услугах.',
+        },
+      ];
+      renderMessages(messages);
+      suggestions = [];
+      renderSuggestions();
+    });
+
+  return () => {
+    clearThinkingTimer();
+    audio.stop();
+    avatar?.dispose();
+    avatar = null;
+    avatarPromise = null;
+  };
+}

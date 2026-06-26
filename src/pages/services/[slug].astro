@@ -1,0 +1,56 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import LandingPage from '@/components/landing/LandingPage.astro';
+import { LANDING_SLUGS, getLanding } from '@/data/landings';
+import { SITE } from '@/data/site';
+
+export function getStaticPaths() {
+  return LANDING_SLUGS.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug ?? '';
+const landing = getLanding(slug);
+
+if (!landing) {
+  return Astro.redirect('/services');
+}
+
+const canonical = `${SITE.url}/services/${landing.slug}`;
+
+const schemaGraph = [
+  {
+    '@type': 'Service',
+    name: landing.schemaServiceType,
+    description: landing.description,
+    url: canonical,
+    provider: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    areaServed: { '@type': 'Country', name: SITE.areaServed },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: landing.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Услуги', item: `${SITE.url}/services` },
+      { '@type': 'ListItem', position: 3, name: landing.navLabel, item: canonical },
+    ],
+  },
+];
+---
+
+<Layout
+  title={landing.title}
+  description={landing.description}
+  canonical={canonical}
+  schemaType="Article"
+  schema={{ '@graph': schemaGraph }}
+>
+  <LandingPage landing={landing} section="services" />
+</Layout>

@@ -1,0 +1,107 @@
+---
+import { MAGNETIC_BOX_LABELS } from '@/data/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div
+  class:list={['magnetic-boxes', className]}
+  data-magnetic-boxes
+  data-labels={JSON.stringify(MAGNETIC_BOX_LABELS)}
+  aria-hidden="true"
+></div>
+
+<style>
+  .magnetic-boxes {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: radial-gradient(ellipse 90% 75% at 50% 35%, black 18%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 35%, black 18%, transparent 78%);
+  }
+
+  :global(.magnetic-boxes__layer) {
+    position: absolute;
+    inset: 0;
+  }
+
+  :global(.magnetic-boxes__box) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 128px;
+    height: 60px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 20px rgba(41, 182, 246, 0.16);
+  }
+
+  :global(.magnetic-boxes__box::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    box-shadow: inset 0 0 22px rgba(41, 182, 246, 0.28);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  :global(.magnetic-boxes__box.is-active) {
+    box-shadow: 0 0 28px rgba(41, 182, 246, 0.32);
+  }
+
+  :global(.magnetic-boxes__box.is-active::after) {
+    opacity: 1;
+  }
+
+  :global(.magnetic-boxes__label) {
+    position: relative;
+    z-index: 1;
+    max-width: calc(100% - 14px);
+    padding: 0 7px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(79, 195, 247, 0.88);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  :global(.magnetic-boxes__box.is-active .magnetic-boxes__label) {
+    color: rgba(255, 255, 255, 0.96);
+  }
+
+  @media (max-width: 767px) {
+    :global(.magnetic-boxes__box) {
+      width: 96px;
+      height: 44px;
+      border-radius: 10px;
+      opacity: 0.8;
+    }
+
+    :global(.magnetic-boxes__label) {
+      font-size: 0.5rem;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.magnetic-boxes__box) {
+      opacity: 0.5;
+    }
+  }
+</style>
