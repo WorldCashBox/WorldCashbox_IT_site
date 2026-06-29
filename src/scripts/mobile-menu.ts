@@ -3,7 +3,13 @@ export function initMobileMenu() {
   const menu = document.getElementById('mobile-menu');
   if (!button || !menu) return;
 
+  const panel = menu.querySelector<HTMLElement>('.mobile-menu__panel');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const closeDurationMs = prefersReduced ? 0 : 460;
+
   let previouslyFocused: HTMLElement | null = null;
+  let closeTimer: number | null = null;
+  let isClosing = false;
 
   const focusableSelector = 'a[href], button:not([disabled])';
 
@@ -12,34 +18,88 @@ export function initMobileMenu() {
       (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
     );
 
-  const isOpen = () => !menu.classList.contains('hidden');
+  const isOpen = () => menu.classList.contains('is-open');
+
+  const clearCloseTimer = () => {
+    if (closeTimer === null) return;
+    window.clearTimeout(closeTimer);
+    closeTimer = null;
+  };
+
+  const finishClose = () => {
+    clearCloseTimer();
+    isClosing = false;
+    menu.classList.remove('is-closing');
+    menu.hidden = true;
+  };
 
   const close = () => {
-    if (!isOpen()) return;
+    if (!isOpen() && !isClosing) return;
+    if (isClosing) return;
 
-    menu.classList.add('hidden');
+    menu.classList.remove('is-open');
+    button.classList.remove('is-open');
     menu.setAttribute('aria-hidden', 'true');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-label', 'Открыть меню');
     document.body.classList.remove('mobile-menu-open');
     document.removeEventListener('keydown', onKeyDown);
 
-    previouslyFocused?.focus();
+    const restoreFocus = previouslyFocused;
     previouslyFocused = null;
+
+    if (prefersReduced || closeDurationMs === 0) {
+      finishClose();
+      restoreFocus?.focus();
+      return;
+    }
+
+    isClosing = true;
+    menu.classList.add('is-closing');
+
+    const onPanelTransitionEnd = (event: TransitionEvent) => {
+      if (event.target !== panel) return;
+      if (event.propertyName !== 'opacity' && event.propertyName !== 'transform') return;
+      panel?.removeEventListener('transitionend', onPanelTransitionEnd);
+      finishClose();
+      restoreFocus?.focus();
+    };
+
+    panel?.addEventListener('transitionend', onPanelTransitionEnd);
+    closeTimer = window.setTimeout(() => {
+      panel?.removeEventListener('transitionend', onPanelTransitionEnd);
+      finishClose();
+      restoreFocus?.focus();
+    }, closeDurationMs);
   };
 
   const open = () => {
-    if (isOpen()) return;
+    if (isOpen() || isClosing) return;
+
+    clearCloseTimer();
+    isClosing = false;
+    menu.classList.remove('is-closing');
 
     previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    menu.classList.remove('hidden');
+    menu.hidden = false;
     menu.setAttribute('aria-hidden', 'false');
     button.setAttribute('aria-expanded', 'true');
     button.setAttribute('aria-label', 'Закрыть меню');
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        menu.classList.add('is-open');
+        button.classList.add('is-open');
+      });
+    });
+
     document.body.classList.add('mobile-menu-open');
     document.addEventListener('keydown', onKeyDown);
 
-    getFocusable()[0]?.focus();
+    window.setTimeout(() => {
+      if (!isOpen()) return;
+      getFocusable()[0]?.focus();
+    }, prefersReduced ? 0 : 120);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -73,7 +133,7 @@ export function initMobileMenu() {
     else open();
   });
 
-  menu.querySelectorAll('a').forEach((link) => {
+  menu.querySelectorAll('a[href]').forEach((link) => {
     link.addEventListener('click', close);
   });
 
@@ -82,6 +142,7 @@ export function initMobileMenu() {
   });
 
   menu.setAttribute('aria-hidden', 'true');
+  menu.hidden = true;
 }
 
 if (document.readyState === 'loading') {

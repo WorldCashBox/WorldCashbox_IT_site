@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Hero from '@/components/sections/Hero.astro';
 import FeaturedCases from '@/components/sections/FeaturedCases.astro';
 import IndustryPreview from '@/components/sections/IndustryPreview.astro';
+import LeadBand from '@/components/sections/LeadBand.astro';
 import Services from '@/components/sections/Services.astro';
 import Faq from '@/components/sections/Faq.astro';
 import Steps from '@/components/sections/Steps.astro';
@@ -32,10 +33,11 @@ const faqSchema = {
 >
   <Hero />
   <Services />
-  <IndustryPreview />
   <FeaturedCases />
-  <Faq />
+  <LeadBand />
+  <IndustryPreview />
   <Steps />
-  <Reviews />
+  <Reviews limit={2} />
+  <Faq />
   <Contact />
 </Layout>

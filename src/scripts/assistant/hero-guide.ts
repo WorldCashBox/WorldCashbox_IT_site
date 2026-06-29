@@ -69,6 +69,7 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     dispatchHighlight('', false);
     toggle?.removeAttribute('data-speaking');
     deps.audio.stop();
+    activeAvatar?.setRenderSource('guide', false);
     activeAvatar?.setState('idle');
     if (persist) {
       sessionStorage.setItem(HERO_GUIDE.storageKey, '1');
@@ -89,6 +90,7 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     toggle?.setAttribute('data-speaking', 'true');
 
     activeAvatar = await deps.ensureAvatar();
+    activeAvatar?.setRenderSource('guide', true);
 
     if (!prefersReduced && deps.audio.isEnabled()) {
       await activeAvatar?.prepareSpeech(HERO_GUIDE.audioFile);

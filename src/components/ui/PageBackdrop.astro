@@ -1,16 +1,33 @@
-<div class="page-backdrop" aria-hidden="true">
+<div class="page-backdrop" data-page-mesh aria-hidden="true">
+  <div class="page-backdrop__gradient"></div>
+  <div class="page-backdrop__wash"></div>
   <div class="page-backdrop__grid"></div>
-  <div class="page-backdrop__orb page-backdrop__orb--primary"></div>
-  <div class="page-backdrop__orb page-backdrop__orb--secondary"></div>
+  <div class="page-backdrop__spotlight"></div>
 </div>
 
 <style is:global>
   .page-backdrop {
-    pointer-events: none;
     position: fixed;
     inset: 0;
     z-index: 0;
     overflow: hidden;
+    pointer-events: none;
+  }
+
+  .page-backdrop__gradient {
+    position: absolute;
+    inset: 0;
+    background: var(--page-gradient), var(--page-base);
+    background-color: var(--page-base);
+  }
+
+  .page-backdrop__wash {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -8%, rgb(var(--accent-rgb) / 0.11), transparent 62%),
+      radial-gradient(ellipse 50% 40% at 92% 38%, rgb(var(--accent-strong-rgb) / 0.06), transparent 58%),
+      radial-gradient(ellipse 45% 35% at 8% 72%, rgb(var(--accent-rgb) / 0.05), transparent 55%);
   }
 
   .page-backdrop__grid {
@@ -19,60 +36,27 @@
     background-image:
       linear-gradient(rgb(var(--accent-rgb) / 0.035) 1px, transparent 1px),
       linear-gradient(90deg, rgb(var(--accent-rgb) / 0.035) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 75%);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 120% 90% at 50% 18%, black 8%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 18%, black 8%, transparent 72%);
+    opacity: 0.75;
   }
 
-  .page-backdrop__orb {
+  .page-backdrop__spotlight {
     position: absolute;
-    border-radius: 9999px;
-    filter: blur(80px);
-    opacity: 0.45;
-  }
-
-  .page-backdrop__orb--primary {
-    top: -8rem;
-    left: 50%;
-    width: 36rem;
-    height: 28rem;
-    transform: translateX(-50%);
-    background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.14), transparent 70%);
-    animation: backdrop-float-primary 18s ease-in-out infinite;
-  }
-
-  .page-backdrop__orb--secondary {
-    right: -6rem;
-    bottom: 20%;
-    width: 24rem;
-    height: 24rem;
-    background: radial-gradient(circle, rgb(var(--accent-strong-rgb) / 0.1), transparent 70%);
-    animation: backdrop-float-secondary 22s ease-in-out infinite;
-  }
-
-  @keyframes backdrop-float-primary {
-    0%,
-    100% {
-      transform: translateX(-50%) translateY(0);
-    }
-    50% {
-      transform: translateX(calc(-50% + 24px)) translateY(18px);
-    }
-  }
-
-  @keyframes backdrop-float-secondary {
-    0%,
-    100% {
-      transform: translate(0, 0);
-    }
-    50% {
-      transform: translate(-20px, -16px);
-    }
+    inset: 0;
+    opacity: var(--spot-opacity, 0);
+    background: radial-gradient(
+      circle 300px at var(--spot-x, 50%) var(--spot-y, 40%),
+      rgb(var(--accent-rgb) / 0.12),
+      transparent 68%
+    );
+    transition: opacity 0.25s ease;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .page-backdrop__orb--primary,
-    .page-backdrop__orb--secondary {
-      animation: none;
+    .page-backdrop__spotlight {
+      display: none;
     }
   }
 </style>

@@ -3,12 +3,17 @@ import type { LandingPage } from '@/data/landings';
 import { getLanding, resolveCaseStudyHref } from '@/data/landings';
 import { getIndustry } from '@/data/industries';
 import { getRegion } from '@/data/regions';
-import { STEPS, SITE } from '@/data/site';
+import { SITE, resolveContactHref } from '@/data/site';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
-import SectionShell from '@/components/ui/SectionShell.astro';
+import StepsTimeline from '@/components/ui/StepsTimeline.astro';
 import Contact from '@/components/sections/Contact.astro';
-import LandingProof from '@/components/landing/LandingProof.astro';
-import { CheckCircle2, ChevronDown, ArrowRight, Phone } from '@lucide/astro';
+import FaqBlock from '@/components/ui/FaqBlock.astro';
+import ProofStats from '@/components/ui/ProofStats.astro';
+import LandingPlatformTags from '@/components/landing/LandingPlatformTags.astro';
+import ServiceScope from '@/components/landing/ServiceScope.astro';
+import ServiceOutcomes from '@/components/landing/ServiceOutcomes.astro';
+import ServicePeers from '@/components/landing/ServicePeers.astro';
+import { Phone } from '@lucide/astro';
 
 interface Props {
   landing: LandingPage;
@@ -16,6 +21,8 @@ interface Props {
 }
 
 const { landing, section } = Astro.props;
+
+const contactHref = resolveContactHref(Astro.url.pathname);
 
 const hub =
   section === 'services'
@@ -62,23 +69,50 @@ const peerSectionTitle =
     : section === 'industries'
       ? 'Смежные отрасли'
       : 'Услуги во Владивостоке';
+
 const faqTitle =
   section === 'services'
     ? 'Вопросы по услуге'
     : section === 'industries'
       ? 'Вопросы по отрасли'
       : 'Вопросы по работе в регионе';
+
+const faqSubtitle =
+  section === 'services'
+    ? 'Ответы до созвона — без воды'
+    : section === 'industries'
+      ? 'Как работаем с вашей сферой'
+      : 'Офис, формат работы и сроки';
+
 const serviceLinksTitle =
   section === 'regions' ? 'Услуги в офисе на Толстого' : 'Услуги для этой отрасли';
+
+const scopeEyebrow =
+  section === 'industries' ? 'Под отрасль' : section === 'regions' ? 'В регионе' : 'Состав работ';
+
+const scopeStackLabel =
+  section === 'services'
+    ? 'Направления работ по услуге'
+    : section === 'industries'
+      ? 'Задачи по отрасли'
+      : 'Формат работы в регионе';
+
+const outcomesSubtitle =
+  section === 'industries'
+    ? 'Типовой набор работ — уточняем на созвоне под вашу модель продаж.'
+    : section === 'regions'
+      ? 'Очно во Владивостоке или удалённо по России — состав фиксируем до старта.'
+      : 'Фиксируем состав работ в ТЗ до старта — вы знаете, что получите на каждом этапе.';
+
+const panelLabel =
+  section === 'industries' ? 'Обычно входит' : section === 'regions' ? 'Что получаете' : 'Входит в типовой проект';
+
+const relatedEyebrow = section === 'industries' ? 'Отрасли' : section === 'regions' ? 'Направления' : 'Смежное';
 ---
 
-<section class="section-padding relative overflow-hidden text-center" data-section-mesh>
+<section class="landing-hero relative overflow-hidden text-center">
   <div class="container-page relative z-[1]">
-    <Breadcrumbs items={breadcrumbItems} />
-
-    {landing.emoji && (
-      <p class="mb-4 text-5xl" aria-hidden="true">{landing.emoji}</p>
-    )}
+    <Breadcrumbs items={breadcrumbItems} variant="compact" />
 
     <p class="section-eyebrow mx-auto mb-5">{landing.eyebrow}</p>
 
@@ -91,22 +125,18 @@ const serviceLinksTitle =
       {landing.subtitle}
     </p>
 
-    {
-      landing.platforms && landing.platforms.length > 0 && (
-        <ul class="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Платформы и технологии">
-          {landing.platforms.map((platform) => (
-            <li class="list-none rounded-full border border-gray-200 bg-brand-50 px-4 py-1.5 text-sm text-text-secondary">
-              {platform}
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {landing.platforms && landing.platforms.length > 0 && (
+      <LandingPlatformTags platforms={landing.platforms} />
+    )}
 
     <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <a href="#contact" class="btn-primary-glow min-w-[220px]">Обсудить задачу</a>
+      <a href={contactHref} class="btn-primary-glow min-w-[220px]">Обсудить задачу</a>
       <a href={caseStudyHref} class="btn-secondary min-w-[220px]">Смотреть кейсы</a>
     </div>
+
+    <p class="mx-auto mt-4 max-w-md text-sm text-text-muted">
+      Первая консультация бесплатно · ответим в рабочий день
+    </p>
 
     <p class="mt-6 lg:hidden">
       <a
@@ -118,163 +148,41 @@ const serviceLinksTitle =
       </a>
     </p>
 
-    <LandingProof />
+    <ProofStats class="mt-8" />
   </div>
 </section>
 
-<SectionShell class="section-alt">
-  <div class="container-page relative z-[1] max-w-3xl" data-reveal>
-    <p class="text-center text-lg leading-relaxed text-text-secondary">{landing.intro}</p>
-  </div>
-</SectionShell>
+<ServiceScope
+  intro={landing.intro}
+  features={landing.features}
+  eyebrow={scopeEyebrow}
+  stackLabel={scopeStackLabel}
+/>
 
-<SectionShell>
-  <div class="container-page relative z-[1]">
-    <div class="mb-12 text-center" data-reveal>
-      <h2 class="section-title">Что делаем</h2>
-      <p class="section-subtitle mx-auto">Внедряем, настраиваем и разрабатываем — под ключ или точечно</p>
-    </div>
+<ServiceOutcomes
+  deliverables={landing.deliverables}
+  contactHref={contactHref}
+  subtitle={outcomesSubtitle}
+  panelLabel={panelLabel}
+/>
 
-    <div class="grid gap-6 sm:grid-cols-2">
-      {
-        landing.features.map((feature) => (
-          <article class="card-surface" data-reveal>
-            <h3 class="text-xl font-semibold text-text-primary">{feature.title}</h3>
-            <p class="mt-3 text-text-secondary">{feature.description}</p>
-          </article>
-        ))
-      }
-    </div>
-  </div>
-</SectionShell>
+<StepsTimeline title="Этапы работы" alt contactHref={contactHref} />
 
-<SectionShell class="section-alt">
-  <div class="container-page relative z-[1]">
-    <div class="grid gap-10 lg:grid-cols-2 lg:items-start">
-      <div data-reveal>
-        <h2 class="section-title">Результат на выходе</h2>
-        <p class="section-subtitle mt-4">Фиксируем состав работ в ТЗ до старта проекта</p>
-      </div>
-      <ul class="space-y-3" data-reveal>
-        {
-          landing.deliverables.map((item) => (
-            <li class="flex items-start gap-3 text-text-secondary">
-              <CheckCircle2 class="mt-0.5 shrink-0 text-brand-400" size={18} aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </div>
-</SectionShell>
+<ServicePeers
+  related={related}
+  serviceLinks={serviceLinks}
+  hubHref={hub.href}
+  relatedTitle={peerSectionTitle}
+  serviceLinksTitle={serviceLinksTitle}
+  relatedEyebrow={relatedEyebrow}
+  alt={!(related.length > 0 && serviceLinks.length > 0)}
+/>
 
-<SectionShell id="steps">
-  <div class="container-page relative z-[1]">
-    <div class="mb-12 text-center" data-reveal>
-      <h2 class="section-title">Этапы работы</h2>
-      <p class="section-subtitle mx-auto">Одинаково прозрачный процесс для внедрения и разработки</p>
-    </div>
-    <ol class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-      {
-        STEPS.map((step) => (
-          <li class="card-surface list-none" data-reveal>
-            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-lg font-bold text-brand-600">
-              {step.number}
-            </span>
-            <h3 class="mt-4 text-lg font-semibold text-text-primary">{step.title}</h3>
-            <p class="mt-2 text-sm text-text-secondary">{step.description}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
-</SectionShell>
-
-<SectionShell id="faq" class="section-alt">
-  <div class="container-page relative z-[1]">
-    <div class="mb-12 text-center" data-reveal>
-      <h2 class="section-title">{faqTitle}</h2>
-    </div>
-    <div class="landing-faq-panel mx-auto max-w-3xl divide-y divide-gray-200 rounded-2xl border">
-      {
-        landing.faq.map((item) => (
-          <details class="group px-6 py-1" data-reveal>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-semibold text-text-primary marker:content-none [&::-webkit-details-marker]:hidden">
-              <span>{item.question}</span>
-              <ChevronDown
-                class="shrink-0 text-brand-400 transition-transform duration-200 group-open:rotate-180"
-                size={20}
-                aria-hidden="true"
-              />
-            </summary>
-            <p class="pb-5 text-text-secondary">{item.answer}</p>
-          </details>
-        ))
-      }
-    </div>
-  </div>
-</SectionShell>
-
-{
-  serviceLinks.length > 0 && (
-    <SectionShell>
-      <div class="container-page relative z-[1]">
-        <h2 class="section-title mb-8 text-center" data-reveal>
-          {serviceLinksTitle}
-        </h2>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {serviceLinks.map((item) => (
-            <a
-              href={`/services/${item.slug}`}
-              class="card-surface group flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5"
-              data-reveal
-            >
-              <span class="font-semibold text-text-primary">{item.navLabel}</span>
-              <ArrowRight
-                class="shrink-0 text-brand-400 transition-transform group-hover:translate-x-0.5"
-                size={18}
-                aria-hidden="true"
-              />
-            </a>
-          ))}
-        </div>
-      </div>
-    </SectionShell>
-  )
-}
-
-{
-  related.length > 0 && (
-    <SectionShell class={serviceLinks.length > 0 ? 'section-alt' : ''}>
-      <div class="container-page relative z-[1]">
-        <h2 class="section-title mb-8 text-center" data-reveal>
-          {peerSectionTitle}
-        </h2>
-        <div class="grid gap-4 sm:grid-cols-3">
-          {related.map((item) => (
-            <a
-              href={`${hub.href}/${item.slug}`}
-              class="card-surface group flex items-center justify-between gap-3 transition-transform hover:-translate-y-0.5"
-              data-reveal
-            >
-              <span class="font-semibold text-text-primary">
-                {item.emoji && (
-                  <span aria-hidden="true">{item.emoji} </span>
-                )}
-                {item.navLabel}
-              </span>
-              <ArrowRight
-                class="shrink-0 text-brand-400 transition-transform group-hover:translate-x-0.5"
-                size={18}
-                aria-hidden="true"
-              />
-            </a>
-          ))}
-        </div>
-      </div>
-    </SectionShell>
-  )
-}
+<FaqBlock
+  items={landing.faq}
+  title={faqTitle}
+  subtitle={faqSubtitle}
+  alt={!(related.length > 0 && serviceLinks.length > 0)}
+/>
 
 <Contact source={contactSource} />

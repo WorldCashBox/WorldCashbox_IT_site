@@ -1,0 +1,221 @@
+---
+import type { LandingFeature } from '@/data/landings';
+import SectionShell from '@/components/ui/SectionShell.astro';
+
+interface Props {
+  intro: string;
+  features: readonly LandingFeature[];
+  eyebrow?: string;
+  title?: string;
+  stackLabel?: string;
+}
+
+const {
+  intro,
+  features,
+  eyebrow = 'Состав работ',
+  title = 'Что делаем',
+  stackLabel = 'Направления работ',
+} = Astro.props;
+---
+
+<SectionShell class="section-alt">
+  <div class="container-page service-scope relative z-[1]">
+    <div class="service-scope__layout">
+      <header class="service-scope__header" data-reveal>
+        <p class="section-eyebrow">{eyebrow}</p>
+        <h2 class="section-title-display">{title}</h2>
+        <p class="service-scope__intro">{intro}</p>
+      </header>
+
+      <ol class="service-scope__stack" data-scope-stack aria-label={stackLabel}>
+        {
+          features.map((feature, index) => (
+            <li
+              class="service-scope__item list-none"
+              style={`--scope-i: ${index}; --reveal-delay: ${index * 70}ms`}
+              data-reveal
+            >
+              <span class="service-scope__node" aria-hidden="true">
+                <span class="service-scope__num tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+              </span>
+              <div class="service-scope__body">
+                <h3 class="service-scope__title">{feature.title}</h3>
+                <p class="service-scope__desc">{feature.description}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</SectionShell>
+
+<style>
+  .service-scope {
+    --scope-node: 2.25rem;
+    --scope-node-half: calc(var(--scope-node) / 2);
+  }
+
+  .service-scope__layout {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .service-scope__layout {
+      grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+      gap: 3.5rem 4rem;
+      align-items: start;
+    }
+
+    .service-scope__header {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .service-scope__intro {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid rgb(var(--accent-rgb) / 0.45);
+  }
+
+  .service-scope__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service-scope__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 1rem;
+    padding-block: 1.25rem;
+    position: relative;
+  }
+
+  .service-scope__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--scope-node-half) - 1px);
+    top: calc(1.25rem + var(--scope-node));
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, rgb(var(--accent-rgb) / 0.35), rgb(var(--accent-rgb) / 0.08));
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--scope-i, 0) * 70ms + 120ms);
+  }
+
+  html.js .service-scope__stack.is-drawn .service-scope__item:not(:last-child)::after {
+    transform: scaleY(1);
+  }
+
+  @media (min-width: 640px) {
+    .service-scope__item:not(:last-child)::after {
+      top: calc(1.5rem + var(--scope-node));
+    }
+  }
+
+  @media (min-width: 640px) {
+    .service-scope__item {
+      gap: 0 1.25rem;
+      padding-block: 1.5rem;
+    }
+  }
+
+  .service-scope__node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--scope-node);
+    height: var(--scope-node);
+    margin-top: 0.125rem;
+    border-radius: 999px;
+    border: 2px solid rgb(var(--accent-rgb) / 0.35);
+    background: rgb(var(--accent-rgb) / 0.08);
+    flex-shrink: 0;
+  }
+
+  .service-scope__num {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  .service-scope__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+  }
+
+  @media (min-width: 768px) {
+    .service-scope__title {
+      font-size: 1.25rem;
+    }
+  }
+
+  .service-scope__desc {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-scope__item:not(:last-child)::after {
+      transform: scaleY(1);
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initScopeStack() {
+    const stack = document.querySelector<HTMLElement>('[data-scope-stack]');
+    if (!stack) return;
+
+    const draw = () => stack.classList.add('is-drawn');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      draw();
+      return;
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      draw();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          draw();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -32px 0px' },
+    );
+
+    observer.observe(stack);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScopeStack, { once: true });
+  } else {
+    initScopeStack();
+  }
+</script>

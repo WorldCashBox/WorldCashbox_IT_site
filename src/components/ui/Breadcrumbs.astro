@@ -1,26 +1,109 @@
 ---
+import { ChevronRight } from '@lucide/astro';
+
 interface Props {
   items: { label: string; href?: string }[];
+  variant?: 'default' | 'compact';
 }
 
-const { items } = Astro.props;
+const { items, variant = 'default' } = Astro.props;
 ---
 
-<nav aria-label="Хлебные крошки" class="mb-8">
-  <ol class="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+<nav
+  aria-label="Хлебные крошки"
+  class:list={['breadcrumbs', variant === 'compact' && 'breadcrumbs--compact']}
+>
+  <ol class="breadcrumbs__list">
     {
-      items.map((item, index) => (
-        <li class="flex items-center gap-2">
-          {index > 0 && <span aria-hidden="true">/</span>}
-          {item.href ? (
-            <a href={item.href} class="text-text-secondary hover:text-brand-600">
-              {item.label}
-            </a>
-          ) : (
-            <span class="text-text-secondary">{item.label}</span>
-          )}
-        </li>
-      ))
+      items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <li class="breadcrumbs__item">
+            {item.href && !isLast ? (
+              <a href={item.href} class="breadcrumbs__link">
+                {item.label}
+              </a>
+            ) : (
+              <span class="breadcrumbs__current" aria-current={isLast ? 'page' : undefined}>
+                {item.label}
+              </span>
+            )}
+            {!isLast && (
+              <ChevronRight class="breadcrumbs__sep" size={14} stroke-width={2} aria-hidden="true" />
+            )}
+          </li>
+        );
+      })
     }
   </ol>
 </nav>
+
+<style>
+  .breadcrumbs {
+    margin-bottom: 2rem;
+    text-align: left;
+  }
+
+  .breadcrumbs--compact {
+    margin-bottom: 1.25rem;
+  }
+
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-height: 1.75rem;
+  }
+
+  .breadcrumbs__link {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .breadcrumbs__current {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumbs--compact .breadcrumbs__current {
+    color: var(--color-text-primary);
+  }
+
+  .breadcrumbs__sep {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    opacity: 0.45;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .breadcrumbs__link:hover {
+      color: var(--color-brand-600);
+    }
+
+    html[data-theme='dark'] .breadcrumbs__link:hover {
+      color: var(--color-brand-300);
+    }
+  }
+
+  .breadcrumbs__link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.2rem;
+  }
+</style>

@@ -4,7 +4,6 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   restaurant: {
     slug: 'restaurant',
     navLabel: 'Общепит',
-    emoji: '🍽️',
     title: 'Автоматизация ресторанов и кафе — WorldCashbox',
     description:
       'CRM, интеграции и разработка для общепита по всей России: зал и кухня, учёт, лояльность, связка с iiko, 1С и доставкой.',
@@ -59,12 +58,12 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
     relatedSlugs: ['retail', 'service-business'],
     serviceLinks: ['iiko', 'crm', '1c', 'integrations', 'development'],
     schemaServiceType: 'Автоматизация ресторанов и кафе',
+    previewHook: 'iiko · CRM · 1С',
   },
 
   retail: {
     slug: 'retail',
     navLabel: 'Розница',
-    emoji: '🛒',
     title: 'Автоматизация розничной торговли — WorldCashbox',
     description:
       'CRM, 1С, маркировка и интеграции для магазинов и аптек по России. ОФД, ЕГАИС, «Честный знак» — связка учёта и продаж.',
@@ -119,12 +118,12 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
     relatedSlugs: ['restaurant', 'ecommerce'],
     serviceLinks: ['markirovka', '1c', 'crm', 'integrations', 'websites'],
     schemaServiceType: 'Автоматизация розничной торговли',
+    previewHook: '1С · маркировка · CRM',
   },
 
   'service-business': {
     slug: 'service-business',
     navLabel: 'Сфера услуг',
-    emoji: '💼',
     title: 'Автоматизация бизнеса услуг — WorldCashbox',
     description:
       'CRM, онлайн-запись и интеграции для салонов, клиник, сервисных компаний по России. График сотрудников, лояльность, учёт.',
@@ -178,12 +177,12 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
     relatedSlugs: ['ecommerce', 'edtech'],
     serviceLinks: ['crm', 'bots', 'amocrm', 'websites'],
     schemaServiceType: 'Автоматизация бизнеса услуг',
+    previewHook: 'CRM · запись · мессенджеры',
   },
 
   ecommerce: {
     slug: 'ecommerce',
     navLabel: 'E-commerce',
-    emoji: '📦',
     title: 'Автоматизация интернет-магазина — WorldCashbox',
     description:
       'CRM, воронки, боты и интеграции для e-commerce по России. Заказы с сайта и маркетплейсов в единой системе продаж.',
@@ -237,12 +236,12 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
     relatedSlugs: ['retail', 'edtech'],
     serviceLinks: ['crm', 'bots', '1c', 'websites'],
     schemaServiceType: 'Автоматизация интернет-магазина',
+    previewHook: 'Воронки · 1С · боты',
   },
 
   edtech: {
     slug: 'edtech',
     navLabel: 'EdTech',
-    emoji: '🎓',
     title: 'CRM и автоматизация для онлайн-школ — WorldCashbox',
     description:
       'Внедрение CRM для EdTech по России: заявки на курсы, WhatsApp, база студентов, воронка от лида до оплаты.',
@@ -296,19 +295,145 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
     relatedSlugs: ['service-business', 'ecommerce'],
     serviceLinks: ['crm', 'amocrm', 'bots', 'development'],
     schemaServiceType: 'CRM и автоматизация для EdTech',
+    previewHook: 'Лид → оплата · LMS',
+  },
+
+  'b2b-sales': {
+    slug: 'b2b-sales',
+    navLabel: 'B2B и опт',
+    title: 'CRM для B2B и оптовых продаж — WorldCashbox',
+    description:
+      'Bitrix24, amoCRM и интеграции с 1С для опта и B2B по России: длинный цикл сделки, КП, отгрузки и контроль менеджеров.',
+    eyebrow: 'Опт · дистрибуция · B2B · производство',
+    h1: 'CRM и автоматизация',
+    h1Accent: 'B2B и оптовых продаж',
+    subtitle:
+      'Сделки на недели и месяцы, несколько контактов в компании, КП и отгрузки — сводим в CRM и связываем с 1С, чтобы ничего не терялось между менеджерами.',
+    platforms: ['Bitrix24', 'amoCRM', '1С', 'Telegram', 'Почта', 'API'],
+    intro:
+      'В B2B и опте главная боль — не потерять сделку между Excel, почтой и 1С. Настраиваем CRM под длинный цикл: этапы, задачи, КП, согласования и передачу в отгрузку без ручного копирования.',
+    features: [
+      {
+        title: 'Воронка под длинный цикл',
+        description: 'Этапы от первого контакта до оплаты и повторной закупки — с контролем просроченных задач.',
+      },
+      {
+        title: 'Несколько ЛПР в одной сделке',
+        description: 'Карточка компании, контакты, роли — история переписки и звонков в одном месте.',
+      },
+      {
+        title: 'Связка с 1С',
+        description: 'Заказы, остатки, цены, статусы отгрузки — обмен с учётной системой по API или типовым коннекторам.',
+      },
+      {
+        title: 'Отчёты для руководителя',
+        description: 'План/факт, конверсия этапов, нагрузка менеджеров — без сводных таблиц вручную.',
+      },
+    ],
+    deliverables: [
+      'CRM под модель B2B-продаж',
+      'Интеграция с 1С и почтой',
+      'Регламенты для отдела продаж',
+      'Дашборды и обучение',
+      'Поддержка после запуска',
+    ],
+    faq: [
+      {
+        question: 'Подходит для небольшого отдела из 3–5 менеджеров?',
+        answer: 'Да. Начинаем с базовой воронки и наращиваем автоматизацию по мере роста команды.',
+      },
+      {
+        question: 'Можно не менять 1С, а только связать с CRM?',
+        answer: 'Да — типичный сценарий: CRM для продаж, 1С для учёта, обмен заказами и статусами.',
+      },
+      {
+        question: 'Работаете с производством и дистрибуцией?',
+        answer: 'Да. Настраиваем под опт, дилерские сети и производственные компании с B2B-каналом.',
+      },
+    ],
+    relatedSlugs: ['ecommerce', 'retail'],
+    serviceLinks: ['crm', 'bitrix24', 'amocrm', '1c', 'integrations'],
+    schemaServiceType: 'CRM для B2B и оптовых продаж',
+    previewHook: 'Сделки · 1С · КП',
+  },
+
+  'real-estate': {
+    slug: 'real-estate',
+    navLabel: 'Недвижимость',
+    title: 'CRM для агентств и застройщиков — WorldCashbox',
+    description:
+      'Bitrix24 и amoCRM для недвижимости по России: заявки с сайта и агрегаторов, показы, брони, сделки и контроль агентов.',
+    eyebrow: 'Агентства · застройщики · аренда · коммерция',
+    h1: 'CRM и автоматизация',
+    h1Accent: 'для недвижимости',
+    subtitle:
+      'Заявки с Циан, Авито, сайта и рекламы — в одной CRM. Показы, брони, этапы сделки и отчёты по агентам без таблиц и чатов.',
+    platforms: ['Bitrix24', 'amoCRM', 'Циан', 'Авито', 'Сайт', 'Telegram'],
+    intro:
+      'В недвижимости скорость ответа и прозрачность воронки решают. Настраиваем CRM под агентство или застройщика: входящие с площадок, распределение лидов, показы и контроль сделки до ключей.',
+    features: [
+      {
+        title: 'Единая воронка лидов',
+        description: 'Сайт, агрегаторы, реклама, звонки — автоматическое распределение между агентами.',
+      },
+      {
+        title: 'Показы и брони',
+        description: 'Календарь, напоминания, статусы объекта — меньше пропущенных встреч.',
+      },
+      {
+        title: 'Контроль агентов',
+        description: 'Этапы сделки, просрочки, конверсия — руководитель видит воронку без ежедневных созвонов.',
+      },
+      {
+        title: 'Интеграции с площадками',
+        description: 'Подключение форм и API агрегаторов, сайта и телефонии к CRM.',
+      },
+    ],
+    deliverables: [
+      'CRM под модель агентства или застройщика',
+      'Интеграция каналов и телефонии',
+      'Сценарии распределения лидов',
+      'Обучение агентов и РОПа',
+      'Отчёты и поддержка',
+    ],
+    faq: [
+      {
+        question: 'Интегрируете Циан и Авито?',
+        answer: 'Да — заявки с площадок в CRM по согласованной схеме: формы, API или посредники.',
+      },
+      {
+        question: 'Подходит для застройщика, а не только агентства?',
+        answer: 'Да. Настраиваем воронку под первичку: от заявки до брони и сопровождения сделки.',
+      },
+      {
+        question: 'Можно связать с сайтом жилого комплекса?',
+        answer: 'Да — формы, каталог квартир и статусы брони через CRM и нашу разработку.',
+      },
+    ],
+    relatedSlugs: ['service-business', 'b2b-sales'],
+    serviceLinks: ['crm', 'bitrix24', 'amocrm', 'websites', 'integrations'],
+    schemaServiceType: 'CRM для агентств и застройщиков',
+    previewHook: 'Лиды · показы · сделки',
   },
 };
 
+export const INDUSTRY_PREVIEW_SLUGS = [
+  'service-business',
+  'ecommerce',
+  'b2b-sales',
+  'real-estate',
+] as const;
+
 export const INDUSTRY_GROUPS = [
   {
-    title: 'Офлайн-бизнес',
-    subtitle: 'Общепит, розница и компании сферы услуг',
-    slugs: ['restaurant', 'retail', 'service-business'],
+    title: 'CRM и продажи',
+    subtitle: 'Где без воронки и автоматизации теряются заявки и сделки',
+    slugs: ['service-business', 'ecommerce', 'edtech', 'b2b-sales', 'real-estate'],
   },
   {
-    title: 'Онлайн и образование',
-    subtitle: 'E-commerce, маркетплейсы и EdTech',
-    slugs: ['ecommerce', 'edtech'],
+    title: 'Офлайн-бизнес',
+    subtitle: 'Общепит и розница — учёт, маркировка и связка с CRM',
+    slugs: ['restaurant', 'retail'],
   },
 ] as const;
 

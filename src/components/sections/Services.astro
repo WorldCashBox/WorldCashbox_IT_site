@@ -1,6 +1,6 @@
 ---
 import { SERVICES } from '@/data/site';
-import { Settings, Globe, Bot, Sparkles, Puzzle, Code } from '@lucide/astro';
+import { Settings, Globe, Bot, Sparkles, Puzzle, Code, ArrowUpRight } from '@lucide/astro';
 import SectionShell from '@/components/ui/SectionShell.astro';
 
 const icons = {
@@ -11,9 +11,12 @@ const icons = {
   puzzle: Puzzle,
   code: Code,
 };
+
+const featuredServices = SERVICES.filter((s) => s.id === 'crm' || s.id === 'websites');
+const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'websites');
 ---
 
-<SectionShell id="about" class="section-alt">
+<SectionShell id="about">
   <div class="container-page relative z-[1]">
     <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
       <div class="photo-frame aspect-[4/3] lg:aspect-auto lg:min-h-[420px]" data-reveal>
@@ -53,7 +56,7 @@ const icons = {
             <span>Офис во Владивостоке, проекты по всей России — очно, онлайн и на поддержке</span>
           </li>
         </ul>
-        <div class="mt-6 inline-flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-sm">
+        <div class="mt-6 inline-flex items-center gap-3 rounded-xl border px-4 py-3 shadow-sm" style="border-color: var(--card-border); background: var(--card-bg);">
           <img
             src="/images/partners/bitrix24.jpg"
             alt="Bitrix24"
@@ -71,45 +74,575 @@ const icons = {
 </SectionShell>
 
 <SectionShell id="services">
-  <div class="container-page relative z-[1]">
-    <div class="mb-12 text-center" data-reveal>
-      <h2 class="section-title">Что мы делаем</h2>
-      <p class="section-subtitle mx-auto">
-        Внедряем, разрабатываем и интегрируем — <a href="/services" class="text-brand-600 hover:underline">все услуги</a>
-      </p>
-    </div>
+  <div class="container-page services-section relative z-[1]">
+    <div class="services-layout">
+      <header class="services-header" data-reveal>
+        <p class="section-eyebrow">Полный цикл</p>
+        <h2 class="section-title-display">Что мы делаем</h2>
+        <p class="section-subtitle mt-4">
+          Внедряем, разрабатываем и связываем системы — от CRM до ИИ. Одна команда, без цепочки подрядчиков.
+        </p>
+        <a href="/services" class="services-all-link">
+          Все услуги
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </header>
 
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        SERVICES.map((service) => {
-          const Icon = icons[service.icon];
-          return (
-            <article id={`service-${service.id}`} class="card-surface scroll-mt-24" data-reveal>
-              <a href={service.href} class="block">
-                <div class="mb-4 inline-flex rounded-lg bg-brand-50 p-3 text-brand-600">
-                  <Icon size={24} aria-hidden="true" />
-                </div>
-                <h3 class="text-xl font-semibold text-text-primary">{service.title}</h3>
-                <p class="mt-3 text-text-secondary">{service.description}</p>
-                <span class="mt-4 inline-flex text-sm font-medium text-brand-600">Подробнее →</span>
-              </a>
-            </article>
-          );
-        })
-      }
+      <div class="services-body">
+        <div class="services-bento" aria-label="Основные направления">
+          {
+            featuredServices.map((service, index) => {
+              const Icon = icons[service.icon];
+              const num = String(SERVICES.findIndex((s) => s.id === service.id) + 1).padStart(2, '0');
+              return (
+                <article
+                  id={`service-${service.id}`}
+                  class="services-bento__item scroll-mt-24"
+                  data-reveal
+                  style={`--reveal-delay: ${index * 90}ms`}
+                >
+                  <a href={service.href} class="services-bento__link">
+                    <span class="services-bento__glow" aria-hidden="true"></span>
+                    <span class="services-bento__watermark" aria-hidden="true">
+                      <Icon size={112} stroke-width={1} />
+                    </span>
+                    <span class="services-bento__top">
+                      <span class="services-bento__index tabular-nums">{num}</span>
+                      <span class="services-bento__icon">
+                        <Icon size={22} stroke-width={1.75} />
+                      </span>
+                    </span>
+                    <span class="services-bento__title">{service.title}</span>
+                    <span class="services-bento__desc">{service.description}</span>
+                    <span class="services-bento__cta">
+                      <span>Подробнее</span>
+                      <ArrowUpRight size={16} stroke-width={2} />
+                    </span>
+                  </a>
+                </article>
+              );
+            })
+          }
+        </div>
+
+        <ol class="services-stack" aria-label="Дополнительные направления">
+          {
+            stackServices.map((service, index) => {
+              const Icon = icons[service.icon];
+              const num = String(SERVICES.findIndex((s) => s.id === service.id) + 1).padStart(2, '0');
+              return (
+                <li
+                  id={`service-${service.id}`}
+                  class="services-stack__item scroll-mt-24 list-none"
+                  data-reveal
+                  style={`--reveal-delay: ${(index + 2) * 70}ms`}
+                >
+                  <a href={service.href} class="services-stack__link">
+                    <span class="services-stack__marker" aria-hidden="true">
+                      <span class="services-stack__dot"></span>
+                    </span>
+                    <span class="services-stack__index tabular-nums">{num}</span>
+                    <span class="services-stack__icon" aria-hidden="true">
+                      <Icon size={18} stroke-width={1.75} />
+                    </span>
+                    <span class="services-stack__body">
+                      <span class="services-stack__title">{service.title}</span>
+                      <span class="services-stack__desc">{service.description}</span>
+                    </span>
+                    <span class="services-stack__arrow" aria-hidden="true">
+                      <ArrowUpRight size={18} stroke-width={2} />
+                    </span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </div>
     </div>
   </div>
 </SectionShell>
 
-<SectionShell class="section-alt">
-  <div class="container-page relative z-[1] text-center" data-reveal>
-    <h2 class="section-title">Есть задача — разберёмся</h2>
-    <p class="section-subtitle mx-auto">
-      Расскажите, что нужно: CRM, сайт, бот, ИИ или нестандартная интеграция. Предложим план и сроки. Первая консультация бесплатно.
-    </p>
-    <div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <a href="#contact" class="btn-primary-glow">Оставить заявку</a>
-      <a href="/demo" class="btn-secondary">Посмотреть ИИ-демо</a>
-    </div>
-  </div>
-</SectionShell>
+<style>
+  .services-layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .services-layout {
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 3.5rem 4rem;
+      align-items: start;
+    }
+
+    .services-header {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .services-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .services-body {
+      gap: 1.5rem;
+    }
+  }
+
+  .services-all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-700);
+    transition:
+      gap 0.25s cubic-bezier(0.2, 0, 0, 1),
+      color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .services-all-link {
+    color: var(--color-brand-300);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .services-all-link:hover {
+      gap: 0.5rem;
+      color: var(--color-brand-600);
+    }
+
+    html[data-theme='dark'] .services-all-link:hover {
+      color: var(--color-brand-200);
+    }
+  }
+
+  /* ── Bento featured ── */
+
+  .services-bento {
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .services-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .services-bento__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 1.375rem;
+    border: 1px solid var(--card-border);
+    border-radius: 1.125rem;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.28s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.28s ease;
+  }
+
+  @media (min-width: 768px) {
+    .services-bento__link {
+      padding: 1.625rem;
+      min-height: 15.5rem;
+    }
+  }
+
+  .services-bento__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      120% 80% at 100% 0%,
+      rgb(var(--accent-rgb) / 0.14),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .services-bento__watermark {
+    position: absolute;
+    right: -0.75rem;
+    bottom: -0.75rem;
+    color: rgb(var(--accent-rgb) / 0.1);
+    line-height: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0, 0, 1),
+      color 0.35s ease;
+  }
+
+  .services-bento__top,
+  .services-bento__title,
+  .services-bento__desc,
+  .services-bento__cta {
+    position: relative;
+    z-index: 1;
+  }
+
+  .services-bento__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.125rem;
+  }
+
+  .services-bento__index {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+  }
+
+  .services-bento__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 0.625rem;
+    border: 1px solid rgb(var(--accent-rgb) / 0.2);
+    background: rgb(var(--accent-rgb) / 0.08);
+    color: rgb(var(--accent-strong-rgb));
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.28s ease,
+      border-color 0.28s ease;
+  }
+
+  .services-bento__title {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+    transition: color 0.2s ease;
+  }
+
+  @media (min-width: 768px) {
+    .services-bento__title {
+      font-size: 1.375rem;
+    }
+  }
+
+  .services-bento__desc {
+    display: block;
+    margin-top: 0.625rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+    flex: 1;
+  }
+
+  .services-bento__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  .services-bento__cta span:first-child {
+    transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .services-bento__cta svg {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.25) translate(-2px, 2px);
+    transition:
+      opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+      filter 0.28s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .services-bento__link:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-hover-border);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .services-bento__link:hover .services-bento__glow {
+      opacity: 1;
+    }
+
+    .services-bento__link:hover .services-bento__watermark {
+      transform: translate(-4px, -4px) scale(1.04);
+      color: rgb(var(--accent-rgb) / 0.16);
+    }
+
+    .services-bento__link:hover .services-bento__icon {
+      transform: scale(1.06);
+      background: rgb(var(--accent-rgb) / 0.14);
+      border-color: rgb(var(--accent-rgb) / 0.32);
+    }
+
+    .services-bento__link:hover .services-bento__title {
+      color: var(--color-brand-700);
+    }
+
+    html[data-theme='dark'] .services-bento__link:hover .services-bento__title {
+      color: var(--color-brand-300);
+    }
+
+    .services-bento__link:hover .services-bento__cta svg {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1) translate(2px, -2px);
+    }
+  }
+
+  .services-bento__link:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+
+  .services-bento__link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+  }
+
+  /* ── Compact stack (2×2 on md+) ── */
+
+  .services-stack {
+    position: relative;
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--card-border);
+    border-radius: 1.125rem;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  @media (min-width: 640px) {
+    .services-stack {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .services-stack::before {
+    content: none;
+  }
+
+  .services-stack__item {
+    position: relative;
+  }
+
+  .services-stack__item + .services-stack__item {
+    margin-top: 0;
+  }
+
+  .services-stack__item:not(:last-child) .services-stack__link {
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  @media (min-width: 640px) {
+    .services-stack__item:nth-child(odd) .services-stack__link {
+      border-right: 1px solid var(--card-border);
+    }
+
+    .services-stack__item:nth-child(-n + 2) .services-stack__link {
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .services-stack__item:nth-child(n + 3) .services-stack__link {
+      border-bottom: none;
+    }
+  }
+
+  .services-stack__link {
+    display: grid;
+    grid-template-columns: 1.375rem 2rem 1fr 1.5rem;
+    grid-template-areas: 'marker index body arrow';
+    column-gap: 0.625rem;
+    align-items: start;
+    height: 100%;
+    padding: 1.125rem 1rem 1.125rem 0.875rem;
+    text-decoration: none;
+    transition:
+      background-color 0.25s cubic-bezier(0.2, 0, 0, 1),
+      padding-left 0.28s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (min-width: 640px) {
+    .services-stack__link {
+      grid-template-columns: 1.375rem 2rem minmax(0, 1fr) 1.375rem;
+      grid-template-areas: 'marker index body arrow';
+      padding: 1.25rem 1rem 1.25rem 0.875rem;
+    }
+  }
+
+  .services-stack__item:first-child .services-stack__link {
+    border-top: none;
+  }
+
+  .services-stack__marker {
+    grid-area: marker;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.35rem;
+  }
+
+  .services-stack__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--accent-rgb) / 0.55);
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .services-stack__index {
+    grid-area: index;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-text-muted);
+    padding-top: 0.15rem;
+  }
+
+  .services-stack__icon {
+    display: none;
+  }
+
+  .services-stack__body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  .services-stack__title {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+    transition: color 0.2s ease;
+  }
+
+  @media (min-width: 640px) {
+    .services-stack__title {
+      font-size: 1rem;
+    }
+  }
+
+  .services-stack__desc {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 640px) {
+    .services-stack__desc {
+      font-size: 0.875rem;
+    }
+  }
+
+  .services-stack__arrow {
+    grid-area: arrow;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.1rem;
+    color: var(--color-text-muted);
+    opacity: 0;
+    filter: blur(3px);
+    transform: scale(0.25) translate(-3px, 3px);
+    transition:
+      opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+      filter 0.28s cubic-bezier(0.2, 0, 0, 1),
+      color 0.2s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .services-stack__link:hover {
+      background: rgb(var(--accent-rgb) / 0.045);
+      padding-left: 1.125rem;
+    }
+
+    .services-stack__link:hover .services-stack__dot {
+      transform: scale(1.4);
+      background: rgb(var(--accent-rgb));
+      box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.2);
+    }
+
+    .services-stack__link:hover .services-stack__title {
+      color: var(--color-brand-700);
+    }
+
+    html[data-theme='dark'] .services-stack__link:hover .services-stack__title {
+      color: var(--color-brand-300);
+    }
+
+    .services-stack__link:hover .services-stack__arrow {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1) translate(1px, -1px);
+      color: rgb(var(--accent-strong-rgb));
+    }
+  }
+
+  .services-stack__link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .services-bento__link,
+    .services-bento__glow,
+    .services-bento__watermark,
+    .services-bento__icon,
+    .services-bento__cta svg,
+    .services-stack__link,
+    .services-stack__dot,
+    .services-stack__arrow,
+    .services-all-link {
+      transition: none;
+    }
+
+    .services-bento__link:hover {
+      transform: none;
+    }
+
+    .services-bento__cta svg,
+    .services-stack__arrow {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
+  }
+</style>
+

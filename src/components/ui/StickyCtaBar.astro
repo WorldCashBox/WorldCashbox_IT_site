@@ -1,0 +1,200 @@
+---
+import { SITE, resolveContactHref } from '@/data/site';
+import { Phone } from '@lucide/astro';
+
+const contactHref = resolveContactHref(Astro.url.pathname);
+---
+
+<div
+  id="sticky-cta-bar"
+  class="sticky-cta-bar"
+  hidden
+  aria-hidden="true"
+>
+  <div class="sticky-cta-bar__inner">
+    <a href={`tel:${SITE.phone}`} class="sticky-cta-bar__phone">
+      <Phone size={18} aria-hidden="true" />
+      <span>Позвонить</span>
+    </a>
+    <a href={contactHref} class="sticky-cta-bar__primary btn-primary-glow">
+      Обсудить задачу
+    </a>
+  </div>
+</div>
+
+<script>
+  function initStickyCtaBar() {
+    const bar = document.getElementById('sticky-cta-bar');
+    const contact = document.getElementById('contact');
+    const lead = document.getElementById('lead');
+    const footer = document.querySelector('.site-footer');
+    if (!bar) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktop = window.matchMedia('(min-width: 1024px)').matches;
+
+    if (desktop || prefersReduced || (!contact && !lead)) {
+      return;
+    }
+
+    let visible = false;
+    let formVisible = false;
+    let footerVisible = false;
+
+    const show = () => {
+      if (visible) return;
+      visible = true;
+      bar.hidden = false;
+      bar.classList.add('is-visible');
+      bar.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('has-sticky-cta');
+    };
+
+    const hide = () => {
+      if (!visible) return;
+      visible = false;
+      bar.classList.remove('is-visible');
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('has-sticky-cta');
+      window.setTimeout(() => {
+        if (!visible) bar.hidden = true;
+      }, 280);
+    };
+
+    const syncBar = () => {
+      if (formVisible || footerVisible) {
+        hide();
+        return;
+      }
+      if (window.scrollY >= 320) show();
+      else hide();
+    };
+
+    const readFormVisible = () =>
+      [contact, lead].filter(Boolean).some((node) => {
+        const rect = node.getBoundingClientRect();
+        const viewH = window.innerHeight || document.documentElement.clientHeight;
+        return rect.top < viewH * 0.85 && rect.bottom > viewH * 0.15;
+      });
+
+    const readFooterVisible = () => {
+      if (!footer) return false;
+      const rect = footer.getBoundingClientRect();
+      const viewH = window.innerHeight || document.documentElement.clientHeight;
+      return rect.top < viewH * 0.92;
+    };
+
+    const onScroll = () => {
+      formVisible = readFormVisible();
+      footerVisible = readFooterVisible();
+      syncBar();
+    };
+
+    const targets = [contact, lead, footer].filter(Boolean) as HTMLElement[];
+    if (targets.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(() => onScroll(), {
+        threshold: [0, 0.08, 0.15, 0.35],
+      });
+      targets.forEach((target) => observer.observe(target));
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStickyCtaBar, { once: true });
+  } else {
+    initStickyCtaBar();
+  }
+</script>
+
+<style is:global>
+  .sticky-cta-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 55;
+    padding: 0.625rem max(0.75rem, env(safe-area-inset-right, 0px))
+      calc(0.625rem + env(safe-area-inset-bottom, 0px))
+      max(0.75rem, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--header-border);
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.06);
+    transform: translateY(110%);
+    transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+    pointer-events: none;
+  }
+
+  .sticky-cta-bar.is-visible {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .sticky-cta-bar {
+      display: none !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sticky-cta-bar {
+      transition: none;
+    }
+  }
+
+  body.has-sticky-cta {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-sticky-cta .assistant-root:not(.assistant-root--open) {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-sticky-cta:has(#cookie-banner:not(.hidden)) .assistant-root:not(.assistant-root--open) {
+    bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
+  }
+</style>
+
+<style>
+  .sticky-cta-bar__inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+
+  .sticky-cta-bar__phone {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0 0.875rem;
+    border: 1px solid rgb(var(--accent-strong-rgb) / 0.35);
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brand-700);
+    text-decoration: none;
+    white-space: nowrap;
+    background: rgb(var(--accent-rgb) / 0.06);
+  }
+
+  html[data-theme='dark'] .sticky-cta-bar__phone {
+    color: var(--color-brand-300);
+  }
+
+  .sticky-cta-bar__primary {
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

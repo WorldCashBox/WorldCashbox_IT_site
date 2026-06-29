@@ -47,9 +47,10 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
     cachedSize = boxes[0] ? boxSize(boxes[0].el) : { w: BOX_W, h: BOX_H };
     const cw = container.clientWidth;
     const ch = container.clientHeight;
+    const flyZoneHeight = Math.max(ch * 0.62, cachedSize.h + 48);
     cachedBounds = {
       maxX: Math.max(cw - cachedSize.w, 0),
-      maxY: Math.max(ch - cachedSize.h, 0),
+      maxY: Math.max(Math.min(flyZoneHeight, ch) - cachedSize.h, 0),
     };
   };
 
@@ -205,4 +206,16 @@ export function bootMagneticBoxes() {
   });
 
   return () => cleanups.forEach((fn) => fn());
+}
+
+function bootMagneticBoxesFromDom() {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => bootMagneticBoxes());
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootMagneticBoxesFromDom, { once: true });
+} else {
+  bootMagneticBoxesFromDom();
 }

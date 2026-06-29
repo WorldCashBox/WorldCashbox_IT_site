@@ -15,23 +15,23 @@ const { class: className = '' } = Astro.props;
   aria-hidden="true"
 ></div>
 
-<style>
+<style is:global>
   .magnetic-boxes {
     position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 0;
-    mask-image: radial-gradient(ellipse 90% 75% at 50% 35%, black 18%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 35%, black 18%, transparent 78%);
+    z-index: 1;
+    mask-image: radial-gradient(ellipse 100% 85% at 50% 38%, black 30%, transparent 88%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 85% at 50% 38%, black 30%, transparent 88%);
   }
 
-  :global(.magnetic-boxes__layer) {
+  .magnetic-boxes__layer {
     position: absolute;
     inset: 0;
   }
 
-  :global(.magnetic-boxes__box) {
+  .magnetic-boxes__box {
     position: absolute;
     top: 0;
     left: 0;
@@ -41,32 +41,34 @@ const { class: className = '' } = Astro.props;
     width: 128px;
     height: 60px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgb(var(--accent-rgb) / 0.18);
-    box-shadow: 0 0 20px rgb(var(--accent-rgb) / 0.12);
+    background: var(--magnetic-box-bg);
+    border: 1px solid var(--magnetic-box-border);
+    box-shadow: var(--magnetic-box-shadow);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
-  :global(.magnetic-boxes__box::after) {
+  .magnetic-boxes__box::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 14px;
-    box-shadow: inset 0 0 22px rgb(var(--accent-rgb) / 0.22);
+    box-shadow: inset 0 0 22px rgb(var(--accent-rgb) / 0.18);
     opacity: 0;
     transition: opacity 0.2s ease;
   }
 
-  :global(.magnetic-boxes__box.is-active) {
-    background: rgb(var(--accent-strong-rgb) / 0.92);
-    border-color: rgba(163, 230, 53, 0.5);
-    box-shadow: 0 0 28px rgb(var(--accent-rgb) / 0.28);
+  .magnetic-boxes__box.is-active {
+    background: var(--magnetic-box-active-bg);
+    border-color: var(--magnetic-box-active-border);
+    box-shadow: var(--magnetic-box-active-shadow);
   }
 
-  :global(.magnetic-boxes__box.is-active::after) {
+  .magnetic-boxes__box.is-active::after {
     opacity: 1;
   }
 
-  :global(.magnetic-boxes__label) {
+  .magnetic-boxes__label {
     position: relative;
     z-index: 1;
     max-width: calc(100% - 14px);
@@ -78,32 +80,32 @@ const { class: className = '' } = Astro.props;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: rgb(var(--accent-strong-rgb) / 0.88);
+    color: var(--magnetic-box-label);
     user-select: none;
     pointer-events: none;
   }
 
-  :global(.magnetic-boxes__box.is-active .magnetic-boxes__label) {
+  .magnetic-boxes__box.is-active .magnetic-boxes__label {
     color: #fff;
   }
 
   @media (max-width: 767px) {
-    :global(.magnetic-boxes__box) {
+    .magnetic-boxes__box {
       width: 96px;
       height: 44px;
       border-radius: 10px;
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
-    :global(.magnetic-boxes__label) {
+    .magnetic-boxes__label {
       font-size: 0.5rem;
       letter-spacing: 0.04em;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(.magnetic-boxes__box) {
-      opacity: 0.5;
+    .magnetic-boxes__box {
+      opacity: 0.55;
     }
   }
 </style>

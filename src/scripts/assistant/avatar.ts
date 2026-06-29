@@ -23,6 +23,12 @@ const AUDIO_JSON_BASE = import.meta.env.PUBLIC_ASSISTANT_AUDIO_URL ?? '/audio';
 const MORPH_SMOOTHING = 0.35;
 const BLINK_INTERVAL_MIN = 2.5;
 const BLINK_INTERVAL_MAX = 5.5;
+const TARGET_FPS = 30;
+const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
+const ORBIT_TARGET_Y = 1.0;
+const ORBIT_SENSITIVITY = 0.004;
+const ORBIT_AZIMUTH_LIMIT = 0.55;
+const ORBIT_POLAR_LIMIT = 0.22;
 
 export type AvatarState = 'idle' | 'thinking' | 'speaking';
 
@@ -131,6 +137,17 @@ export class AssistantAvatar {
   private moodIntensity = 0;
   private blinkTimer = 0;
   private nextBlink = BLINK_INTERVAL_MIN;
+  private renderSources = new Set<string>();
+  private loopRunning = false;
+  private lastRenderTime = 0;
+  private orbitTarget = new THREE.Vector3(0, ORBIT_TARGET_Y, 0);
+  private defaultOrbit = new THREE.Spherical();
+  private orbit = new THREE.Spherical();
+  private orbitDeltaTheta = 0;
+  private orbitDeltaPhi = 0;
+  private pointerId: number | null = null;
+  private lastPointer = { x: 0, y: 0 };
+  private orbitAbort: AbortController | null = null;
 
   constructor(canvas: HTMLCanvasElement, audio: AssistantAudio) {
     this.canvas = canvas;
@@ -141,11 +158,12 @@ export class AssistantAvatar {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.camera.position.set(0, 1.05, 1.2);
-    this.camera.lookAt(0, 1.0, 0);
+    this.camera.lookAt(this.orbitTarget);
+    this.initOrbitFromCamera();
 
     this.scene.add(this.root);
 
@@ -159,9 +177,19 @@ export class AssistantAvatar {
     const resizeTarget = canvas.parentElement ?? canvas;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(resizeTarget);
-    this.animate();
+    this.bindOrbitControls();
     this.resize();
     void this.loadAvatar();
+  }
+
+  /** Включить рендер (например, «panel» или «guide»). Без источников цикл остановлен. */
+  setRenderSource(source: string, active: boolean): void {
+    if (active) {
+      this.renderSources.add(source);
+    } else {
+      this.renderSources.delete(source);
+    }
+    this.syncRenderLoop();
   }
 
   resize(): void {
@@ -215,7 +243,9 @@ export class AssistantAvatar {
 
   dispose(): void {
     this.disposed = true;
-    cancelAnimationFrame(this.animationId);
+    this.orbitAbort?.abort();
+    this.orbitAbort = null;
+    this.stopRenderLoop();
     this.resizeObserver?.disconnect();
     this.mixer?.stopAllAction();
     this.renderer.dispose();
@@ -236,6 +266,114 @@ export class AssistantAvatar {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+  }
+
+  private initOrbitFromCamera(): void {
+    const offset = new THREE.Vector3().copy(this.camera.position).sub(this.orbitTarget);
+    this.defaultOrbit.setFromVector3(offset);
+    this.orbit.copy(this.defaultOrbit);
+  }
+
+  private applyOrbit(): void {
+    const offset = new THREE.Vector3().setFromSpherical(this.orbit);
+    this.camera.position.copy(this.orbitTarget).add(offset);
+    this.camera.lookAt(this.orbitTarget);
+  }
+
+  private bindOrbitControls(): void {
+    this.orbitAbort = new AbortController();
+    const { signal } = this.orbitAbort;
+    const wrap = this.canvas.parentElement;
+
+    const setDragging = (active: boolean) => {
+      this.canvas.classList.toggle('is-dragging', active);
+      wrap?.classList.toggle('is-dragging', active);
+    };
+
+    const releasePointer = () => {
+      if (this.pointerId === null) return;
+      try {
+        this.canvas.releasePointerCapture(this.pointerId);
+      } catch {
+        // Pointer may already be released.
+      }
+      this.pointerId = null;
+      setDragging(false);
+    };
+
+    this.canvas.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.button !== 0 || !this.renderSources.has('panel')) return;
+        this.pointerId = event.pointerId;
+        this.lastPointer = { x: event.clientX, y: event.clientY };
+        this.canvas.setPointerCapture(event.pointerId);
+        setDragging(true);
+      },
+      { signal },
+    );
+
+    this.canvas.addEventListener(
+      'pointermove',
+      (event) => {
+        if (this.pointerId !== event.pointerId) return;
+
+        const dx = event.clientX - this.lastPointer.x;
+        const dy = event.clientY - this.lastPointer.y;
+        this.lastPointer = { x: event.clientX, y: event.clientY };
+
+        this.orbitDeltaTheta = THREE.MathUtils.clamp(
+          this.orbitDeltaTheta - dx * ORBIT_SENSITIVITY,
+          -ORBIT_AZIMUTH_LIMIT,
+          ORBIT_AZIMUTH_LIMIT,
+        );
+        this.orbitDeltaPhi = THREE.MathUtils.clamp(
+          this.orbitDeltaPhi + dy * ORBIT_SENSITIVITY,
+          -ORBIT_POLAR_LIMIT,
+          ORBIT_POLAR_LIMIT,
+        );
+
+        this.orbit.theta = this.defaultOrbit.theta + this.orbitDeltaTheta;
+        this.orbit.phi = THREE.MathUtils.clamp(
+          this.defaultOrbit.phi + this.orbitDeltaPhi,
+          0.12,
+          Math.PI - 0.12,
+        );
+        this.orbit.radius = this.defaultOrbit.radius;
+        this.applyOrbit();
+      },
+      { signal },
+    );
+
+    const endDrag = (event: PointerEvent) => {
+      if (this.pointerId !== event.pointerId) return;
+      releasePointer();
+    };
+
+    this.canvas.addEventListener('pointerup', endDrag, { signal });
+    this.canvas.addEventListener('pointercancel', endDrag, { signal });
+  }
+
+  private syncRenderLoop(): void {
+    if (this.disposed) return;
+
+    const shouldRun = this.renderSources.size > 0;
+    if (shouldRun && !this.loopRunning) {
+      this.loopRunning = true;
+      this.lastRenderTime = 0;
+      this.clock.getDelta();
+      this.animationId = requestAnimationFrame(this.animate);
+    } else if (!shouldRun && this.loopRunning) {
+      this.stopRenderLoop();
+    }
+  }
+
+  private stopRenderLoop(): void {
+    this.loopRunning = false;
+    if (this.animationId) {
+      cancelAnimationFrame(this.animationId);
+      this.animationId = 0;
+    }
   }
 
   private async loadAvatar(): Promise<void> {
@@ -277,9 +415,21 @@ export class AssistantAvatar {
     }
   }
 
-  private animate = (): void => {
+  private animate = (timestamp: number): void => {
+    if (!this.loopRunning || this.disposed) return;
     this.animationId = requestAnimationFrame(this.animate);
-    const delta = this.clock.getDelta();
+
+    if (this.renderSources.size === 0) {
+      this.stopRenderLoop();
+      return;
+    }
+
+    if (this.lastRenderTime > 0 && timestamp - this.lastRenderTime < FRAME_INTERVAL_MS) {
+      return;
+    }
+    this.lastRenderTime = timestamp;
+
+    const delta = Math.min(this.clock.getDelta(), 0.05);
 
     if (this.mixer) this.mixer.update(delta);
 

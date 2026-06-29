@@ -1,0 +1,249 @@
+---
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { Phone } from '@lucide/astro';
+import { SITE, STEPS } from '@/data/site';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  alt?: boolean;
+  contactHref?: string;
+  contactLabel?: string;
+}
+
+const {
+  title = 'От созвона до запуска',
+  subtitle = '',
+  alt = false,
+  contactHref = '#contact',
+  contactLabel = 'Обсудить задачу',
+} = Astro.props;
+---
+
+<SectionShell id="steps" class:list={[alt && 'section-alt', 'process-steps-shell']}>
+  <div class="container-page process-steps relative z-[1]">
+    <header class="process-steps__intro" data-reveal>
+      <h2 class="section-title-display">{title}</h2>
+      {subtitle && <p class="process-steps__lede">{subtitle}</p>}
+    </header>
+
+    <ol class="process-steps__grid" aria-label="Этапы работы">
+      {
+        STEPS.map((step, index) => (
+          <li
+            class="process-steps__card list-none"
+            data-reveal
+            style={`--reveal-delay: ${index * 70}ms`}
+          >
+            <span class="process-steps__phase">Этап {step.number}</span>
+            <h3 class="process-steps__title">{step.title}</h3>
+            <p class="process-steps__desc">{step.description}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      contactHref && (
+        <div class="process-steps__cta-band card-surface" data-reveal style="--reveal-delay: 280ms">
+          <div class="process-steps__cta-copy">
+            <p class="process-steps__cta-title">Начнём с разбора задачи</p>
+            <p class="process-steps__cta-note">Первая консультация бесплатно · {SITE.phoneDisplay}</p>
+          </div>
+          <div class="process-steps__cta-actions">
+            <a href={`tel:${SITE.phone}`} class="btn-secondary process-steps__btn">
+              <Phone size={16} aria-hidden="true" />
+              <span>Позвонить</span>
+            </a>
+            <a href={contactHref} class="btn-primary-glow process-steps__btn">
+              {contactLabel}
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</SectionShell>
+
+<style>
+  :global(.process-steps-shell.section-shell) {
+    contain-intrinsic-size: auto 640px;
+  }
+
+  .process-steps__intro {
+    max-width: 36rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .process-steps__lede {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__lede {
+      margin-top: 0.625rem;
+      font-size: 1rem;
+    }
+  }
+
+  .process-steps__grid {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .process-steps__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.875rem;
+      margin-top: 1.25rem;
+    }
+  }
+
+  .process-steps__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1.125rem 1.125rem 1rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-card);
+    text-align: left;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.2s ease,
+      box-shadow 0.25s ease;
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__card {
+      padding: 1.25rem;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .process-steps__card:hover {
+      transform: translateY(-2px);
+      border-color: rgb(var(--accent-rgb) / 0.3);
+      box-shadow:
+        var(--shadow-card),
+        0 8px 24px rgb(var(--accent-rgb) / 0.07);
+    }
+  }
+
+  .process-steps__phase {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--accent-strong-rgb) / 0.88);
+  }
+
+  .process-steps__title {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__title {
+      font-size: 1.125rem;
+    }
+  }
+
+  .process-steps__desc {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__desc {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .process-steps__cta-band {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding: 1.125rem;
+    border-color: rgb(var(--accent-rgb) / 0.2);
+    background: linear-gradient(165deg, rgb(var(--accent-rgb) / 0.06), transparent 55%), var(--card-bg);
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__cta-band {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+      padding: 1.25rem 1.375rem;
+    }
+  }
+
+  .process-steps__cta-copy {
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__cta-copy {
+      text-align: left;
+    }
+  }
+
+  .process-steps__cta-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .process-steps__cta-note {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+
+  .process-steps__cta-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .process-steps__cta-actions {
+      width: min(100%, 22rem);
+    }
+  }
+
+  .process-steps__btn {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    gap: 0.375rem;
+  }
+
+  .process-steps__btn:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+</style>

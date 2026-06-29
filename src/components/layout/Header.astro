@@ -2,9 +2,13 @@
 import { NAV_LINKS, SITE, isNavPageActive, isNavLinkHighlighted, resolveNavHref, resolveContactHref } from '@/data/site';
 import Logo from '@/components/ui/Logo.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import { Phone, ArrowUpRight } from '@lucide/astro';
 
 const pathname = Astro.url.pathname;
 const contactHref = resolveContactHref(pathname);
+
+const primaryNav = NAV_LINKS.slice(0, 3);
+const secondaryNav = NAV_LINKS.slice(3);
 
 const navLinkClass = (href: string) => {
   const highlighted = isNavLinkHighlighted(pathname, href);
@@ -15,7 +19,7 @@ const navLinkClass = (href: string) => {
 };
 ---
 
-<header class="site-header sticky top-0 z-50">
+<header class="site-header sticky top-0">
   <div class="container-page flex min-h-[72px] items-center justify-between gap-4">
     <Logo />
 
@@ -38,7 +42,7 @@ const navLinkClass = (href: string) => {
       <a href={`tel:${SITE.phone}`} class="site-header__phone text-sm font-medium text-text-secondary">
         {SITE.phoneDisplay}
       </a>
-      <a href={contactHref} class="btn-primary-glow text-sm">Оставить заявку</a>
+      <a href={contactHref} class="btn-primary-glow text-sm">Обсудить задачу</a>
     </div>
 
     <div class="flex items-center gap-2 lg:hidden">
@@ -46,48 +50,90 @@ const navLinkClass = (href: string) => {
       <button
         type="button"
         id="mobile-menu-button"
-        class="site-header__menu-btn inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg"
+        class="site-header__menu-btn mobile-menu-trigger"
         aria-expanded="false"
         aria-controls="mobile-menu"
         aria-label="Открыть меню"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="4" x2="20" y1="12" y2="12"></line>
-          <line x1="4" x2="20" y1="6" y2="6"></line>
-          <line x1="4" x2="20" y1="18" y2="18"></line>
-        </svg>
+        <span class="mobile-menu-trigger__bar" aria-hidden="true"></span>
+        <span class="mobile-menu-trigger__bar" aria-hidden="true"></span>
+        <span class="mobile-menu-trigger__bar" aria-hidden="true"></span>
       </button>
     </div>
   </div>
-
-  <div id="mobile-menu" class="site-header__mobile-menu hidden lg:hidden" aria-hidden="true">
-    <nav class="container-page flex flex-col gap-1 py-4" aria-label="Мобильное меню">
-      {
-        NAV_LINKS.map((link) => {
-          const href = resolveNavHref(pathname, link.href);
-          const highlighted = isNavLinkHighlighted(pathname, link.href);
-          const pageActive = isNavPageActive(pathname, link.href);
-          return (
-            <a
-              href={href}
-              class:list={[
-                'site-header__nav-link site-header__nav-link--mobile min-h-11 rounded-lg px-3 py-2 text-sm font-medium',
-                highlighted ? 'is-active' : 'text-text-secondary',
-              ]}
-              aria-current={pageActive ? 'page' : undefined}
-            >
-              {link.label}
-            </a>
-          );
-        })
-      }
-      <a href={`tel:${SITE.phone}`} class="site-header__phone min-h-11 px-3 py-2 text-sm">
-        {SITE.phoneDisplay}
-      </a>
-      <a href={contactHref} class="btn-primary-glow mx-3 mt-2 text-center">Оставить заявку</a>
-    </nav>
-  </div>
 </header>
+
+<div
+  id="mobile-menu"
+  class="mobile-menu lg:hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="mobile-menu-title"
+  aria-hidden="true"
+  hidden
+>
+  <div class="mobile-menu__panel">
+    <div class="mobile-menu__mesh" aria-hidden="true"></div>
+
+    <div class="mobile-menu__inner">
+      <p id="mobile-menu-title" class="mobile-menu__eyebrow">Навигация</p>
+
+      <nav class="mobile-menu__nav" aria-label="Мобильное меню">
+        <ul class="mobile-menu__list mobile-menu__list--primary">
+          {
+            primaryNav.map((link, index) => {
+              const href = resolveNavHref(pathname, link.href);
+              const highlighted = isNavLinkHighlighted(pathname, link.href);
+              const pageActive = isNavPageActive(pathname, link.href);
+              return (
+                <li class="mobile-menu__item" style={`--menu-index: ${index}`}>
+                  <a
+                    href={href}
+                    class:list={['mobile-menu__link mobile-menu__link--primary', highlighted && 'is-active']}
+                    aria-current={pageActive ? 'page' : undefined}
+                  >
+                    <span>{link.label}</span>
+                    <ArrowUpRight size={20} class="mobile-menu__link-icon" aria-hidden="true" />
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+
+        <ul class="mobile-menu__list mobile-menu__list--secondary">
+          {
+            secondaryNav.map((link, index) => {
+              const href = resolveNavHref(pathname, link.href);
+              const highlighted = isNavLinkHighlighted(pathname, link.href);
+              const pageActive = isNavPageActive(pathname, link.href);
+              return (
+                <li class="mobile-menu__item" style={`--menu-index: ${index + primaryNav.length}`}>
+                  <a
+                    href={href}
+                    class:list={['mobile-menu__link mobile-menu__link--secondary', highlighted && 'is-active']}
+                    aria-current={pageActive ? 'page' : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <footer class="mobile-menu__footer">
+        <a href={`tel:${SITE.phone}`} class="mobile-menu__phone">
+          <Phone size={18} aria-hidden="true" />
+          <span>{SITE.phoneDisplay}</span>
+        </a>
+        <a href={contactHref} class="btn-primary-glow mobile-menu__cta">Обсудить задачу</a>
+        <p class="mobile-menu__note">Первая консультация бесплатно</p>
+      </footer>
+    </div>
+  </div>
+</div>
 
 <style>
   .site-header__nav-link {
@@ -113,8 +159,360 @@ const navLinkClass = (href: string) => {
     color: var(--color-brand-300);
   }
 
-  html[data-theme='dark'] .site-header__nav-link--mobile.is-active {
+  .mobile-menu-trigger {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 0.625rem;
+    border: 1px solid var(--theme-toggle-border);
+    background: var(--theme-toggle-bg);
+    transition: background-color 0.2s ease;
+  }
+
+  .mobile-menu-trigger:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .mobile-menu-trigger:active {
+    background: var(--theme-toggle-bg-hover);
+  }
+
+  .mobile-menu-trigger__bar {
+    display: block;
+    width: 1.125rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-text-primary);
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+      opacity 0.2s ease,
+      width 0.2s ease;
+  }
+
+  .mobile-menu-trigger.is-open .mobile-menu-trigger__bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .mobile-menu-trigger.is-open .mobile-menu-trigger__bar:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  .mobile-menu-trigger.is-open .mobile-menu-trigger__bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .mobile-menu {
+    position: fixed;
+    top: var(--site-header-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mobile-menu.is-open,
+  .mobile-menu.is-closing {
+    visibility: visible;
+  }
+
+  .mobile-menu.is-open {
+    pointer-events: auto;
+  }
+
+  .mobile-menu.is-closing {
+    pointer-events: none;
+  }
+
+  .mobile-menu__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-top: 1px solid var(--header-border);
+    background: var(--page-gradient), var(--page-base);
+    background-color: var(--page-base);
+    box-shadow: 0 -8px 32px rgb(15 23 42 / 0.06);
+    transform: translateY(0.75rem);
+    opacity: 0;
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0, 0, 1),
+      opacity 0.34s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html[data-theme='dark'] .mobile-menu__panel {
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.28);
+  }
+
+  .mobile-menu.is-open:not(.is-closing) .mobile-menu__panel {
+    transform: none;
+    opacity: 1;
+  }
+
+  .mobile-menu.is-closing .mobile-menu__panel {
+    transform: translateY(0.75rem);
+    opacity: 0;
+    transition:
+      transform 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    transition-delay: 0.1s;
+  }
+
+  .mobile-menu__mesh {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgb(var(--accent-rgb) / 0.14), transparent 58%),
+      linear-gradient(rgb(var(--accent-rgb) / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--accent-rgb) / 0.03) 1px, transparent 1px);
+    background-size:
+      auto,
+      64px 64px,
+      64px 64px;
+    mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 15%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 15%, transparent 72%);
+  }
+
+  .mobile-menu__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding:
+      0.75rem
+      max(1rem, env(safe-area-inset-right, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px))
+      max(1rem, env(safe-area-inset-left, 0px));
+  }
+
+  .mobile-menu__eyebrow {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-600);
+  }
+
+  html[data-theme='dark'] .mobile-menu__eyebrow {
     color: var(--color-brand-300);
+  }
+
+  .mobile-menu__nav {
+    flex: 1;
+    margin-top: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-menu__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-menu__list--secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(var(--accent-rgb) / 0.14);
+  }
+
+  .mobile-menu__item {
+    opacity: 0;
+    transform: translateY(0.625rem);
+    transition:
+      opacity 0.36s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.36s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(70ms + var(--menu-index, 0) * 42ms);
+  }
+
+  .mobile-menu.is-open:not(.is-closing) .mobile-menu__item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile-menu.is-closing .mobile-menu__item {
+    opacity: 0;
+    transform: translateY(0.375rem);
+    transition-duration: 0.24s;
+    transition-delay: calc((6 - var(--menu-index, 0)) * 30ms);
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    transition:
+      color 0.15s ease,
+      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .mobile-menu__link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+    border-radius: 0.375rem;
+  }
+
+  .mobile-menu__link--primary {
+    min-height: 3rem;
+    padding: 0.375rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 5.5vw, 1.875rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .mobile-menu__link--secondary {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--card-border);
+    background: rgb(255 255 255 / 0.55);
+    font-size: 0.875rem;
+    font-weight: 600;
+    justify-content: center;
+  }
+
+  .mobile-menu__link--secondary:active {
+    transform: scale(0.98);
+  }
+
+  .mobile-menu__link--secondary.is-active {
+    border-color: rgb(var(--accent-rgb) / 0.35);
+    background: rgb(var(--accent-rgb) / 0.08);
+    color: var(--color-brand-700);
+  }
+
+  html[data-theme='dark'] .mobile-menu__link--secondary {
+    background: rgb(255 255 255 / 0.04);
+  }
+
+  html[data-theme='dark'] .mobile-menu__link--secondary.is-active {
+    background: rgb(var(--accent-rgb) / 0.12);
+    color: var(--color-brand-300);
+  }
+
+  .mobile-menu__link-icon {
+    flex-shrink: 0;
+    opacity: 0.45;
+    transition:
+      opacity 0.15s ease,
+      transform 0.2s ease;
+  }
+
+  .mobile-menu__link.is-active {
+    color: var(--color-brand-700);
+  }
+
+  html[data-theme='dark'] .mobile-menu__link.is-active {
+    color: var(--color-brand-300);
+  }
+
+  .mobile-menu__link--primary.is-active .mobile-menu__link-icon,
+  .mobile-menu__link--primary:active .mobile-menu__link-icon {
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+
+  .mobile-menu__footer {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(var(--accent-rgb) / 0.14);
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 0.34s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.34s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(70ms + 7 * 42ms);
+  }
+
+  .mobile-menu.is-open:not(.is-closing) .mobile-menu__footer {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile-menu.is-closing .mobile-menu__footer {
+    opacity: 0;
+    transform: translateY(0.375rem);
+    transition-duration: 0.22s;
+    transition-delay: 0ms;
+  }
+
+  .mobile-menu__phone {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .mobile-menu__phone:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+    border-radius: 0.375rem;
+  }
+
+  .mobile-menu__phone:active {
+    color: var(--color-brand-600);
+  }
+
+  .mobile-menu__cta {
+    width: 100%;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .mobile-menu__note {
+    margin: 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu__panel,
+    .mobile-menu__item,
+    .mobile-menu__footer,
+    .mobile-menu-trigger__bar {
+      transition: none;
+    }
+
+    .mobile-menu__item,
+    .mobile-menu__footer {
+      opacity: 1;
+      transform: none;
+    }
+
+    .mobile-menu__panel {
+      transform: none;
+      opacity: 1;
+    }
   }
 </style>
 

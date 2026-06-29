@@ -1,0 +1,181 @@
+---
+import type { LandingPage } from '@/data/landings';
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { ArrowUpRight } from '@lucide/astro';
+
+interface Props {
+  related: LandingPage[];
+  serviceLinks: LandingPage[];
+  hubHref: string;
+  relatedTitle: string;
+  serviceLinksTitle: string;
+  serviceLinksEyebrow?: string;
+  relatedEyebrow?: string;
+  alt?: boolean;
+}
+
+const {
+  related,
+  serviceLinks,
+  hubHref,
+  relatedTitle,
+  serviceLinksTitle,
+  serviceLinksEyebrow = 'Услуги',
+  relatedEyebrow = 'Смежное',
+  alt = false,
+} = Astro.props;
+
+const hasBoth = related.length > 0 && serviceLinks.length > 0;
+---
+
+{
+  (related.length > 0 || serviceLinks.length > 0) && (
+    <SectionShell class:list={[alt && 'section-alt']}>
+      <div class="container-page service-peers relative z-[1]">
+        {
+          serviceLinks.length > 0 && (
+            <div class="service-peers__block" data-reveal>
+              <p class="section-eyebrow">{serviceLinksEyebrow}</p>
+              <h2 class="service-peers__title section-title-display">{serviceLinksTitle}</h2>
+              <ul class="service-peers__list" role="list">
+                {serviceLinks.map((item) => (
+                  <li class="list-none">
+                    <a href={`/services/${item.slug}`} class="service-peers__link">
+                      <span class="service-peers__link-text">{item.navLabel}</span>
+                      <span class="service-peers__link-sub text-pretty">{item.previewHook ?? item.subtitle}</span>
+                      <ArrowUpRight class="service-peers__arrow" size={18} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          related.length > 0 && (
+            <div
+              class:list={['service-peers__block', hasBoth && 'service-peers__block--related']}
+              data-reveal
+            >
+              <p class="section-eyebrow">{relatedEyebrow}</p>
+              <h2 class="service-peers__title section-title-display">{relatedTitle}</h2>
+              <ul class="service-peers__list service-peers__list--compact" role="list">
+                {related.map((item) => (
+                  <li class="list-none">
+                    <a href={`${hubHref}/${item.slug}`} class="service-peers__link service-peers__link--compact">
+                      <span class="service-peers__link-text">{item.navLabel}</span>
+                      <ArrowUpRight class="service-peers__arrow" size={18} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </SectionShell>
+  )
+}
+
+<style>
+  .service-peers__block + .service-peers__block {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgb(var(--accent-rgb) / 0.12);
+  }
+
+  .service-peers__title {
+    margin: 0 0 1.25rem;
+  }
+
+  .service-peers__list {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 640px) {
+    .service-peers__list:not(.service-peers__list--compact) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .service-peers__list--compact {
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
+  }
+
+  .service-peers__link {
+    min-height: 2.75rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 0.25rem 0.75rem;
+    align-items: start;
+    padding: 1rem 1.125rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    text-decoration: none;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.2s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .service-peers__link--compact {
+    grid-template-rows: auto;
+    align-items: center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service-peers__link:hover {
+      transform: translateY(-2px);
+      border-color: rgb(var(--accent-rgb) / 0.35);
+      box-shadow: 0 8px 24px rgb(var(--accent-rgb) / 0.08);
+    }
+
+    .service-peers__link:hover .service-peers__arrow {
+      transform: translate(2px, -2px);
+    }
+
+    .service-peers__link:active {
+      transform: translateY(0);
+    }
+  }
+
+  .service-peers__link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .service-peers__link-text {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .service-peers__link-sub {
+    grid-column: 1;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .service-peers__arrow {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    color: rgb(var(--accent-strong-rgb));
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .service-peers__link--compact .service-peers__arrow {
+    grid-row: 1;
+  }
+</style>

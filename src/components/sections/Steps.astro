@@ -1,27 +1,5 @@
 ---
-import { STEPS } from '@/data/site';
-import SectionShell from '@/components/ui/SectionShell.astro';
+import StepsTimeline from '@/components/ui/StepsTimeline.astro';
 ---
 
-<SectionShell id="steps">
-  <div class="container-page relative z-[1]">
-    <div class="mb-12 text-center" data-reveal>
-      <h2 class="section-title">Этапы внедрения</h2>
-      <p class="section-subtitle mx-auto">От первого созвона до запуска и поддержки — всё по шагам</p>
-    </div>
-
-    <ol class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-      {
-        STEPS.map((step) => (
-          <li class="card-surface list-none" data-reveal>
-            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-lg font-bold text-brand-600">
-              {step.number}
-            </span>
-            <h3 class="mt-4 text-lg font-semibold text-text-primary">{step.title}</h3>
-            <p class="mt-2 text-sm text-text-secondary">{step.description}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
-</SectionShell>
+<StepsTimeline />

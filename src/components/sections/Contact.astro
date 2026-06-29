@@ -65,7 +65,7 @@ const { source } = Astro.props;
               class="form-input"
               placeholder="Как к вам обращаться"
             />
-            <p id="name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+            <p id="contact-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
           <div>
@@ -79,7 +79,7 @@ const { source } = Astro.props;
               class="form-input"
               placeholder="+7 (___) ___-__-__"
             />
-            <p id="phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+            <p id="contact-form-phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
           <div>
@@ -92,7 +92,7 @@ const { source } = Astro.props;
               class="form-input"
               placeholder="email@company.ru"
             />
-            <p id="email-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+            <p id="contact-form-email-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
           <div>
@@ -119,7 +119,7 @@ const { source } = Astro.props;
               <a href="/personal-data" class="text-brand-600 underline hover:text-brand-700">политикой конфиденциальности</a>
             </span>
           </label>
-          <p id="consent-error" class="hidden text-sm text-red-400" role="alert"></p>
+          <p id="contact-form-consent-error" class="hidden text-sm text-red-400" role="alert"></p>
 
           <button type="submit" id="contact-submit" class="btn-primary-glow w-full">Отправить заявку</button>
         </form>
@@ -134,97 +134,13 @@ const { source } = Astro.props;
 </SectionShell>
 
 <script>
-  import { submitContactForm } from '@/scripts/contact-form';
+  import { bindContactForm } from '@/scripts/bind-contact-form';
 
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  const success = document.getElementById('form-success');
-  const formError = document.getElementById('form-error');
-  const submitButton = document.getElementById('contact-submit') as HTMLButtonElement | null;
-
-  function showError(id: string, message: string) {
-    const el = document.getElementById(id);
-    if (el) {
-      el.textContent = message;
-      el.classList.remove('hidden');
-    }
-  }
-
-  function clearErrors() {
-    ['name-error', 'phone-error', 'email-error', 'consent-error'].forEach((id) => {
-      document.getElementById(id)?.classList.add('hidden');
-    });
-    formError?.classList.add('hidden');
-  }
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearErrors();
-    success?.classList.add('hidden');
-
-    const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
-    const phone = (form.elements.namedItem('phone') as HTMLInputElement).value.trim();
-    const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
-    const message = (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim();
-    const consent = (form.elements.namedItem('consent') as HTMLInputElement).checked;
-    const sourceField = form.elements.namedItem('source') as HTMLInputElement | null;
-    const source = sourceField?.value.trim() || undefined;
-
-    let valid = true;
-    if (!name) {
-      showError('name-error', 'Укажите имя');
-      valid = false;
-    }
-    if (!phone || phone.length < 6) {
-      showError('phone-error', 'Укажите корректный телефон');
-      valid = false;
-    }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError('email-error', 'Некорректный email');
-      valid = false;
-    }
-    if (!consent) {
-      showError('consent-error', 'Нужно согласие на обработку персональных данных');
-      valid = false;
-    }
-
-    if (!valid || !form) return;
-
-    const defaultLabel = submitButton?.textContent ?? 'Отправить заявку';
-    submitButton?.setAttribute('disabled', 'true');
-    if (submitButton) submitButton.textContent = 'Отправляем…';
-
-    try {
-      await submitContactForm({
-        name,
-        phone,
-        email: email || undefined,
-        message: message || undefined,
-        source,
-      });
-      form.reset();
-      success?.classList.remove('hidden');
-    } catch (error) {
-      const messageText =
-        error instanceof Error && error.message === 'NOT_CONFIGURED'
-          ? 'Сервис заявок временно недоступен. Позвоните нам или напишите на почту — контакты слева.'
-          : 'Не удалось отправить заявку. Попробуйте позже или свяжитесь с нами по телефону.';
-
-      if (formError) {
-        formError.textContent = messageText;
-        formError.classList.remove('hidden');
-      }
-    } finally {
-      submitButton?.removeAttribute('disabled');
-      if (submitButton) submitButton.textContent = defaultLabel;
-    }
-  });
-
-  form?.querySelectorAll('input').forEach((input) => {
-    input.addEventListener('blur', () => {
-      const target = input as HTMLInputElement;
-      if (target.name === 'email' && target.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target.value)) {
-        showError('email-error', 'Некорректный email');
-      }
-    });
+  bindContactForm({
+    formId: 'contact-form',
+    successId: 'form-success',
+    errorId: 'form-error',
+    submitId: 'contact-submit',
+    defaultSubmitLabel: 'Отправить заявку',
   });
 </script>

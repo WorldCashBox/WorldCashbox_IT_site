@@ -4,6 +4,7 @@ import type { AssistantAvatar } from '@/scripts/assistant/avatar';
 import { initHeroDirectionsGuide } from '@/scripts/assistant/hero-guide';
 import { initAssistantShell } from '@/scripts/assistant/shell-animation';
 import type { Mood } from '@/scripts/assistant/visemes';
+import { ASSISTANT } from '@/data/site';
 
 type MessageRole = 'assistant' | 'user';
 type AssistantUiState = 'idle' | 'thinking' | 'speaking';
@@ -15,6 +16,12 @@ type ChatMessage = {
 
 const THINKING_DELAY_MS = 600;
 const FALLBACK_AUDIO = 'fallback';
+
+function resolveAssistantContactHref(): string {
+  if (document.getElementById('lead')) return '#lead';
+  if (document.getElementById('contact')) return '#contact';
+  return '/#lead';
+}
 
 const STATE_LABELS: Record<AssistantUiState, string> = {
   idle: 'Онлайн',
@@ -126,6 +133,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       avatarPromise = import('@/scripts/assistant/avatar')
         .then(({ AssistantAvatar: AvatarClass }) => {
           avatar = new AvatarClass(canvas, audio);
+          if (opened) avatar.setRenderSource('panel', true);
           return avatar;
         })
         .finally(() => {
@@ -190,6 +198,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     setUiState('idle');
     void shellController.open().then(() => {
       void ensureAvatar().then((instance) => {
+        instance?.setRenderSource('panel', true);
         instance?.resize();
       });
       input.focus();
@@ -202,6 +211,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     document.body.classList.remove('assistant-open');
     clearThinkingTimer();
     audio.stop();
+    avatar?.setRenderSource('panel', false);
     avatar?.setState('idle');
     setUiState('idle');
     void shellController.close();
@@ -225,7 +235,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       await speakReply(reply.audioFile, reply.mood);
     } catch {
       const fallback =
-        'Сейчас не удаётся связаться с сервером. Позвоните +7 (423) 279-97-59 или оставьте заявку в разделе «Контакты».';
+        'Сейчас не удаётся связаться с сервером. Нажмите «Оставить контакт» ниже или позвоните +7 (423) 279-97-59.';
       messages = [...messages, { role: 'assistant', text: fallback }];
       renderMessages(messages);
       await speakReply(FALLBACK_AUDIO, 'thinking');
@@ -244,6 +254,14 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   });
 
   closeBtn?.addEventListener('click', closePanel);
+
+  const contactCta = root.querySelector<HTMLAnchorElement>('#assistant-contact-cta');
+  if (contactCta) {
+    contactCta.href = resolveAssistantContactHref();
+    contactCta.addEventListener('click', () => {
+      closePanel();
+    });
+  }
 
   voiceBtn?.addEventListener('click', () => {
     audio.setEnabled(!audio.isEnabled());
@@ -271,13 +289,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       renderSuggestions();
     })
     .catch(() => {
-      messages = [
-        {
-          role: 'assistant',
-          text:
-            'Здравствуйте! Я Елена, виртуальный помощник WorldCashbox24. Спросите о CRM, Bitrix24 или наших услугах.',
-        },
-      ];
+      messages = [{ role: 'assistant', text: ASSISTANT.welcomeFallback }];
       renderMessages(messages);
       suggestions = [];
       renderSuggestions();

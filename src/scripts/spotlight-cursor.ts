@@ -1,5 +1,5 @@
 const INTERACTIVE =
-  'a, button, input, textarea, select, label, summary, [role="button"], .direction-chip, .hero-proof__link, .card-surface';
+  'a, button, input, textarea, select, label, summary, [role="button"], .direction-chip, .proof-stats__link, .card-surface';
 
 function canUseEffects() {
   if (typeof window === 'undefined') return false;
@@ -12,39 +12,30 @@ export function bootSpotlightCursor() {
   if (!canUseEffects()) return () => {};
 
   const cursor = document.querySelector<HTMLElement>('[data-custom-cursor]');
-  if (!cursor) return () => {};
+  const pageMesh = document.querySelector<HTMLElement>('[data-page-mesh]');
+  if (!cursor || !pageMesh) return () => {};
 
   document.body.classList.add('has-custom-cursor');
 
-  let activeSection: HTMLElement | null = null;
   let hoverTarget = false;
 
   const moveCursor = (x: number, y: number) => {
     cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
 
-  const updateSpotlight = (section: HTMLElement | null, x: number, y: number) => {
-    if (activeSection && activeSection !== section) {
-      activeSection.style.setProperty('--spot-opacity', '0');
-    }
+  const updateSpotlight = (x: number, y: number) => {
+    const width = window.innerWidth || 1;
+    const height = window.innerHeight || 1;
 
-    activeSection = section;
-    if (!section) return;
-
-    const rect = section.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-
-    section.style.setProperty('--spot-x', `${((x - rect.left) / rect.width) * 100}%`);
-    section.style.setProperty('--spot-y', `${((y - rect.top) / rect.height) * 100}%`);
-    section.style.setProperty('--spot-opacity', '1');
+    pageMesh.style.setProperty('--spot-x', `${(x / width) * 100}%`);
+    pageMesh.style.setProperty('--spot-y', `${(y / height) * 100}%`);
+    pageMesh.style.setProperty('--spot-opacity', '1');
   };
 
   const onMove = (e: MouseEvent) => {
     cursor.classList.add('is-ready');
     moveCursor(e.clientX, e.clientY);
-
-    const section = (e.target as Element | null)?.closest<HTMLElement>('[data-section-mesh]') ?? null;
-    updateSpotlight(section, e.clientX, e.clientY);
+    updateSpotlight(e.clientX, e.clientY);
 
     const interactive = Boolean((e.target as Element | null)?.closest(INTERACTIVE));
     if (interactive !== hoverTarget) {
@@ -55,10 +46,7 @@ export function bootSpotlightCursor() {
 
   const onLeave = () => {
     cursor.classList.remove('is-ready', 'is-hover', 'is-pressed');
-    if (activeSection) {
-      activeSection.style.setProperty('--spot-opacity', '0');
-      activeSection = null;
-    }
+    pageMesh.style.setProperty('--spot-opacity', '0');
   };
 
   const onDown = () => cursor.classList.add('is-pressed');

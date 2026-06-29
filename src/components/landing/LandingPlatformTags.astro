@@ -1,0 +1,53 @@
+---
+interface Props {
+  platforms: readonly string[];
+}
+
+const { platforms } = Astro.props;
+---
+
+{
+  platforms.length > 0 && (
+    <ul class="landing-platforms" aria-label="Платформы и технологии">
+      {platforms.map((platform) => (
+        <li class="list-none">
+          <span class="landing-platforms__tag">{platform}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .landing-platforms {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 40rem;
+    margin: 2rem auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-platforms__tag {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--accent-rgb) / 0.22);
+    background: rgb(var(--accent-rgb) / 0.06);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.35;
+    color: rgb(var(--accent-strong-rgb) / 0.9);
+    text-wrap: balance;
+  }
+
+  html[data-theme='dark'] .landing-platforms__tag {
+    background: rgb(var(--accent-rgb) / 0.1);
+    border-color: rgb(var(--accent-rgb) / 0.28);
+    color: var(--color-brand-300);
+  }
+</style>

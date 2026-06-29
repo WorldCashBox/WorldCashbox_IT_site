@@ -2,22 +2,7 @@
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Contact from '@/components/sections/Contact.astro';
-import { LANDING_PAGES, SERVICE_GROUPS } from '@/data/landings';
-import { Settings, Globe, Bot, Sparkles, Puzzle, Code, Layers, UtensilsCrossed, Tag, Database } from '@lucide/astro';
-
-const icons: Record<string, typeof Settings> = {
-  crm: Settings,
-  bitrix24: Layers,
-  development: Code,
-  websites: Globe,
-  bots: Bot,
-  ai: Sparkles,
-  integrations: Puzzle,
-  amocrm: Layers,
-  '1c': Database,
-  iiko: UtensilsCrossed,
-  markirovka: Tag,
-};
+import ServicesHub from '@/components/landing/ServicesHub.astro';
 ---
 
 <Layout
@@ -25,58 +10,28 @@ const icons: Record<string, typeof Settings> = {
   description="Разработка ПО, внедрение CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ и интеграции по всей России. WorldCashbox — делаем и внедряем сами."
   canonical="https://worldcashbox24.ru/services"
 >
-  <section class="section-padding">
-    <div class="container-page">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Услуги' }]} />
+  <section class="landing-hero relative overflow-hidden">
+    <div class="container-page relative z-[1]">
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Услуги' }]} variant="compact" />
 
-      <h1 class="hero-title hero-title--hub">
+      <p class="section-eyebrow mt-0">Полный цикл</p>
+      <h1 class="hero-title hero-title--hub mt-3">
         Разработка и внедрение<br />
         <span class="hero-title__accent">цифровых решений</span>
       </h1>
-      <p class="section-subtitle max-w-3xl">
-        Мы не только настраиваем чужие продукты — сами разрабатываем сервисы, ботов и интеграции.
+      <p class="section-subtitle mt-5 max-w-3xl">
+        Не только настраиваем чужие продукты — сами разрабатываем сервисы, ботов и интеграции.
         CRM: Bitrix24, amoCRM и другие платформы. Работаем с компаниями по всей России.
       </p>
 
-      <div class="mt-8">
-        <a href="#contact" class="btn-primary-glow">Обсудить задачу</a>
-      </div>
-
-      <div class="mt-14 space-y-14">
-        {
-          SERVICE_GROUPS.map((group) => (
-            <section data-reveal>
-              <div class="mb-8">
-                <h2 class="text-2xl font-bold tracking-tight text-text-primary">{group.title}</h2>
-                <p class="mt-2 text-text-secondary">{group.subtitle}</p>
-              </div>
-              <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {group.slugs.map((slug) => {
-                  const landing = LANDING_PAGES[slug];
-                  if (!landing) return null;
-                  const Icon = icons[landing.slug] ?? Settings;
-                  return (
-                    <a
-                      href={`/services/${landing.slug}`}
-                      class="card-surface group block transition-transform hover:-translate-y-1"
-                      aria-label={`${landing.navLabel} — подробнее`}
-                    >
-                      <div class="mb-4 inline-flex rounded-lg bg-brand-50 p-3 text-brand-600">
-                        <Icon size={24} aria-hidden="true" />
-                      </div>
-                      <h3 class="text-xl font-semibold text-text-primary group-hover:text-brand-600">{landing.navLabel}</h3>
-                      <p class="mt-3 text-sm text-text-secondary">{landing.subtitle}</p>
-                      <span class="mt-4 inline-flex text-sm font-medium text-brand-600">Подробнее →</span>
-                    </a>
-                  );
-                })}
-              </div>
-            </section>
-          ))
-        }
+      <div class="mt-8 flex flex-wrap items-center gap-4">
+        <a href="#contact" class="btn-primary-glow min-w-[200px]">Обсудить задачу</a>
+        <a href="/projects/crm" class="btn-secondary min-w-[200px]">Смотреть кейсы</a>
       </div>
     </div>
   </section>
+
+  <ServicesHub />
 
   <Contact source="Хаб: Услуги" />
 </Layout>

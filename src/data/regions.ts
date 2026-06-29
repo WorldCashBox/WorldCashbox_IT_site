@@ -4,7 +4,6 @@ export const REGION_PAGES: Record<string, LandingPage> = {
   vladivostok: {
     slug: 'vladivostok',
     navLabel: 'Владивосток',
-    emoji: '📍',
     title: 'Автоматизация и разработка во Владивостоке — WorldCashbox',
     description:
       'CRM, разработка, iiko, маркировка и интеграции во Владивостоке и Приморском крае. Офис на Толстого 32А. Федеральные проекты — по всей России.',

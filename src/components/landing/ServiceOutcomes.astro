@@ -1,0 +1,172 @@
+---
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { ArrowUpRight } from '@lucide/astro';
+
+interface Props {
+  deliverables: readonly string[];
+  contactHref?: string;
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  panelLabel?: string;
+}
+
+const {
+  deliverables,
+  contactHref = '#contact',
+  eyebrow = 'На выходе',
+  title = 'Результат проекта',
+  subtitle = 'Фиксируем состав работ в ТЗ до старта — вы знаете, что получите на каждом этапе.',
+  panelLabel = 'Входит в типовой проект',
+} = Astro.props;
+---
+
+<SectionShell>
+  <div class="container-page service-outcomes relative z-[1]">
+    <div class="service-outcomes__layout">
+      <div class="service-outcomes__copy" data-reveal>
+        <p class="section-eyebrow">{eyebrow}</p>
+        <h2 class="section-title-display">{title}</h2>
+        <p class="section-subtitle mt-4">{subtitle}</p>
+        <a href={contactHref} class="service-outcomes__cta">
+          Обсудить задачу
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="service-outcomes__panel card-surface" data-reveal>
+        <p class="service-outcomes__panel-label">{panelLabel}</p>
+        <ol class="service-outcomes__list">
+          {
+            deliverables.map((item, index) => (
+              <li class="service-outcomes__item list-none">
+                <span class="service-outcomes__check" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>{item}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</SectionShell>
+
+<style>
+  .service-outcomes__layout {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .service-outcomes__layout {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+      gap: 3rem 4rem;
+    }
+
+    .service-outcomes__panel {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .service-outcomes__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-700);
+    transition:
+      gap 0.25s cubic-bezier(0.2, 0, 0, 1),
+      color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .service-outcomes__cta {
+    color: var(--color-brand-300);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service-outcomes__cta:hover {
+      gap: 0.5rem;
+      color: var(--color-brand-600);
+    }
+
+    html[data-theme='dark'] .service-outcomes__cta:hover {
+      color: var(--color-brand-200);
+    }
+  }
+
+  .service-outcomes__cta:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  .service-outcomes__cta svg {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service-outcomes__cta:hover svg {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  .service-outcomes__panel {
+    padding: 1.25rem 1.25rem 1.125rem;
+    border-color: rgb(var(--accent-rgb) / 0.22);
+    background: linear-gradient(165deg, rgb(var(--accent-rgb) / 0.06), transparent 48%), var(--card-bg);
+  }
+
+  @media (min-width: 640px) {
+    .service-outcomes__panel {
+      padding: 1.5rem;
+    }
+  }
+
+  .service-outcomes__panel-label {
+    margin: 0 0 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .service-outcomes__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .service-outcomes__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .service-outcomes__check {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgb(var(--accent-strong-rgb));
+    background: rgb(var(--accent-rgb) / 0.12);
+    border: 1px solid rgb(var(--accent-rgb) / 0.2);
+  }
+</style>

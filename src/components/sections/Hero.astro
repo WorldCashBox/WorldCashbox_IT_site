@@ -1,15 +1,13 @@
 ---
-import { PROOF_STATS, HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
+import { HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
+import ProofStats from '@/components/ui/ProofStats.astro';
 import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
-import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
 ---
 
-<section class="section-padding relative overflow-hidden text-center" data-section-mesh>
-  <SectionMeshBg variant="subtle" />
-
+<section class="section-padding relative overflow-hidden text-center">
   <MagneticBoxesBg />
 
-  <div class="container-page relative z-[1]">
+  <div class="container-page relative z-[2]">
     <p class="section-eyebrow mx-auto mb-5">
       Разработка · CRM · интеграции · по всей России
     </p>
@@ -24,12 +22,15 @@ import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
     </p>
 
     <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <a href="#contact" class="btn-primary-glow min-w-[220px]">Начать сейчас</a>
+      <a href="#lead" class="btn-primary-glow min-w-[220px]">Обсудить задачу</a>
       <a href="/projects/crm" class="btn-secondary min-w-[220px]">Смотреть кейсы</a>
     </div>
+    <p class="mx-auto mt-4 max-w-md text-sm text-text-muted">
+      Первая консультация бесплатно · ответим в рабочий день
+    </p>
 
     <nav
-      class="directions-nav mx-auto mt-14 max-w-4xl"
+      class="directions-nav mx-auto mt-10 max-w-4xl"
       data-hero-directions
       aria-label="Направления работы"
     >
@@ -53,227 +54,16 @@ import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
       </ul>
     </nav>
 
-    <div class="hero-proof mx-auto mt-14 max-w-3xl" data-reveal>
-      <ul class="hero-proof__grid" role="list">
-        {
-          PROOF_STATS.map((stat, index) => (
-            <li class="hero-proof__item list-none" style={`--item-index: ${index}`}>
-              <p class="hero-proof__value tabular-nums">{stat.value}</p>
-              <p class="hero-proof__label text-pretty">{stat.label}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="hero-proof__footer">
-        <a href="#steps" class="hero-proof__link">
-          <span class="hero-proof__link-text">Как проходит внедрение</span>
-          <span class="hero-proof__arrow" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14"></path>
-              <path d="m13 6 6 6-6 6"></path>
-            </svg>
-          </span>
-        </a>
-      </p>
-    </div>
+    <ProofStats showStepsLink class="mt-10" />
   </div>
 </section>
 
 <script>
-  import { bootMagneticBoxes } from '@/scripts/magnetic-boxes.ts';
+  import '@/scripts/magnetic-boxes.ts';
   import '@/scripts/hero-directions.ts';
-  bootMagneticBoxes();
 </script>
 
 <style>
-  .hero-proof {
-    position: relative;
-    padding-top: 2.5rem;
-  }
-
-  .hero-proof[data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .hero-proof::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 8%;
-    right: 8%;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(var(--accent-rgb) / 0.28) 50%,
-      transparent
-    );
-    box-shadow: 0 1px 24px rgb(var(--accent-rgb) / 0.12);
-  }
-
-  .hero-proof__grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.625rem;
-  }
-
-  .hero-proof__item {
-    padding: 1.125rem 0.75rem;
-    text-align: center;
-    border-radius: 14px;
-    background: var(--card-bg);
-    box-shadow:
-      0 0 0 1px var(--card-border),
-      0 4px 20px rgba(0, 0, 0, 0.06);
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 0.5s cubic-bezier(0.2, 0, 0, 1),
-      transform 0.5s cubic-bezier(0.2, 0, 0, 1),
-      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
-      background-color 0.2s ease;
-    transition-delay: calc(80ms + var(--item-index, 0) * 100ms);
-  }
-
-  .hero-proof.is-visible .hero-proof__item {
-    opacity: 1;
-    transform: none;
-  }
-
-  .hero-proof__value {
-    font-size: clamp(1.625rem, 4.5vw, 2.25rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    background: linear-gradient(180deg, var(--color-text-primary) 30%, rgb(var(--accent-rgb) / 0.92));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .hero-proof__label {
-    margin-top: 0.375rem;
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: var(--color-text-muted);
-  }
-
-  .hero-proof__footer {
-    margin: 1.5rem 0 0;
-    text-align: center;
-  }
-
-  .hero-proof__link {
-    position: relative;
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    gap: 0.625rem;
-    padding: 0.625rem 0.875rem 0.625rem 1.125rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--color-brand-600);
-    text-decoration: none;
-    background: rgb(var(--accent-rgb) / 0.08);
-    box-shadow:
-      0 0 0 1px rgb(var(--accent-rgb) / 0.2),
-      0 4px 18px rgba(0, 0, 0, 0.06);
-    opacity: 0;
-    transform: translateY(8px);
-    transition:
-      opacity 0.45s cubic-bezier(0.2, 0, 0, 1),
-      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-      color 0.15s ease,
-      background-color 0.15s ease,
-      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
-    transition-delay: 380ms;
-  }
-
-  .hero-proof.is-visible .hero-proof__link {
-    opacity: 1;
-    transform: none;
-  }
-
-  .hero-proof__link-text {
-    line-height: 1.2;
-  }
-
-  .hero-proof__arrow {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 1.625rem;
-    height: 1.625rem;
-    border-radius: 9999px;
-    background: rgb(var(--accent-rgb) / 0.14);
-    box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.24);
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-      background-color 0.15s ease,
-      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .hero-proof__link:hover {
-    color: #fff;
-    background: rgb(var(--accent-strong-rgb) / 0.92);
-    box-shadow:
-      0 0 0 1px rgb(var(--accent-strong-rgb) / 0.45),
-      0 6px 22px rgb(var(--accent-rgb) / 0.2);
-    transform: translateY(-1px);
-  }
-
-  .hero-proof.is-visible .hero-proof__link:hover {
-    transform: translateY(-1px);
-  }
-
-  .hero-proof__link:hover .hero-proof__arrow {
-    transform: translateX(2px);
-    background: rgb(var(--accent-rgb) / 0.3);
-    box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45);
-  }
-
-  .hero-proof__link:active {
-    transform: scale(0.96);
-  }
-
-  .hero-proof.is-visible .hero-proof__link:active {
-    transform: scale(0.96);
-  }
-
-  @media (max-width: 480px) {
-    .hero-proof__grid {
-      gap: 0.5rem;
-    }
-
-    .hero-proof__item {
-      padding: 0.875rem 0.5rem;
-      border-radius: 10px;
-    }
-
-    .hero-proof__label {
-      font-size: 0.6875rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero-proof__item,
-    .hero-proof__link {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
-    .hero-proof__link:active {
-      transform: none;
-    }
-  }
-
   .direction-chip {
     position: relative;
     display: inline-flex;
@@ -287,8 +77,10 @@ import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
     text-transform: uppercase;
     color: var(--color-brand-700);
     text-decoration: none;
-    background: rgb(var(--accent-rgb) / 0.06);
-    box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.28);
+    background: var(--card-bg);
+    box-shadow:
+      0 0 0 1px var(--card-border),
+      0 4px 16px rgb(var(--accent-rgb) / 0.06);
     opacity: 0;
     transform: translateY(10px);
     transition:
@@ -354,10 +146,10 @@ import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
 
   .direction-chip--spotlight {
     color: #fff;
-    background: rgb(var(--accent-strong-rgb) / 0.92);
+    background: var(--magnetic-box-active-bg);
     box-shadow:
-      0 0 0 1px rgb(var(--accent-rgb) / 0.55),
-      0 0 28px rgb(var(--accent-rgb) / 0.22);
+      0 0 0 1px var(--magnetic-box-active-border),
+      var(--magnetic-box-active-shadow);
     transform: translateY(-2px);
   }
 
@@ -390,10 +182,10 @@ import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
 
   .direction-chip:hover {
     transform: translateY(-1px);
-    background: rgb(var(--accent-rgb) / 0.1);
+    background: rgb(var(--accent-rgb) / 0.08);
     box-shadow:
-      0 0 0 1px rgb(var(--accent-rgb) / 0.4),
-      0 4px 16px rgb(var(--accent-rgb) / 0.1);
+      0 0 0 1px rgb(var(--accent-rgb) / 0.28),
+      0 4px 16px rgb(var(--accent-rgb) / 0.08);
     color: var(--color-brand-800);
   }
 
@@ -418,6 +210,16 @@ import SectionMeshBg from '@/components/ui/SectionMeshBg.astro';
     .direction-chip__hint {
       display: none;
     }
+  }
+</style>
+
+<style is:global>
+  html[data-theme='dark'] .direction-chip {
+    color: var(--color-brand-300);
+  }
+
+  html[data-theme='dark'] .direction-chip:hover {
+    color: var(--color-brand-200);
   }
 </style>
 

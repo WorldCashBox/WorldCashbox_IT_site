@@ -1,34 +1,12 @@
 ---
+import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { FAQ_ITEMS } from '@/data/faq';
-import SectionShell from '@/components/ui/SectionShell.astro';
-import { ChevronDown } from '@lucide/astro';
+
+const previewItems = FAQ_ITEMS.slice(0, 3);
 ---
 
-<SectionShell id="faq" class="section-alt">
-  <div class="container-page relative z-[1]">
-    <div class="mb-12 text-center" data-reveal>
-      <h2 class="section-title">Частые вопросы</h2>
-      <p class="section-subtitle mx-auto">
-        О разработке, CRM и работе по всей России
-      </p>
-    </div>
-
-    <div class="faq-panel mx-auto max-w-3xl divide-y divide-gray-200 rounded-2xl border">
-      {
-        FAQ_ITEMS.map((item) => (
-          <details class="group px-6 py-1" data-reveal>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-semibold text-text-primary marker:content-none [&::-webkit-details-marker]:hidden">
-              <span>{item.question}</span>
-              <ChevronDown
-                class="shrink-0 text-brand-500 transition-transform duration-200 group-open:rotate-180"
-                size={20}
-                aria-hidden="true"
-              />
-            </summary>
-            <p class="pb-5 text-text-secondary">{item.answer}</p>
-          </details>
-        ))
-      }
-    </div>
-  </div>
-</SectionShell>
+<FaqBlock
+  items={previewItems}
+  subtitle="Коротко о сроках, формате работы и старте проекта"
+  contactLabel="Оставить контакт"
+/>

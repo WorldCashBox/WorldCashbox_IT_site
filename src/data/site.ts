@@ -38,6 +38,15 @@ export const SITE = {
   ogImage: '/images/og-default.png',
 } as const;
 
+export const ASSISTANT = {
+  name: 'Александра',
+  toggleLabel: 'Задать вопрос',
+  eyebrow: 'AI-консультант',
+  welcomeFallback:
+    'Здравствуйте! Я Александра, AI-консультант WorldCashbox. Спросите о CRM, сроках внедрения или наших услугах — или оставьте контакт, и менеджер перезвонит.',
+  contactCtaLabel: 'Оставить контакт',
+} as const;
+
 export const NAV_LINKS = [
   { href: '/services', label: 'Услуги' },
   { href: '/industries', label: 'Отрасли' },
@@ -48,10 +57,39 @@ export const NAV_LINKS = [
   { href: '/#contact', label: 'Контакты' },
 ] as const;
 
+export const FOOTER_SECTIONS = [
+  {
+    title: 'Разделы',
+    links: [
+      { href: '/services', label: 'Услуги' },
+      { href: '/industries', label: 'Отрасли' },
+      { href: '/projects/crm', label: 'Кейсы CRM' },
+      { href: '/projects/websites', label: 'Проекты сайтов' },
+      { href: '/demo', label: 'Демо' },
+      { href: '/#contact', label: 'Контакты' },
+    ],
+  },
+  {
+    title: 'Направления',
+    links: [
+      { href: '/services/amocrm', label: 'amoCRM' },
+      { href: '/services/iiko', label: 'iiko' },
+      { href: '/services/markirovka', label: 'Маркировка' },
+      { href: '/services/1c', label: 'Интеграция 1С' },
+      { href: '/regions/vladivostok', label: 'Владивосток' },
+    ],
+  },
+] as const;
+
+export const FOOTER_LEGAL = [
+  { href: '/personal-data', label: 'Конфиденциальность' },
+  { href: '/privacy', label: 'Политика cookie' },
+] as const;
+
 export const PROOF_STATS = [
-  { value: '70%', label: 'быстрее обработка заявок' },
-  { value: '4', label: 'недели типовой запуск' },
-  { value: '12+', label: 'отраслей по России' },
+  { value: '70%', label: 'Быстрее обработка заявок' },
+  { value: '4', label: 'Недели типовой запуск' },
+  { value: '12+', label: 'Отраслей по России' },
 ] as const;
 
 export const HERO_DIRECTIONS = [
@@ -140,10 +178,30 @@ export const SERVICES = [
 ] as const;
 
 export const STEPS = [
-  { number: 1, title: 'Брифинг и анализ', description: 'Созвон, аудит процессов и целей' },
-  { number: 2, title: 'Проектирование решений', description: 'ТЗ, сроки и состав работ' },
-  { number: 3, title: 'Настройка, разработка и интеграции', description: 'Внедрение и связки систем' },
-  { number: 4, title: 'Запуск и поддержка', description: 'Обучение и сопровождение' },
+  {
+    number: 1,
+    title: 'Разбор задачи',
+    description:
+      'Созвон, аудит процессов и систем. Фиксируем цели, сроки и что уже работает в компании.',
+  },
+  {
+    number: 2,
+    title: 'План и ТЗ',
+    description:
+      'Схема решения, состав работ и календарь. Согласовываем до первой настройки или строки кода.',
+  },
+  {
+    number: 3,
+    title: 'Внедрение',
+    description:
+      'CRM, разработка, интеграции — одна команда, один контур. Без передачи между подрядчиками.',
+  },
+  {
+    number: 4,
+    title: 'Запуск и поддержка',
+    description:
+      'Обучаем вашу команду, контролируем первые недели, остаёмся на связи после запуска.',
+  },
 ] as const;
 
 export function normalizePath(pathname: string): string {
@@ -203,8 +261,10 @@ export function resolveNavHref(pathname: string, href: string): string {
 }
 
 export function resolveContactHref(pathname: string): string {
+  const path = normalizePath(pathname);
+  if (path === '/') return '#lead';
   if (hasOnPageContact(pathname)) return '#contact';
-  return '/#contact';
+  return '/#lead';
 }
 
 /** Страницы с noindex — не попадают в sitemap */
