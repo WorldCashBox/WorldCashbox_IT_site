@@ -108,9 +108,38 @@ import { ASSISTANT } from '@/data/site';
 <script>
   const root = document.getElementById('assistant-root');
   if (root) {
-    void import('@/scripts/assistant/widget').then(({ initAssistantWidget }) => {
-      initAssistantWidget(root);
-    });
+    let initDone = false;
+    let initPromise = null;
+
+    const ensureInit = () => {
+      if (!initPromise) {
+        initPromise = import('@/scripts/assistant/widget').then(({ initAssistantWidget }) => {
+          if (!initDone) {
+            initAssistantWidget(root);
+            initDone = true;
+          }
+        });
+      }
+      return initPromise;
+    };
+
+    const toggle = root.querySelector('#assistant-toggle');
+    toggle?.addEventListener(
+      'click',
+      (event) => {
+        if (!initDone) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          void ensureInit().then(() => toggle.click());
+        }
+      },
+      { capture: true },
+    );
+
+    toggle?.addEventListener('pointerenter', () => void ensureInit(), { once: true, passive: true });
+    toggle?.addEventListener('focus', () => void ensureInit(), { once: true });
+
+    void ensureInit();
   }
 </script>
 
@@ -141,7 +170,20 @@ import { ASSISTANT } from '@/data/site';
     bottom: max(1rem, env(safe-area-inset-bottom, 0px));
     z-index: var(--z-assistant);
     font-family: var(--font-sans);
-    transition: bottom 0.28s cubic-bezier(0.2, 0, 0, 1);
+    transition:
+      bottom 0.28s cubic-bezier(0.2, 0, 0, 1),
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+
+  body.has-sticky-cta .assistant-root:not(.assistant-root--open) {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.mobile-menu-open .assistant-root:not(.assistant-root--open) {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
   }
 
   .assistant-hero-hint {
@@ -377,11 +419,19 @@ import { ASSISTANT } from '@/data/site';
 
   .assistant-status-pill[data-state='idle'] {
     background: rgba(34, 197, 94, 0.14);
+    color: #15803d;
+  }
+
+  html[data-theme='dark'] .assistant-status-pill[data-state='idle'] {
     color: #4ade80;
   }
 
   .assistant-status-pill[data-state='thinking'] {
     background: rgba(249, 115, 22, 0.14);
+    color: #c2410c;
+  }
+
+  html[data-theme='dark'] .assistant-status-pill[data-state='thinking'] {
     color: #fdba74;
   }
 
@@ -398,8 +448,8 @@ import { ASSISTANT } from '@/data/site';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     border: 1px solid var(--input-border);
     border-radius: 0.625rem;
     background: var(--assistant-inset);
@@ -559,6 +609,7 @@ import { ASSISTANT } from '@/data/site';
     flex-direction: column;
     gap: 0.75rem;
     min-height: 0;
+    min-width: 0;
     padding: 0.75rem 1rem 0;
     overflow: hidden;
   }
@@ -569,17 +620,22 @@ import { ASSISTANT } from '@/data/site';
     gap: 0.5rem;
     min-height: 7rem;
     max-height: 11.5rem;
+    min-width: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     padding-right: 0.125rem;
   }
 
   .assistant-message {
     max-width: 90%;
+    min-width: 0;
     padding: 0.625rem 0.75rem;
     border-radius: 0.875rem;
     font-size: 0.875rem;
     line-height: 1.5;
     text-wrap: pretty;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     animation: assistant-message-in 0.2s cubic-bezier(0.2, 0, 0, 1);
   }
 
@@ -608,6 +664,12 @@ import { ASSISTANT } from '@/data/site';
     border: 1px solid rgb(var(--accent-rgb) / 0.22);
   }
 
+  .assistant-message--error {
+    border-color: rgb(220 38 38 / 0.35);
+    background: rgb(220 38 38 / 0.08);
+    color: var(--color-text-primary);
+  }
+
   .assistant-suggestions-wrap {
     display: flex;
     flex-direction: column;
@@ -629,20 +691,26 @@ import { ASSISTANT } from '@/data/site';
     flex-wrap: wrap;
     gap: 0.5rem;
     max-height: 4.5rem;
+    min-width: 0;
+    overflow-x: hidden;
     overflow-y: auto;
     padding-bottom: 0.125rem;
   }
 
   .assistant-chip {
-    min-height: 2rem;
-    padding: 0.375rem 0.75rem;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
     border: 1px solid var(--input-border);
     border-radius: 999px;
     background: var(--assistant-raised);
     color: var(--color-text-secondary);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.3;
+    text-align: start;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition:
       background-color 0.15s ease,
@@ -757,7 +825,7 @@ import { ASSISTANT } from '@/data/site';
   }
 
   .assistant-input::placeholder {
-    color: var(--color-text-muted);
+    color: var(--color-text-placeholder);
   }
 
   .assistant-input:focus {
@@ -813,8 +881,8 @@ import { ASSISTANT } from '@/data/site';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.25rem;
-    min-height: 2.25rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     padding: 0;
     border: 1px solid var(--input-border);
     border-radius: 0.625rem;
@@ -861,9 +929,13 @@ import { ASSISTANT } from '@/data/site';
   }
 
   @media (max-width: 640px) {
-    .assistant-root {
+    .assistant-root:not(.assistant-root--open) {
       right: max(0.75rem, env(safe-area-inset-right, 0px));
       bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    body.has-sticky-cta .assistant-root:not(.assistant-root--open) {
+      bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
     }
 
     .assistant-hero-hint {

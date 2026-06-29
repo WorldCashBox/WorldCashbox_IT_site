@@ -15,12 +15,11 @@ import { SITE } from '@/data/site';
     <div class="container-page relative z-[1]">
       <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Отрасли' }]} variant="compact" />
 
-      <p class="section-eyebrow mt-0">Отрасли</p>
       <h1 class="hero-title hero-title--hub mt-3">
         Решения<br />
         <span class="hero-title__accent">для вашего бизнеса</span>
       </h1>
-      <p class="section-subtitle mt-5 max-w-3xl">
+      <p class="section-subtitle mt-6 max-w-3xl">
         Подбираем CRM, интеграции и разработку под отрасль — от ресторана и магазина до онлайн-школы.
         Опыт автоматизации более 10 лет, проекты по всей России.
       </p>
@@ -29,6 +28,7 @@ import { SITE } from '@/data/site';
         <a href="#contact" class="btn-primary-glow min-w-[200px]">Обсудить задачу</a>
         <a href="/projects/crm" class="btn-secondary min-w-[200px]">Смотреть кейсы</a>
       </div>
+      <p class="mt-4 text-sm text-text-muted">Первая консультация бесплатно · ответим в рабочий день</p>
     </div>
   </section>
 
@@ -40,7 +40,7 @@ import { SITE } from '@/data/site';
         Нужны кассы, маркировка или оснащение точки? Смотрите также каталог и услуги на{' '}
         <a
           href="https://www.worldcashboxvl.ru"
-          class="font-medium text-brand-600 hover:text-brand-700 hover:underline"
+          class="inline-text-link"
           target="_blank"
           rel="noopener noreferrer"
         >

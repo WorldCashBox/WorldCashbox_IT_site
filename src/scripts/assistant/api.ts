@@ -1,4 +1,5 @@
 const API_BASE = import.meta.env.PUBLIC_ASSISTANT_API_URL ?? '/api/assistant';
+const REQUEST_TIMEOUT_MS = 15_000;
 
 export type Mood = 'happy' | 'neutral' | 'thinking';
 
@@ -22,6 +23,7 @@ export type AssistantSuggestionsResponse = {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     ...init,
   });
 

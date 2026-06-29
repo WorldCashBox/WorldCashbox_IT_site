@@ -15,7 +15,7 @@ interface Props {
 const { slug, title, summary, industry, metric, metricLabel } = Astro.props;
 ---
 
-<article class="case-card group">
+<article class="case-card group min-w-0">
   <a href={`/cases/${slug}`} class="case-card-link focus-visible:outline-brand-500">
     {industry && <p class="text-sm text-text-muted">{industry}</p>}
 
@@ -25,8 +25,8 @@ const { slug, title, summary, industry, metric, metricLabel } = Astro.props;
 
     <p class="case-card-summary mt-3 leading-relaxed text-text-secondary">{summary}</p>
 
-    <footer class="case-card-footer mt-6 flex items-center justify-between gap-4 border-t pt-5">
-      <p class="text-sm text-text-muted">
+    <footer class="case-card-footer mt-6 flex min-w-0 items-center justify-between gap-4 border-t pt-5">
+      <p class="min-w-0 text-sm text-text-muted">
         <span class="tabular-nums font-medium text-brand-700">{metric}</span>
         {' '}
         {metricLabel}
@@ -46,14 +46,18 @@ const { slug, title, summary, industry, metric, metricLabel } = Astro.props;
 <style>
   .case-card-title {
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .case-card-summary {
     text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 
   .case-card-link {
     display: block;
+    min-width: 0;
+    overflow: hidden;
     border-radius: 1rem;
     background: var(--card-bg);
     padding: 1.5rem;

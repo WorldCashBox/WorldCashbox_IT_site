@@ -22,7 +22,24 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: ['three', 'three-stdlib'],
+      include: [
+        'three',
+        'three-stdlib',
+        'three/examples/jsm/loaders/GLTFLoader.js',
+        'three/examples/jsm/loaders/FBXLoader.js',
+        'three/examples/jsm/utils/SkeletonUtils.js',
+      ],
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/three') || id.includes('node_modules/three-stdlib')) {
+              return 'vendor-three';
+            }
+          },
+        },
+      },
     },
     server: {
       proxy: {

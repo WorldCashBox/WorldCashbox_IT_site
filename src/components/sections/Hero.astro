@@ -181,6 +181,11 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
     opacity: 0.72;
   }
 
+  .direction-chip:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
   .direction-chip:hover {
     transform: translateY(-1px);
     background: rgb(var(--accent-rgb) / 0.08);

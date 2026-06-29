@@ -62,11 +62,15 @@ const { items, variant = 'default' } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 0.125rem;
-    min-height: 1.75rem;
+    min-height: 2.75rem;
   }
 
   .breadcrumbs__link {
-    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.125rem;
+    font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.3;
     color: var(--color-text-muted);
@@ -75,7 +79,7 @@ const { items, variant = 'default' } = Astro.props;
   }
 
   .breadcrumbs__current {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.3;
     color: var(--color-text-secondary);

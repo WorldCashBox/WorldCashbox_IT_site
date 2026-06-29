@@ -4,6 +4,28 @@ const BOX_H = 60;
 const MAGNET_RADIUS = 165;
 const MAGNET_RADIUS_SQ = MAGNET_RADIUS * MAGNET_RADIUS;
 
+const STATIC_LAYOUT: Array<{ x: number; y: number }> = [
+  { x: 0.06, y: 0.1 },
+  { x: 0.68, y: 0.06 },
+  { x: 0.38, y: 0.22 },
+  { x: 0.82, y: 0.28 },
+  { x: 0.12, y: 0.38 },
+  { x: 0.52, y: 0.44 },
+  { x: 0.76, y: 0.5 },
+  { x: 0.24, y: 0.56 },
+  { x: 0.04, y: 0.68 },
+  { x: 0.44, y: 0.72 },
+  { x: 0.7, y: 0.78 },
+  { x: 0.18, y: 0.84 },
+];
+
+function isStaticMode() {
+  return (
+    window.matchMedia('(max-width: 767px)').matches ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 function readLabels(container: HTMLElement): string[] {
   try {
     const raw = container.dataset.labels;
@@ -30,8 +52,58 @@ function boxSize(el: HTMLDivElement) {
   return { w, h };
 }
 
+function initStaticMagneticBoxes(container: HTMLElement): () => void {
+  const layer = document.createElement('div');
+  layer.className = 'magnetic-boxes__layer';
+  container.appendChild(layer);
+
+  const labels = readLabels(container);
+  const fallback = ['CRM', 'Сайты', 'Боты', 'ИИ'];
+  const count = Math.min(BOX_COUNT, STATIC_LAYOUT.length);
+
+  const placeBoxes = () => {
+    const cw = container.clientWidth;
+    const ch = container.clientHeight;
+    if (!cw || !ch) return;
+
+    const sample = layer.querySelector<HTMLDivElement>('.magnetic-boxes__box');
+    const { w, h } = sample ? boxSize(sample) : { w: BOX_W, h: BOX_H };
+    const maxX = Math.max(cw - w, 0);
+    const maxY = Math.max(ch - h, 0);
+
+    layer.querySelectorAll<HTMLDivElement>('.magnetic-boxes__box').forEach((el, index) => {
+      const slot = STATIC_LAYOUT[index % STATIC_LAYOUT.length];
+      const x = Math.min(slot.x * maxX, maxX);
+      const y = Math.min(slot.y * maxY, maxY);
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+  };
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'magnetic-boxes__box';
+
+    const label = document.createElement('span');
+    label.className = 'magnetic-boxes__label';
+    label.textContent = labels[i % labels.length] ?? fallback[i % fallback.length] ?? 'CRM';
+    el.appendChild(label);
+    layer.appendChild(el);
+  }
+
+  placeBoxes();
+  window.addEventListener('resize', placeBoxes, { passive: true });
+
+  return () => {
+    window.removeEventListener('resize', placeBoxes);
+    layer.remove();
+  };
+}
+
 export function initMagneticBoxes(container: HTMLElement): () => void {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (isStaticMode()) {
+    return initStaticMagneticBoxes(container);
+  }
+
   const layer = document.createElement('div');
   layer.className = 'magnetic-boxes__layer';
   container.appendChild(layer);
@@ -71,8 +143,8 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
       el,
       x: 0,
       y: 0,
-      vx: reducedMotion ? 0 : (Math.random() - 0.5) * 0.85,
-      vy: reducedMotion ? 0 : (Math.random() - 0.5) * 0.85,
+      vx: (Math.random() - 0.5) * 0.85,
+      vy: (Math.random() - 0.5) * 0.85,
       active: false,
     });
   }
@@ -103,22 +175,20 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
     const halfH = h / 2;
 
     for (const b of boxes) {
-      if (!reducedMotion) {
-        b.x += b.vx;
-        b.y += b.vy;
+      b.x += b.vx;
+      b.y += b.vy;
 
-        if (b.x <= 0 || b.x >= maxX) b.vx *= -1;
-        if (b.y <= 0 || b.y >= maxY) b.vy *= -1;
+      if (b.x <= 0 || b.x >= maxX) b.vx *= -1;
+      if (b.y <= 0 || b.y >= maxY) b.vy *= -1;
 
-        b.x = Math.min(Math.max(b.x, 0), maxX);
-        b.y = Math.min(Math.max(b.y, 0), maxY);
-      }
+      b.x = Math.min(Math.max(b.x, 0), maxX);
+      b.y = Math.min(Math.max(b.y, 0), maxY);
 
       const dx = mouse.x - (b.x + halfW);
       const dy = mouse.y - (b.y + halfH);
       const distSq = dx * dx + dy * dy;
 
-      if (!reducedMotion && distSq < MAGNET_RADIUS_SQ) {
+      if (distSq < MAGNET_RADIUS_SQ) {
         b.x += dx * 0.018;
         b.y += dy * 0.018;
         setActive(b, true);
@@ -131,7 +201,7 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
   };
 
   const start = () => {
-    if (frameId || reducedMotion) return;
+    if (frameId) return;
     frameId = requestAnimationFrame(tick);
   };
 
@@ -182,10 +252,8 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
   window.addEventListener('resize', onResize, { passive: true });
   observer.observe(container);
 
-  if (!reducedMotion) {
-    visible = true;
-    start();
-  }
+  visible = true;
+  start();
 
   return () => {
     stop();

@@ -1,11 +1,9 @@
 import { HERO_GUIDE, HERO_DIRECTIONS_EVENTS } from '@/data/hero-guide';
 import type { AssistantAudio } from '@/scripts/assistant/audio';
-import type { AssistantAvatar } from '@/scripts/assistant/avatar';
 
 type GuideDeps = {
   root: HTMLElement;
   audio: AssistantAudio;
-  ensureAvatar: () => Promise<AssistantAvatar | null>;
   isPanelOpen: () => boolean;
 };
 
@@ -27,7 +25,6 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
   const toggle = deps.root.querySelector<HTMLElement>('#assistant-toggle');
   const timers: number[] = [];
   let running = false;
-  let activeAvatar: AssistantAvatar | null = null;
 
   const schedule = (fn: () => void, delayMs: number) => {
     timers.push(window.setTimeout(fn, delayMs));
@@ -69,8 +66,6 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     dispatchHighlight('', false);
     toggle?.removeAttribute('data-speaking');
     deps.audio.stop();
-    activeAvatar?.setRenderSource('guide', false);
-    activeAvatar?.setState('idle');
     if (persist) {
       sessionStorage.setItem(HERO_GUIDE.storageKey, '1');
     }
@@ -89,17 +84,9 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     showBubble();
     toggle?.setAttribute('data-speaking', 'true');
 
-    activeAvatar = await deps.ensureAvatar();
-    activeAvatar?.setRenderSource('guide', true);
-
     if (!prefersReduced && deps.audio.isEnabled()) {
-      await activeAvatar?.prepareSpeech(HERO_GUIDE.audioFile);
       deps.audio.play(HERO_GUIDE.audioFile, {
-        onStart: () => activeAvatar?.setState('speaking', 'neutral'),
-        onEnd: () => {
-          activeAvatar?.setState('idle');
-          toggle?.removeAttribute('data-speaking');
-        },
+        onEnd: () => toggle?.removeAttribute('data-speaking'),
       });
     }
 

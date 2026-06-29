@@ -87,9 +87,6 @@ const faqSubtitle =
 const serviceLinksTitle =
   section === 'regions' ? 'Услуги в офисе на Толстого' : 'Услуги для этой отрасли';
 
-const scopeEyebrow =
-  section === 'industries' ? 'Под отрасль' : section === 'regions' ? 'В регионе' : 'Состав работ';
-
 const scopeStackLabel =
   section === 'services'
     ? 'Направления работ по услуге'
@@ -106,8 +103,6 @@ const outcomesSubtitle =
 
 const panelLabel =
   section === 'industries' ? 'Обычно входит' : section === 'regions' ? 'Что получаете' : 'Входит в типовой проект';
-
-const relatedEyebrow = section === 'industries' ? 'Отрасли' : section === 'regions' ? 'Направления' : 'Смежное';
 ---
 
 <section class="landing-hero relative overflow-hidden text-center">
@@ -141,7 +136,7 @@ const relatedEyebrow = section === 'industries' ? 'Отрасли' : section ===
     <p class="mt-6 lg:hidden">
       <a
         href={`tel:${SITE.phone}`}
-        class="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium text-brand-600 hover:text-brand-700"
+        class="landing-phone-link tabular-nums inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium"
       >
         <Phone size={16} aria-hidden="true" />
         {SITE.phoneDisplay}
@@ -155,7 +150,6 @@ const relatedEyebrow = section === 'industries' ? 'Отрасли' : section ===
 <ServiceScope
   intro={landing.intro}
   features={landing.features}
-  eyebrow={scopeEyebrow}
   stackLabel={scopeStackLabel}
 />
 
@@ -174,7 +168,6 @@ const relatedEyebrow = section === 'industries' ? 'Отрасли' : section ===
   hubHref={hub.href}
   relatedTitle={peerSectionTitle}
   serviceLinksTitle={serviceLinksTitle}
-  relatedEyebrow={relatedEyebrow}
   alt={!(related.length > 0 && serviceLinks.length > 0)}
 />
 
@@ -186,3 +179,34 @@ const relatedEyebrow = section === 'industries' ? 'Отрасли' : section ===
 />
 
 <Contact source={contactSource} />
+
+<style>
+  .landing-phone-link {
+    border-radius: 0.5rem;
+    color: var(--color-brand-600);
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .landing-phone-link {
+    color: var(--color-brand-400);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .landing-phone-link:hover {
+      color: var(--color-brand-700);
+      background: rgb(var(--accent-rgb) / 0.06);
+    }
+
+    html[data-theme='dark'] .landing-phone-link:hover {
+      color: var(--color-brand-300);
+    }
+  }
+
+  .landing-phone-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+</style>

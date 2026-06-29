@@ -77,7 +77,6 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
   <div class="container-page services-section relative z-[1]">
     <div class="services-layout">
       <header class="services-header" data-reveal>
-        <p class="section-eyebrow">Полный цикл</p>
         <h2 class="section-title-display">Что мы делаем</h2>
         <p class="section-subtitle mt-4">
           Внедряем, разрабатываем и связываем системы — от CRM до ИИ. Одна команда, без цепочки подрядчиков.
@@ -93,7 +92,6 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
           {
             featuredServices.map((service, index) => {
               const Icon = icons[service.icon];
-              const num = String(SERVICES.findIndex((s) => s.id === service.id) + 1).padStart(2, '0');
               return (
                 <article
                   id={`service-${service.id}`}
@@ -107,7 +105,6 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
                       <Icon size={112} stroke-width={1} />
                     </span>
                     <span class="services-bento__top">
-                      <span class="services-bento__index tabular-nums">{num}</span>
                       <span class="services-bento__icon">
                         <Icon size={22} stroke-width={1.75} />
                       </span>
@@ -129,7 +126,6 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
           {
             stackServices.map((service, index) => {
               const Icon = icons[service.icon];
-              const num = String(SERVICES.findIndex((s) => s.id === service.id) + 1).padStart(2, '0');
               return (
                 <li
                   id={`service-${service.id}`}
@@ -141,7 +137,6 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
                     <span class="services-stack__marker" aria-hidden="true">
                       <span class="services-stack__dot"></span>
                     </span>
-                    <span class="services-stack__index tabular-nums">{num}</span>
                     <span class="services-stack__icon" aria-hidden="true">
                       <Icon size={18} stroke-width={1.75} />
                     </span>
@@ -300,15 +295,8 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
   .services-bento__top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-bottom: 1.125rem;
-  }
-
-  .services-bento__index {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--color-text-muted);
   }
 
   .services-bento__icon {
@@ -478,8 +466,8 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
 
   .services-stack__link {
     display: grid;
-    grid-template-columns: 1.375rem 2rem 1fr 1.5rem;
-    grid-template-areas: 'marker index body arrow';
+    grid-template-columns: 1.375rem minmax(0, 1fr) 1.5rem;
+    grid-template-areas: 'marker body arrow';
     column-gap: 0.625rem;
     align-items: start;
     height: 100%;
@@ -492,8 +480,8 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
 
   @media (min-width: 640px) {
     .services-stack__link {
-      grid-template-columns: 1.375rem 2rem minmax(0, 1fr) 1.375rem;
-      grid-template-areas: 'marker index body arrow';
+      grid-template-columns: 1.375rem minmax(0, 1fr) 1.375rem;
+      grid-template-areas: 'marker body arrow';
       padding: 1.25rem 1rem 1.25rem 0.875rem;
     }
   }
@@ -519,15 +507,6 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
       transform 0.25s cubic-bezier(0.2, 0, 0, 1),
       box-shadow 0.25s ease,
       background-color 0.25s ease;
-  }
-
-  .services-stack__index {
-    grid-area: index;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--color-text-muted);
-    padding-top: 0.15rem;
   }
 
   .services-stack__icon {

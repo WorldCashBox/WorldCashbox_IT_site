@@ -77,7 +77,7 @@ const navLinkClass = (href: string) => {
 
     <div class="hidden items-center gap-3 lg:flex">
       <ThemeToggle />
-      <a href={`tel:${SITE.phone}`} class="site-header__phone text-sm font-medium text-text-secondary">
+      <a href={`tel:${SITE.phone}`} class="site-header__phone tabular-nums text-sm font-medium text-text-secondary">
         {SITE.phoneDisplay}
       </a>
       <a href={contactHref} class="btn-primary-glow text-sm">Обсудить задачу</a>
@@ -128,7 +128,6 @@ const navLinkClass = (href: string) => {
               MOBILE_MENU_BENTO.map((tile, index) => {
                 const href = resolveNavHref(pathname, tile.href);
                 const Icon = bentoIcons[tile.icon];
-                const num = String(index + 1).padStart(2, '0');
                 return (
                   <li class="mobile-menu__item" style={`--menu-index: ${index + 1}; ${bentoAccentVars[tile.accent]}`}>
                     <a
@@ -142,7 +141,6 @@ const navLinkClass = (href: string) => {
                         <Icon size={72} stroke-width={1} />
                       </span>
                       <span class="mobile-menu__tile-top">
-                        <span class="mobile-menu__tile-index tabular-nums">{num}</span>
                         <span class="mobile-menu__tile-icon">
                           <Icon size={18} stroke-width={1.75} />
                         </span>
@@ -160,14 +158,13 @@ const navLinkClass = (href: string) => {
             {
               mobileMenuProof.map((stat) => (
                 <span class="mobile-menu__proof-chip">
-                  <strong>{stat.value}</strong> {stat.label}
+                  <strong class="tabular-nums">{stat.value}</strong> {stat.label}
                 </span>
               ))
             }
           </div>
 
           <div class="mobile-menu__item mobile-menu__secondary" style="--menu-index: 6">
-            <p class="section-eyebrow mobile-menu__secondary-label">На странице</p>
             <ul class="mobile-menu__secondary-list">
               {
                 MOBILE_MENU_SECONDARY.map((link) => {
@@ -189,7 +186,7 @@ const navLinkClass = (href: string) => {
 
         <footer class="mobile-menu__dock">
           <a href={contactHref} class="btn-secondary mobile-menu__cta">Обсудить задачу</a>
-          <a href={`tel:${SITE.phone}`} class="mobile-menu__phone">
+          <a href={`tel:${SITE.phone}`} class="mobile-menu__phone tabular-nums">
             <Phone size={16} aria-hidden="true" />
             <span>{SITE.phoneDisplay}</span>
           </a>
@@ -211,6 +208,12 @@ const navLinkClass = (href: string) => {
 
   .site-header__nav-link.is-active {
     color: var(--color-brand-600);
+  }
+
+  .site-header__phone:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
   }
 
   html[data-theme='dark'] .site-header__nav-link:hover,
@@ -510,16 +513,9 @@ const navLinkClass = (href: string) => {
   .mobile-menu__tile-top {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     margin-bottom: auto;
     padding-bottom: 0.5rem;
-  }
-
-  .mobile-menu__tile-index {
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--color-text-muted);
   }
 
   .mobile-menu__tile-icon {
@@ -600,25 +596,23 @@ const navLinkClass = (href: string) => {
     align-items: baseline;
     gap: 0.35rem;
     max-width: 100%;
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.875rem;
     border-radius: 999px;
     border: 1px solid rgb(var(--accent-rgb) / 0.14);
     background: rgb(var(--accent-rgb) / 0.05);
-    font-size: 0.75rem;
-    line-height: 1.25;
+    font-size: 0.875rem;
+    line-height: 1.35;
     color: var(--color-text-secondary);
+    text-wrap: pretty;
     overflow-wrap: anywhere;
   }
 
   .mobile-menu__proof-chip strong {
     font-family: var(--font-display);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 700;
     color: var(--color-text-primary);
-  }
-
-  .mobile-menu__secondary-label {
-    margin-bottom: 0.5rem;
+    white-space: nowrap;
   }
 
   .mobile-menu__secondary-list {
@@ -639,7 +633,7 @@ const navLinkClass = (href: string) => {
     border-radius: 999px;
     border: 1px solid var(--card-border);
     background: var(--card-bg);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-text-secondary);
     text-decoration: none;
@@ -698,10 +692,29 @@ const navLinkClass = (href: string) => {
     justify-content: center;
     gap: 0.5rem;
     padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-text-muted);
+    color: var(--color-brand-700);
     text-decoration: none;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .mobile-menu__phone {
+    color: var(--color-brand-300);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mobile-menu__phone:hover {
+      color: var(--color-brand-600);
+      background: rgb(var(--accent-rgb) / 0.06);
+    }
+
+    html[data-theme='dark'] .mobile-menu__phone:hover {
+      color: var(--color-brand-200);
+    }
   }
 
   .mobile-menu__phone:focus-visible {
@@ -712,6 +725,10 @@ const navLinkClass = (href: string) => {
 
   .mobile-menu__phone:active {
     color: var(--color-brand-600);
+  }
+
+  html[data-theme='dark'] .mobile-menu__phone:active {
+    color: var(--color-brand-200);
   }
 
   .mobile-menu__cta {

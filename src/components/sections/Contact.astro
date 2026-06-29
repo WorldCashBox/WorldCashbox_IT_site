@@ -18,7 +18,7 @@ const { source } = Astro.props;
         <h2 class="section-title">Контакты</h2>
         <p class="section-subtitle">
           Оставьте заявку — свяжемся и обсудим задачу. Работаем с компаниями по всей России, офис во{' '}
-          <a href="/regions/vladivostok" class="text-brand-600 hover:underline">Владивостоке</a>.
+          <a href="/regions/vladivostok" class="inline-text-link">Владивостоке</a>.
         </p>
 
         <div class="photo-frame mt-8 aspect-[16/10] max-w-md">
@@ -39,11 +39,11 @@ const { source } = Astro.props;
           </li>
           <li class="flex items-center gap-3">
             <Phone class="shrink-0 text-brand-400" size={20} aria-hidden="true" />
-            <a href={`tel:${SITE.phone}`} class="text-text-secondary hover:text-brand-600">{SITE.phoneDisplay}</a>
+            <a href={`tel:${SITE.phone}`} class="contact-meta-link tabular-nums">{SITE.phoneDisplay}</a>
           </li>
           <li class="flex items-center gap-3">
             <Mail class="shrink-0 text-brand-400" size={20} aria-hidden="true" />
-            <a href={`mailto:${SITE.email}`} class="text-text-secondary hover:text-brand-600">{SITE.email}</a>
+            <a href={`mailto:${SITE.email}`} class="contact-meta-link">{SITE.email}</a>
           </li>
         </ul>
       </div>
@@ -64,7 +64,7 @@ const { source } = Astro.props;
               maxlength="120"
               autocomplete="name"
               class="form-input"
-              placeholder="Как к вам обращаться"
+              placeholder="Как к вам обращаться…"
               aria-describedby="contact-form-name-error"
             />
             <p id="contact-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
@@ -111,7 +111,7 @@ const { source } = Astro.props;
               rows="4"
               maxlength="2000"
               class="form-input py-3"
-              placeholder="Кратко опишите задачу"
+              placeholder="Кратко опишите задачу…"
               aria-describedby="contact-form-message-error"
             ></textarea>
             <p id="contact-form-message-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
@@ -123,12 +123,12 @@ const { source } = Astro.props;
               name="consent"
               type="checkbox"
               required
-              class="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+              class="mt-1 h-5 w-5 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
               aria-describedby="contact-form-consent-error"
             />
             <span>
               Соглашаюсь на обработку персональных данных в соответствии с{' '}
-              <a href="/personal-data" class="text-brand-600 underline hover:text-brand-700">политикой конфиденциальности</a>
+              <a href="/personal-data" class="inline-text-link">политикой конфиденциальности</a>
             </span>
           </label>
           <p id="contact-form-consent-error" class="hidden text-sm text-red-400" role="alert"></p>

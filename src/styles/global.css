@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@import "@fontsource/onest/cyrillic-400.css";
+@import "@fontsource/onest/cyrillic-500.css";
+@import "@fontsource/onest/cyrillic-600.css";
+@import "@fontsource/onest/cyrillic-700.css";
+@import "@fontsource/onest/cyrillic-800.css";
+@import "@fontsource/onest/latin-400.css";
+@import "@fontsource/onest/latin-500.css";
+@import "@fontsource/onest/latin-600.css";
+@import "@fontsource/onest/latin-700.css";
+@import "@fontsource/onest/latin-800.css";
 
 @theme {
   --color-brand-50: #f7fee7;
@@ -12,15 +22,16 @@
   --color-brand-800: #365314;
   --color-brand-900: #1a2e05;
 
-  --color-surface-950: #f0f2ec;
-  --color-surface-900: #e8ebe4;
+  --color-surface-950: #f8f9fa;
+  --color-surface-900: #f1f3f5;
   --color-surface-800: #ffffff;
-  --color-surface-700: #dde3d6;
-  --color-surface-600: #cfd6c8;
+  --color-surface-700: #e5e7eb;
+  --color-surface-600: #d1d5db;
 
   --color-text-primary: #1e293b;
   --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
+  --color-text-muted: #556173;
+  --color-text-placeholder: #556173;
 
   --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Onest", ui-sans-serif, system-ui, sans-serif;
@@ -31,14 +42,10 @@
   --text-display-sm: clamp(1.375rem, 1.4vw + 0.65rem, 1.625rem);
 
   --shadow-glow: 0 0 28px rgba(132, 204, 22, 0.28);
-  --shadow-card:
-    0 0 0 1px rgba(0, 0, 0, 0.05),
-    0 4px 24px rgba(0, 0, 0, 0.06),
-    0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
   --shadow-card-hover:
-    0 0 0 1px rgba(132, 204, 22, 0.18),
-    0 10px 36px rgba(0, 0, 0, 0.08),
-    0 2px 8px rgba(132, 204, 22, 0.08);
+    0 4px 8px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(132, 204, 22, 0.18);
 
   --scrollbar-size: 10px;
   --scrollbar-track: #f3f4f6;
@@ -56,7 +63,8 @@
   --z-mobile-menu: 100;
   --z-site-header: 101;
   --z-skip-link: 110;
-  --z-cursor: 9999;
+  --z-tooltip: 120;
+  --z-cursor: 130;
   --accent-strong-rgb: 101 163 13;
   --logo-world-color: #65a30d;
   --logo-cashbox-color: #365314;
@@ -69,7 +77,7 @@
   --theme-toggle-color: #4b5563;
   --theme-toggle-color-hover: #65a30d;
   --header-border: rgba(0, 0, 0, 0.08);
-  --header-bg: rgba(240, 242, 236, 0.92);
+  --header-bg: rgba(248, 249, 250, 0.92);
   --header-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   --mobile-menu-border: rgba(0, 0, 0, 0.08);
   --mobile-menu-bg: #ffffff;
@@ -81,19 +89,17 @@
   --input-border: rgba(30, 41, 59, 0.12);
   --input-bg: rgba(255, 255, 255, 0.96);
   --section-alt-bg: transparent;
-  --page-base: #f0f2ec;
+  --page-base: #f8f9fa;
   --page-gradient: linear-gradient(
     135deg,
-    #e8ebe4 0%,
-    rgb(247 254 231 / 0.55) 50%,
-    rgb(236 252 203 / 0.4) 100%
+    #f1f3f5 0%,
+    #f8f9fa 55%,
+    rgb(236 252 203 / 0.08) 100%
   );
   --photo-outline: rgba(30, 41, 59, 0.08);
   --selection-bg: #d9f99d;
   --selection-color: #1a2e05;
   --hero-title-color: #334155;
-  --hero-accent-from: #4d7c0f;
-  --hero-accent-to: #65a30d;
   --magnetic-box-bg: rgb(var(--accent-rgb) / 0.1);
   --magnetic-box-border: rgb(var(--accent-rgb) / 0.24);
   --magnetic-box-shadow: 0 3px 20px rgb(var(--accent-rgb) / 0.12);
@@ -132,17 +138,14 @@ html[data-theme='dark'] {
 
   --color-text-primary: #e2e8f0;
   --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+  --color-text-muted: #78859a;
+  --color-text-placeholder: #78859a;
 
   --shadow-glow: 0 0 28px rgba(163, 230, 53, 0.35);
-  --shadow-card:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 4px 24px rgba(0, 0, 0, 0.32),
-    0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
   --shadow-card-hover:
-    0 0 0 1px rgba(163, 230, 53, 0.12),
-    0 10px 36px rgba(0, 0, 0, 0.4),
-    0 2px 8px rgba(163, 230, 53, 0.06);
+    0 4px 8px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(163, 230, 53, 0.12);
 
   --scrollbar-track: #0a0a0a;
   --scrollbar-thumb: #1a2230;
@@ -185,8 +188,6 @@ html[data-theme='dark'] {
   --selection-bg: rgba(163, 230, 53, 0.28);
   --selection-color: #e2e8f0;
   --hero-title-color: #cbd5e1;
-  --hero-accent-from: #a3e635;
-  --hero-accent-to: #84cc16;
   --magnetic-box-bg: rgb(26 34 48 / 0.68);
   --magnetic-box-border: rgb(var(--accent-rgb) / 0.22);
   --magnetic-box-shadow: 0 3px 22px rgb(0 0 0 / 0.28);
@@ -203,13 +204,8 @@ html[data-theme='dark'] {
   --footer-heading: var(--color-brand-300);
 }
 
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  html[data-theme='dark'] .site-logo__world {
-    background: linear-gradient(90deg, #a3e635, #84cc16);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
+html[data-theme='dark'] .site-logo__world {
+  color: #a3e635;
 }
 
 .site-logo--footer .site-logo__world {
@@ -606,6 +602,14 @@ html.theme-transitioning .site-logo__icon {
     z-index: var(--z-site-header);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .sticky-cta-bar {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
   body.mobile-menu-open .site-header {
     border-bottom-color: transparent;
     box-shadow: none;
@@ -634,10 +638,8 @@ html.theme-transitioning .site-logo__icon {
     border: 1px solid var(--card-border);
     background: var(--card-bg);
     @apply rounded-2xl p-6;
-    box-shadow: var(--shadow-card);
     transition:
       transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-      box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
       border-color 0.2s ease,
       background-color 0.2s ease;
   }
@@ -645,7 +647,6 @@ html.theme-transitioning .site-logo__icon {
   @media (hover: hover) and (pointer: fine) {
     .card-surface:hover {
       border-color: var(--card-hover-border);
-      box-shadow: var(--shadow-card-hover);
       transform: translateY(-2px);
     }
   }
@@ -660,6 +661,12 @@ html.theme-transitioning .site-logo__icon {
     .card-surface:hover {
       transform: none;
     }
+  }
+
+  .btn-primary,
+  .btn-primary-glow,
+  .btn-secondary {
+    text-decoration: none;
   }
 
   .btn-primary {
@@ -683,14 +690,17 @@ html.theme-transitioning .site-logo__icon {
   }
 
   .btn-primary-glow {
-    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-brand-500 to-brand-600 px-6 py-3 text-base font-semibold text-white;
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-500 px-6 py-3 text-base font-semibold text-white;
     box-shadow:
       var(--shadow-glow),
       0 0 0 1px rgba(255, 255, 255, 0.12) inset;
-    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+    transition:
+      transform 0.15s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease;
   }
 
   .btn-primary-glow:hover {
+    @apply bg-brand-600;
     transform: scale(1.02);
   }
 
@@ -724,6 +734,62 @@ html.theme-transitioning .site-logo__icon {
 
   .btn-secondary:active {
     transform: scale(0.96);
+  }
+
+  .btn-primary:focus-visible,
+  .btn-primary-glow:focus-visible,
+  .btn-secondary:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .inline-text-link {
+    font-weight: 500;
+    color: var(--color-brand-600);
+    text-underline-offset: 2px;
+    transition: color 0.15s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .inline-text-link:hover {
+      color: var(--color-brand-700);
+      text-decoration: underline;
+    }
+
+    html[data-theme='dark'] .inline-text-link:hover {
+      color: var(--color-brand-300);
+    }
+  }
+
+  html[data-theme='dark'] .inline-text-link {
+    color: var(--color-brand-400);
+  }
+
+  .inline-text-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.2rem;
+  }
+
+  .contact-meta-link {
+    color: var(--color-text-secondary);
+    transition: color 0.15s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .contact-meta-link:hover {
+      color: var(--color-brand-600);
+    }
+
+    html[data-theme='dark'] .contact-meta-link:hover {
+      color: var(--color-brand-300);
+    }
+  }
+
+  .contact-meta-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.2rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -775,20 +841,15 @@ html.theme-transitioning .site-logo__icon {
   }
 
   .hero-title--home {
-    font-size: clamp(2.5rem, 5.5vw + 0.5rem, 4.5rem);
+    font-size: clamp(2.5rem, 5.5vw + 0.5rem, 4rem);
   }
 
   .hero-title__accent {
     @apply text-brand-700;
   }
 
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .hero-title__accent {
-      background: linear-gradient(135deg, var(--hero-accent-from), var(--hero-accent-to));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
+  html[data-theme='dark'] .hero-title__accent {
+    @apply text-brand-300;
   }
 
   .card-enterprise {
@@ -839,7 +900,25 @@ html.theme-transitioning .site-logo__icon {
   .form-input {
     border: 1px solid var(--input-border);
     background: var(--input-bg);
-    @apply min-h-11 w-full rounded-xl px-4 text-text-primary placeholder:text-text-muted focus:border-brand-500;
+    @apply min-h-11 w-full rounded-xl px-4 text-text-primary placeholder:text-text-placeholder;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  textarea.form-input {
+    min-height: 5.5rem;
+    resize: vertical;
+    padding-block: 0.75rem;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: rgb(var(--accent-rgb) / 0.45);
+  }
+
+  .form-input:focus-visible {
+    box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.25);
   }
 
   .form-input[aria-invalid='true'] {

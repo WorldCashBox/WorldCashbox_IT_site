@@ -5,7 +5,6 @@ import SectionShell from '@/components/ui/SectionShell.astro';
 interface Props {
   intro: string;
   features: readonly LandingFeature[];
-  eyebrow?: string;
   title?: string;
   stackLabel?: string;
 }
@@ -13,7 +12,6 @@ interface Props {
 const {
   intro,
   features,
-  eyebrow = 'Состав работ',
   title = 'Что делаем',
   stackLabel = 'Направления работ',
 } = Astro.props;
@@ -23,7 +21,6 @@ const {
   <div class="container-page service-scope relative z-[1]">
     <div class="service-scope__layout">
       <header class="service-scope__header" data-reveal>
-        <p class="section-eyebrow">{eyebrow}</p>
         <h2 class="section-title-display">{title}</h2>
         <p class="service-scope__intro">{intro}</p>
       </header>

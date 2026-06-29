@@ -16,7 +16,7 @@ import { SITE } from '@/data/site';
   <h2 id="cookie-banner-title" class="text-base font-semibold text-text-primary">Cookie и аналитика</h2>
   <p id="cookie-banner-desc" class="mt-2 text-sm text-text-secondary">
     Мы используем cookie для работы сайта и Яндекс.Метрику для статистики посещений.
-    <a href="/privacy" class="text-brand-600 underline hover:text-brand-700">Подробнее</a>
+    <a href="/privacy" class="inline-text-link">Подробнее</a>
   </p>
   <div class="mt-4 flex flex-wrap gap-3">
     <button type="button" id="cookie-accept" class="btn-primary-glow min-h-11 px-4 py-2 text-sm">
@@ -31,3 +31,12 @@ import { SITE } from '@/data/site';
 <script>
   import '@/scripts/cookie-banner.ts';
 </script>
+
+<style is:global>
+  @media (max-width: 767px) {
+    .cookie-banner:not(.hidden) {
+      width: min(28rem, calc(100vw - 2rem - 4.5rem));
+      max-width: calc(100vw - 2rem - 4.5rem);
+    }
+  }
+</style>

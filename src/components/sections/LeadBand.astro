@@ -2,148 +2,86 @@
 import SectionShell from '@/components/ui/SectionShell.astro';
 import { SITE } from '@/data/site';
 import { Phone } from '@lucide/astro';
-
-interface Props {
-  source?: string;
-}
-
-const { source = 'Главная: быстрая заявка' } = Astro.props;
 ---
 
 <SectionShell id="lead" class="section-alt">
   <div class="container-page lead-band relative z-[1]">
     <div class="lead-band__layout" data-reveal>
       <div class="lead-band__copy">
-        <p class="section-eyebrow">Бесплатная консультация</p>
         <h2 class="section-title-display">Есть задача — разберёмся</h2>
         <p class="section-subtitle mt-4">
           CRM, сайт, бот, ИИ или интеграция — предложим план и сроки. Ответим в рабочее время, обычно в тот же день.
         </p>
-        <a
-          href={`tel:${SITE.phone}`}
-          class="lead-band__phone"
-        >
-          <Phone size={18} aria-hidden="true" />
-          {SITE.phoneDisplay}
-        </a>
       </div>
 
-      <div class="lead-band__form-wrap card-surface">
-        <h3 class="text-lg font-semibold text-text-primary">Быстрая заявка</h3>
-        <p class="mt-1 text-sm text-text-muted">Имя и телефон — перезвоним и уточним детали.</p>
-
-        <form id="lead-form" class="lead-band__form" novalidate>
-          <input type="hidden" name="source" value={source} />
-          <div>
-            <label for="lead-form-name" class="sr-only">Имя *</label>
-            <input
-              id="lead-form-name"
-              name="name"
-              type="text"
-              required
-              maxlength="120"
-              autocomplete="name"
-              class="form-input"
-              placeholder="Как к вам обращаться"
-              aria-describedby="lead-form-name-error"
-            />
-            <p id="lead-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
-          </div>
-          <div>
-            <label for="lead-form-phone" class="sr-only">Телефон *</label>
-            <input
-              id="lead-form-phone"
-              name="phone"
-              type="tel"
-              required
-              maxlength="24"
-              inputmode="tel"
-              autocomplete="tel"
-              class="form-input"
-              placeholder="+7 (___) ___-__-__"
-              aria-describedby="lead-form-phone-error"
-            />
-            <p id="lead-form-phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
-          </div>
-          <label class="flex min-h-11 cursor-pointer items-start gap-2 text-xs leading-snug text-text-muted">
-            <input
-              type="checkbox"
-              id="lead-form-consent"
-              name="consent"
-              required
-              class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
-              aria-describedby="lead-form-consent-error"
-            />
-            <span>
-              Согласие на{' '}
-              <a href="/personal-data" class="text-brand-600 underline hover:text-brand-700">
-                обработку данных
-              </a>
-            </span>
-          </label>
-          <p id="lead-form-consent-error" class="hidden text-sm text-red-400" role="alert"></p>
-          <button type="submit" id="lead-form-submit" class="btn-primary-glow w-full">
-            Жду звонка
-          </button>
-        </form>
-
-        <div
-          id="lead-form-success"
-          class="lead-band__success hidden"
-          role="status"
-          aria-live="polite"
-          tabindex="-1"
-        >
-          Спасибо! Свяжемся с вами в ближайшее время.
-        </div>
-        <div id="lead-form-error" class="lead-band__error hidden" role="alert" tabindex="-1"></div>
-
-        <p class="lead-band__full-form mt-4 text-center text-sm text-text-muted">
-          Нужно описать задачу подробнее?{' '}
-          <a href="#contact" class="font-medium text-brand-600 hover:text-brand-700">Полная форма ниже</a>
+      <div class="lead-band__actions card-surface">
+        <p class="text-sm text-text-muted">
+          Опишите задачу в полной форме ниже — менеджер перезвонит и уточнит детали.
         </p>
+        <div class="lead-band__buttons">
+          <a href="#contact" class="btn-primary-glow lead-band__cta">
+            Оставить заявку
+          </a>
+          <a href={`tel:${SITE.phone}`} class="lead-band__phone tabular-nums">
+            <Phone size={18} aria-hidden="true" />
+            {SITE.phoneDisplay}
+          </a>
+        </div>
       </div>
     </div>
   </div>
 </SectionShell>
 
-<script>
-  import { bindContactForm } from '@/scripts/bind-contact-form';
-
-  bindContactForm({
-    formId: 'lead-form',
-    successId: 'lead-form-success',
-    errorId: 'lead-form-error',
-    submitId: 'lead-form-submit',
-    requireConsent: true,
-    defaultSubmitLabel: 'Жду звонка',
-  });
-</script>
-
 <style>
   .lead-band__layout {
     display: grid;
     gap: 2rem;
-    align-items: start;
+    align-items: center;
   }
 
   @media (min-width: 1024px) {
     .lead-band__layout {
-      grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
       gap: 3rem 4rem;
     }
+  }
+
+  .lead-band__actions {
+    padding: 1.5rem;
+  }
+
+  .lead-band__buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .lead-band__cta {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
   }
 
   .lead-band__phone {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    margin-top: 1.25rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
     font-size: 1rem;
     font-weight: 600;
     color: var(--color-brand-700);
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
   }
 
   html[data-theme='dark'] .lead-band__phone {
@@ -153,6 +91,7 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
   @media (hover: hover) and (pointer: fine) {
     .lead-band__phone:hover {
       color: var(--color-brand-600);
+      background: rgb(var(--accent-rgb) / 0.06);
     }
 
     html[data-theme='dark'] .lead-band__phone:hover {
@@ -160,42 +99,13 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
     }
   }
 
-  .lead-band__form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-    margin-top: 1.25rem;
+  .lead-band__phone:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 
-  .lead-band__success {
-    margin-top: 1rem;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(34, 197, 94, 0.25);
-    background: rgba(240, 253, 244, 0.9);
-    padding: 0.875rem 1rem;
-    font-size: 0.9375rem;
-    color: #166534;
-  }
-
-  html[data-theme='dark'] .lead-band__success {
-    border-color: rgba(74, 222, 128, 0.2);
-    background: rgba(20, 83, 45, 0.25);
-    color: #bbf7d0;
-  }
-
-  .lead-band__error {
-    margin-top: 1rem;
-    border-radius: 0.75rem;
-    border: 1px solid rgba(248, 113, 113, 0.3);
-    background: rgba(254, 242, 242, 0.9);
-    padding: 0.875rem 1rem;
-    font-size: 0.9375rem;
-    color: #b91c1c;
-  }
-
-  html[data-theme='dark'] .lead-band__error {
-    border-color: rgba(248, 113, 113, 0.25);
-    background: rgba(127, 29, 29, 0.25);
-    color: #fecaca;
+  .lead-band__cta:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 </style>

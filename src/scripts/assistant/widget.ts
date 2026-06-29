@@ -12,15 +12,16 @@ type AssistantUiState = 'idle' | 'thinking' | 'speaking';
 type ChatMessage = {
   role: MessageRole;
   text: string;
+  isError?: boolean;
 };
 
 const THINKING_DELAY_MS = 600;
 const FALLBACK_AUDIO = 'fallback';
 
 function resolveAssistantContactHref(): string {
-  if (document.getElementById('lead')) return '#lead';
   if (document.getElementById('contact')) return '#contact';
-  return '/#lead';
+  if (document.getElementById('lead')) return '#lead';
+  return '/#contact';
 }
 
 const STATE_LABELS: Record<AssistantUiState, string> = {
@@ -130,10 +131,12 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     messagesEl.innerHTML = '';
     for (const message of items) {
       const item = document.createElement('div');
-      item.className =
-        message.role === 'assistant'
-          ? 'assistant-message assistant-message--bot'
-          : 'assistant-message assistant-message--user';
+      const classes = [
+        'assistant-message',
+        message.role === 'assistant' ? 'assistant-message--bot' : 'assistant-message--user',
+      ];
+      if (message.isError) classes.push('assistant-message--error');
+      item.className = classes.join(' ');
       item.textContent = message.text;
       messagesEl.appendChild(item);
     }
@@ -166,25 +169,24 @@ export function initAssistantWidget(root: HTMLElement): () => void {
 
     if (!avatarPromise) {
       avatarWrap?.setAttribute('data-loading', 'true');
-      avatarPromise = import('@/scripts/assistant/avatar')
+      avatarWrap?.removeAttribute('data-avatar-fallback');
+      avatarPromise = import('./avatar')
         .then(({ AssistantAvatar: AvatarClass }) => {
           avatar = new AvatarClass(canvas, audio);
           if (opened) avatar.setRenderSource('panel', true);
           return avatar;
         })
-        .finally(() => {
+        .catch((error) => {
+          console.error('Assistant avatar module failed to load', error);
+          avatarPromise = null;
+          avatarWrap?.setAttribute('data-avatar-fallback', 'true');
           avatarWrap?.removeAttribute('data-loading');
+          avatarWrap?.removeAttribute('data-avatar-ready');
+          return null;
         });
     }
 
-    try {
-      return await avatarPromise;
-    } catch {
-      avatarPromise = null;
-      avatarWrap?.setAttribute('data-avatar-fallback', 'true');
-      avatarWrap?.removeAttribute('data-loading');
-      return null;
-    }
+    return avatarPromise;
   };
 
   const clearThinkingTimer = () => {
@@ -236,8 +238,9 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     document.body.classList.add('assistant-open');
     document.addEventListener('keydown', onPanelKeyDown);
     setUiState('idle');
+    const avatarLoad = ensureAvatar();
     void shellController.open().then(() => {
-      void ensureAvatar().then((instance) => {
+      void avatarLoad.then((instance) => {
         instance?.setRenderSource('panel', true);
         instance?.resize();
       });
@@ -282,12 +285,20 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       const reply = await sendMessage(trimmed);
       messages = [...messages, { role: 'assistant', text: reply.answer }];
       renderMessages(messages);
+      if (statusPill) {
+        statusPill.dataset.state = 'idle';
+        statusPill.textContent = STATE_LABELS.idle;
+      }
       await speakReply(reply.audioFile, reply.mood);
     } catch {
       const fallback =
         'Сейчас не удаётся связаться с сервером. Нажмите «Оставить контакт» ниже или позвоните +7 (423) 279-97-59.';
-      messages = [...messages, { role: 'assistant', text: fallback }];
+      messages = [...messages, { role: 'assistant', text: fallback, isError: true }];
       renderMessages(messages);
+      if (statusPill) {
+        statusPill.dataset.state = 'idle';
+        statusPill.textContent = 'Офлайн';
+      }
       await speakReply(FALLBACK_AUDIO, 'thinking');
     } finally {
       busy = false;
@@ -328,6 +339,10 @@ export function initAssistantWidget(root: HTMLElement): () => void {
 
   void fetchSuggestions()
     .then((payload) => {
+      if (statusPill) {
+        statusPill.dataset.state = 'idle';
+        statusPill.textContent = STATE_LABELS.idle;
+      }
       if (payload.welcome) {
         messages = [{ role: 'assistant', text: payload.welcome }];
         renderMessages(messages);
@@ -336,16 +351,19 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       renderSuggestions();
     })
     .catch(() => {
-      messages = [{ role: 'assistant', text: ASSISTANT.welcomeFallback }];
+      messages = [{ role: 'assistant', text: ASSISTANT.welcomeFallback, isError: true }];
       renderMessages(messages);
       suggestions = [];
       renderSuggestions();
+      if (statusPill) {
+        statusPill.dataset.state = 'idle';
+        statusPill.textContent = 'Офлайн';
+      }
     });
 
   const cleanupHeroGuide = initHeroDirectionsGuide({
     root,
     audio,
-    ensureAvatar,
     isPanelOpen: () => opened,
   });
 
