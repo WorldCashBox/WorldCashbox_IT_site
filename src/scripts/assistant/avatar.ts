@@ -312,7 +312,8 @@ export class AssistantAvatar {
     this.canvas.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.button !== 0 || !this.renderSources.has('panel')) return;
+        if (event.button !== 0) return;
+        if (!this.renderSources.has('panel') && !this.renderSources.has('hero')) return;
         this.pointerId = event.pointerId;
         this.lastPointer = { x: event.clientX, y: event.clientY };
         this.canvas.setPointerCapture(event.pointerId);

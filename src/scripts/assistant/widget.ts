@@ -1,7 +1,6 @@
 import { fetchSuggestions, sendMessage, type AssistantSuggestion } from '@/scripts/assistant/api';
 import { AssistantAudio } from '@/scripts/assistant/audio';
 import type { AssistantAvatar } from '@/scripts/assistant/avatar';
-import { initHeroDirectionsGuide } from '@/scripts/assistant/hero-guide';
 import { initAssistantShell } from '@/scripts/assistant/shell-animation';
 import type { Mood } from '@/scripts/assistant/visemes';
 import { ASSISTANT } from '@/data/site';
@@ -361,14 +360,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       }
     });
 
-  const cleanupHeroGuide = initHeroDirectionsGuide({
-    root,
-    audio,
-    isPanelOpen: () => opened,
-  });
-
   return () => {
-    cleanupHeroGuide();
     clearThinkingTimer();
     audio.stop();
     document.removeEventListener('keydown', onPanelKeyDown);

@@ -22,8 +22,8 @@ const { class: className = '' } = Astro.props;
     overflow: hidden;
     pointer-events: none;
     z-index: 1;
-    mask-image: radial-gradient(ellipse 100% 85% at 50% 38%, black 22%, transparent 88%);
-    -webkit-mask-image: radial-gradient(ellipse 100% 85% at 50% 38%, black 22%, transparent 88%);
+    mask-image: radial-gradient(ellipse 110% 68% at 50% 20%, black 16%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 110% 68% at 50% 20%, black 16%, transparent 70%);
   }
 
   .magnetic-boxes__layer {
@@ -90,6 +90,12 @@ const { class: className = '' } = Astro.props;
   }
 
   @media (max-width: 767px) {
+    .magnetic-boxes {
+      opacity: 0.5;
+      mask-image: radial-gradient(ellipse 100% 52% at 50% 14%, black 10%, transparent 62%);
+      -webkit-mask-image: radial-gradient(ellipse 100% 52% at 50% 14%, black 10%, transparent 62%);
+    }
+
     .magnetic-boxes__box {
       width: 96px;
       height: 44px;

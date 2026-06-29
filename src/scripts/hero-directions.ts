@@ -1,22 +1,19 @@
 import { HERO_DIRECTIONS_EVENTS } from '@/data/hero-guide';
 
-const PULSE_INTERVAL_MS = 3400;
-const PULSE_INITIAL_DELAY_MS = 4200;
-
 type HighlightDetail = {
   chip: string;
   active: boolean;
 };
 
 export function bootHeroDirections(nav: HTMLElement): () => void {
-  const chips = Array.from(nav.querySelectorAll<HTMLAnchorElement>('.direction-chip'));
+  const chips = Array.from(nav.querySelectorAll<HTMLAnchorElement>('.direction-chip[data-direction]'));
   if (!chips.length) return () => undefined;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
   let guideActive = false;
-  let pulseTimer: number | null = null;
-  let pulseIndex = 0;
   let beamEl: SVGSVGElement | null = null;
+  let openHintChip: HTMLAnchorElement | null = null;
 
   const revealNav = () => {
     nav.classList.add('directions-nav--visible');
@@ -38,15 +35,35 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
     beamEl?.classList.remove('is-visible');
   };
 
-  const updateBeam = (chip: HTMLElement | null) => {
-    if (!chip || prefersReduced) {
-      hideBeam();
-      return;
+  const resolveBeamOrigin = (): { x: number; y: number } | null => {
+    const heroAnchor = document.querySelector<HTMLElement>('[data-hero-beam-anchor]');
+    if (heroAnchor) {
+      const rect = heroAnchor.getBoundingClientRect();
+      return {
+        x: rect.right - 6,
+        y: rect.top + rect.height * 0.42,
+      };
     }
 
     const assistantRoot = document.getElementById('assistant-root');
     const toggle = assistantRoot?.querySelector<HTMLElement>('.assistant-toggle');
-    if (!toggle) {
+    if (!toggle) return null;
+
+    const from = toggle.getBoundingClientRect();
+    return {
+      x: from.left + from.width * 0.15,
+      y: from.top + from.height * 0.35,
+    };
+  };
+
+  const updateBeam = (chip: HTMLElement | null) => {
+    if (!chip || prefersReduced || !guideActive) {
+      hideBeam();
+      return;
+    }
+
+    const origin = resolveBeamOrigin();
+    if (!origin) {
       hideBeam();
       return;
     }
@@ -60,10 +77,9 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
       document.body.appendChild(beamEl);
     }
 
-    const from = toggle.getBoundingClientRect();
     const to = chip.getBoundingClientRect();
-    const x1 = from.left + from.width * 0.15;
-    const y1 = from.top + from.height * 0.35;
+    const x1 = origin.x;
+    const y1 = origin.y;
     const x2 = to.left + to.width / 2;
     const y2 = to.top + to.height / 2;
 
@@ -82,29 +98,9 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
     beamEl.classList.add('is-visible');
   };
 
-  const stopIdlePulse = () => {
-    if (pulseTimer !== null) {
-      window.clearInterval(pulseTimer);
-      pulseTimer = null;
-    }
-    nav.classList.remove('directions-nav--idle-pulse');
-    clearSpotlight();
-  };
-
-  const runIdlePulse = () => {
-    if (prefersReduced || guideActive || pulseTimer !== null) return;
-
-    nav.classList.add('directions-nav--idle-pulse');
-    const tick = () => {
-      if (guideActive) return;
-      const chip = chips[pulseIndex % chips.length];
-      clearSpotlight();
-      chip.classList.add('direction-chip--spotlight');
-      pulseIndex += 1;
-    };
-
-    tick();
-    pulseTimer = window.setInterval(tick, PULSE_INTERVAL_MS);
+  const closeMobileHint = () => {
+    openHintChip?.classList.remove('direction-chip--hint-open');
+    openHintChip = null;
   };
 
   const onHighlight = (event: Event) => {
@@ -113,7 +109,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
 
     if (detail.active && detail.chip) {
       guideActive = true;
-      stopIdlePulse();
+      closeMobileHint();
       const chip = setSpotlight(detail.chip);
       updateBeam(chip ?? null);
       nav.classList.add('directions-nav--guided');
@@ -135,7 +131,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
 
   const onGuideStart = () => {
     guideActive = true;
-    stopIdlePulse();
+    closeMobileHint();
     nav.classList.add('directions-nav--guided');
   };
 
@@ -144,9 +140,6 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
     nav.classList.remove('directions-nav--guided');
     clearSpotlight();
     hideBeam();
-    if (!prefersReduced) {
-      window.setTimeout(runIdlePulse, 1200);
-    }
   };
 
   const onChipInteraction = () => {
@@ -156,7 +149,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
 
   const onResize = () => {
     const active = chips.find((chip) => chip.classList.contains('direction-chip--spotlight'));
-    if (active && nav.classList.contains('directions-nav--guided')) {
+    if (active && guideActive) {
       updateBeam(active);
     }
   };
@@ -166,19 +159,39 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
   chips.forEach((chip) => {
     chip.addEventListener('pointerenter', onChipInteraction, { once: true });
     chip.addEventListener('focus', onChipInteraction, { once: true });
+
+    if (coarsePointer) {
+      chip.addEventListener('click', (event) => {
+        if (guideActive) return;
+
+        if (openHintChip === chip) {
+          closeMobileHint();
+          return;
+        }
+
+        event.preventDefault();
+        closeMobileHint();
+        chip.classList.add('direction-chip--hint-open');
+        openHintChip = chip;
+      });
+    }
   });
+
+  if (coarsePointer) {
+    document.addEventListener('click', (event) => {
+      if (!openHintChip) return;
+      if (event.target instanceof Node && openHintChip.contains(event.target)) return;
+      closeMobileHint();
+    });
+  }
 
   document.addEventListener(HERO_DIRECTIONS_EVENTS.highlight, onHighlight);
   document.addEventListener(HERO_DIRECTIONS_EVENTS.guideStart, onGuideStart);
   document.addEventListener(HERO_DIRECTIONS_EVENTS.guideEnd, onGuideEnd);
   window.addEventListener('resize', onResize, { passive: true });
 
-  if (!prefersReduced) {
-    window.setTimeout(runIdlePulse, PULSE_INITIAL_DELAY_MS);
-  }
-
   return () => {
-    stopIdlePulse();
+    closeMobileHint();
     clearSpotlight();
     hideBeam();
     beamEl?.remove();

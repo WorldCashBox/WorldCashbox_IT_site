@@ -1,7 +1,10 @@
 ---
-import { HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
+import { ASSISTANT, HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
+import { HERO_GUIDE } from '@/data/hero-guide';
 import ProofStats from '@/components/ui/ProofStats.astro';
 import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
+
+const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 ---
 
 <section class="section-padding relative overflow-hidden text-center">
@@ -29,31 +32,90 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
       Первая консультация бесплатно · ответим в рабочий день
     </p>
 
-    <nav
-      class="directions-nav mx-auto mt-10 max-w-4xl"
-      data-hero-directions
-      aria-label="Направления работы"
-    >
-      <p class="directions-nav__label">Что вас интересует?</p>
-      <ul class="directions-nav__list flex flex-wrap justify-center gap-3">
-        {
-          HERO_DIRECTIONS.map((item, index) => (
-            <li class="list-none" style={`--chip-index: ${index}`}>
-              <a
-                href={item.href}
-                class="direction-chip"
-                data-direction={heroDirectionId(item.href)}
-                data-hint={item.hint}
-                aria-describedby={`direction-hint-${index}`}
-              >
-                <span class="direction-chip__label">{item.label}</span>
-                <span id={`direction-hint-${index}`} class="direction-chip__hint">{item.hint}</span>
+    <div class="hero-guide-block mx-auto mt-10 w-full" id="hero-guide-root">
+      <div class="hero-guide-block__inner">
+        <p class="hero-guide-block__title">Что вас интересует?</p>
+
+        <div class="hero-guide-block__body">
+          <aside class="hero-guide-consultant" aria-label={`${ASSISTANT.eyebrow} ${ASSISTANT.name}`}>
+            <div
+              class="hero-guide-consultant__avatar-wrap"
+              id="hero-guide-avatar-wrap"
+              data-hero-beam-anchor
+              title="Потяните, чтобы повернуть"
+            >
+              <div class="hero-guide-consultant__avatar-glow" aria-hidden="true"></div>
+              <div class="hero-guide-consultant__avatar-fallback" aria-hidden="true">
+                <span class="hero-guide-consultant__avatar-ring"></span>
+                <span class="hero-guide-consultant__avatar-initial">А</span>
+              </div>
+              <canvas
+                id="hero-guide-avatar-canvas"
+                class="hero-guide-consultant__avatar-canvas"
+                aria-hidden="true"
+              ></canvas>
+            </div>
+            <div class="hero-guide-consultant__copy">
+              <p class="hero-guide-consultant__eyebrow">{ASSISTANT.eyebrow}</p>
+              <p class="hero-guide-consultant__name">{ASSISTANT.name}</p>
+              <p id="hero-guide-bubble" class="hero-guide-consultant__bubble is-visible" aria-live="polite">
+                {HERO_GUIDE.idleLine}
+              </p>
+              <a id="hero-guide-cta" class="hero-guide-consultant__cta" href="#lead" hidden>
+                Обсудить задачу
               </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+              <p id="hero-guide-cta-note" class="hero-guide-consultant__cta-note" hidden></p>
+            </div>
+          </aside>
+
+          <div class="hero-guide-block__rail" aria-hidden="true"></div>
+
+          <nav
+            class="directions-nav hero-guide-block__nav"
+            data-hero-directions
+            aria-label="Направления работы"
+          >
+            <ul class="directions-nav__list">
+              {
+                HERO_DIRECTIONS.map((item, index) => {
+                  const chipId = heroDirectionId(item.href);
+                  const hideOnMobile = mobileHiddenChips.has(chipId);
+                  return (
+                    <li
+                      class:list={['list-none', hideOnMobile && 'direction-chip-item--desktop']}
+                      style={`--chip-index: ${index}`}
+                    >
+                      <a
+                        href={item.href}
+                        class="direction-chip"
+                        data-direction={chipId}
+                        data-hint={item.hint}
+                        aria-describedby={`direction-hint-${index}`}
+                      >
+                        <span class="direction-chip__label">{item.label}</span>
+                        <span id={`direction-hint-${index}`} class="direction-chip__hint">{item.hint}</span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+              <li class="list-none direction-chip-item--mobile">
+                <a href="/services" class="direction-chip direction-chip--more">
+                  Ещё услуги
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="hero-guide-block__footer">
+          <p class="hero-guide-block__footer-prompt">{HERO_GUIDE.fallbackCta.prompt}</p>
+          <a class="hero-guide-block__footer-cta" href={HERO_GUIDE.fallbackCta.href}>
+            {HERO_GUIDE.fallbackCta.label}
+          </a>
+        </div>
+      </div>
+    </div>
 
     <ProofStats showStepsLink class="mt-10" />
   </div>
@@ -62,17 +124,576 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 <script>
   import '@/scripts/magnetic-boxes.ts';
   import '@/scripts/hero-directions.ts';
+  import '@/scripts/assistant/hero-assistant.ts';
 </script>
 
 <style>
+  .hero-guide-block {
+    position: relative;
+    z-index: 3;
+  }
+
+  .hero-guide-block__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    min-width: 0;
+    overflow: hidden;
+    padding: 1.25rem 1rem 1rem;
+    border-radius: 1.25rem;
+    border: 1px solid var(--card-border);
+    background: color-mix(in srgb, var(--card-bg) 94%, transparent);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .hero-guide-block__title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  .hero-guide-block__body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .hero-guide-block__rail {
+    display: none;
+  }
+
+  .hero-guide-consultant {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .hero-guide-consultant__avatar-wrap {
+    position: relative;
+    width: 5.5rem;
+    height: 7rem;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    border: 1px solid rgb(var(--accent-rgb) / 0.2);
+    background: linear-gradient(180deg, var(--color-brand-50), var(--color-brand-100));
+    box-shadow:
+      0 0 0 1px rgb(var(--accent-rgb) / 0.06) inset,
+      0 6px 18px rgb(var(--accent-rgb) / 0.1);
+    cursor: grab;
+    flex-shrink: 0;
+  }
+
+  .hero-guide-consultant__avatar-wrap[data-speaking='true'] {
+    box-shadow:
+      0 0 0 1px rgb(var(--accent-rgb) / 0.35),
+      0 0 28px rgb(var(--accent-rgb) / 0.22);
+  }
+
+  .hero-guide-consultant__avatar-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 18%, rgb(var(--accent-rgb) / 0.2), transparent 58%);
+    pointer-events: none;
+  }
+
+  .hero-guide-consultant__avatar-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .hero-guide-consultant__avatar-ring {
+    position: absolute;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--accent-rgb) / 0.22);
+    background: radial-gradient(circle at 50% 35%, rgb(var(--accent-rgb) / 0.18), transparent 68%);
+  }
+
+  .hero-guide-consultant__avatar-initial {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  .hero-guide-consultant__avatar-wrap[data-avatar-ready] .hero-guide-consultant__avatar-fallback {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .hero-guide-consultant__avatar-wrap[data-avatar-fallback] .hero-guide-consultant__avatar-fallback {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .hero-guide-consultant__avatar-wrap[data-avatar-fallback] .hero-guide-consultant__avatar-canvas {
+    display: none;
+  }
+
+  .hero-guide-consultant__avatar-canvas {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .hero-guide-consultant__avatar-wrap[data-loading]::after {
+    content: '';
+    position: absolute;
+    inset: auto 50% 0.75rem;
+    z-index: 2;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -0.625rem;
+    border: 2px solid rgb(var(--accent-rgb) / 0.25);
+    border-top-color: rgb(var(--accent-rgb) / 0.85);
+    border-radius: 50%;
+    animation: hero-guide-spin 0.8s linear infinite;
+  }
+
+  @keyframes hero-guide-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .hero-guide-consultant__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+    padding-top: 0.15rem;
+  }
+
+  .hero-guide-consultant__eyebrow {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .hero-guide-consultant__name {
+    margin: -0.25rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .hero-guide-consultant__bubble {
+    margin: 0.25rem 0 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.875rem 0.875rem 0.875rem 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    color: var(--color-text-primary);
+    background: var(--color-surface-900);
+    border: 1px solid var(--card-border);
+    box-shadow: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  .hero-guide-consultant__bubble.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-guide-consultant__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: #fff;
+    background: var(--magnetic-box-active-bg);
+    border: 1px solid var(--magnetic-box-active-border);
+    box-shadow: var(--magnetic-box-active-shadow);
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s cubic-bezier(0.2, 0, 0, 1),
+      background-color 0.15s ease;
+  }
+
+  .hero-guide-consultant__cta.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-guide-consultant__cta[hidden] {
+    display: none;
+  }
+
+  .hero-guide-consultant__cta:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+
+  .hero-guide-consultant__cta:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .hero-guide-consultant__cta-note {
+    margin: 0;
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: var(--color-text-muted);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .hero-guide-consultant__cta-note.is-visible {
+    opacity: 1;
+  }
+
+  .hero-guide-consultant__cta-note[hidden] {
+    display: none;
+  }
+
+  .hero-guide-block__nav {
+    width: 100%;
+    min-width: 0;
+    container-type: inline-size;
+    container-name: hero-chips;
+  }
+
+  .directions-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .directions-nav__list > li {
+    list-style: none;
+  }
+
+  .hero-guide-block--guiding .hero-guide-block__nav {
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-guide-block__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--card-border);
+    flex-wrap: wrap;
+  }
+
+  .hero-guide-block__footer-prompt {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .hero-guide-block__footer-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--color-brand-800);
+    background: rgb(var(--accent-rgb) / 0.12);
+    border: 1px solid rgb(var(--accent-rgb) / 0.28);
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .hero-guide-block__footer-cta:hover {
+    background: rgb(var(--accent-rgb) / 0.18);
+    transform: translateY(-1px);
+  }
+
+  .hero-guide-block__footer-cta:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .direction-chip-item--desktop {
+    display: none;
+  }
+
+  .direction-chip-item--mobile {
+    display: list-item;
+  }
+
+  .direction-chip--more {
+    color: var(--color-text-secondary);
+    background: transparent;
+    border-style: dashed;
+    box-shadow: none;
+    font-size: 0.8125rem;
+    letter-spacing: 0.03em;
+  }
+
+  .direction-chip--more:hover {
+    color: var(--color-brand-700);
+    background: rgb(var(--accent-rgb) / 0.06);
+  }
+
+  @media (min-width: 768px) {
+    .hero-guide-block__inner {
+      padding: 1.375rem 1.5rem 1.25rem;
+      gap: 1rem;
+    }
+
+    .hero-guide-block__title {
+      text-align: left;
+    }
+
+    .hero-guide-block__body {
+      display: grid;
+      grid-template-columns: max-content 1px minmax(0, 1fr);
+      align-items: center;
+      column-gap: 1.25rem;
+      row-gap: 0;
+    }
+
+    .hero-guide-block__rail {
+      display: block;
+      width: 1px;
+      height: 100%;
+      min-height: 7.5rem;
+      align-self: center;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        var(--card-border) 14%,
+        var(--card-border) 86%,
+        transparent 100%
+      );
+    }
+
+    .hero-guide-consultant {
+      flex-direction: row;
+      align-items: center;
+      width: max-content;
+      max-width: min(100%, 17.5rem);
+    }
+
+    .hero-guide-consultant__avatar-wrap {
+      width: 6.25rem;
+      height: 7.75rem;
+      border-radius: 0.875rem;
+    }
+
+    .hero-guide-consultant__copy {
+      align-items: flex-start;
+      padding-top: 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-guide-consultant__bubble {
+      max-width: 11.5rem;
+      background: var(--card-bg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-guide-block__nav {
+      padding-top: 0;
+    }
+
+    .directions-nav__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.625rem;
+    }
+
+    .directions-nav__list > li {
+      display: flex;
+      min-width: 0;
+    }
+
+    .direction-chip {
+      width: 100%;
+      min-width: 0;
+      padding-inline: 0.75rem;
+    }
+
+    .direction-chip-item--desktop {
+      display: flex;
+    }
+
+    .direction-chip-item--mobile {
+      display: none;
+    }
+
+    .hero-guide-block__footer {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      padding-top: 0.625rem;
+    }
+
+    .hero-guide-block__footer-prompt {
+      flex: 1 1 auto;
+      font-size: 0.8125rem;
+      text-align: left;
+    }
+  }
+
+  @container hero-chips (min-width: 22rem) {
+    .directions-nav__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container hero-chips (min-width: 30rem) {
+    .directions-nav__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-guide-block__inner {
+      padding: 1.5rem 1.75rem 1.375rem;
+    }
+
+    .hero-guide-block__title {
+      font-size: 0.875rem;
+    }
+
+    .hero-guide-block__body {
+      column-gap: 1.5rem;
+    }
+
+    .hero-guide-consultant {
+      max-width: min(100%, 19rem);
+    }
+
+    .hero-guide-consultant__avatar-wrap {
+      width: 7rem;
+      height: 8.75rem;
+    }
+
+    .hero-guide-consultant__bubble {
+      max-width: 12.5rem;
+      font-size: 0.875rem;
+      padding: 0.6875rem 0.8125rem;
+    }
+
+    .hero-guide-consultant__name {
+      font-size: 1rem;
+    }
+
+    .direction-chip {
+      min-height: 48px;
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .hero-guide-block__body {
+      column-gap: 1.75rem;
+    }
+
+    .hero-guide-consultant__avatar-wrap {
+      width: 7.5rem;
+      height: 9.25rem;
+    }
+
+    .hero-guide-consultant__bubble {
+      max-width: 13.5rem;
+    }
+
+    @container hero-chips (min-width: 36rem) {
+      .directions-nav__list {
+        gap: 0.875rem;
+      }
+
+      .direction-chip {
+        min-height: 50px;
+        padding-inline: 1rem;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-guide-consultant__bubble,
+    .hero-guide-consultant__cta {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .hero-guide-consultant__avatar-wrap[data-loading]::after {
+      animation: none;
+    }
+  }
+
   .direction-chip {
     position: relative;
     display: inline-flex;
     min-height: 44px;
+    min-width: 0;
     align-items: center;
+    justify-content: center;
     border-radius: 0.625rem;
-    padding: 0.625rem 1.25rem;
-    font-size: clamp(0.95rem, 2.5vw, 1.125rem);
+    padding: 0.625rem 1rem;
+    font-size: clamp(0.8125rem, 2.2vw, 1.0625rem);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -91,6 +712,13 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
       background-color 0.15s ease,
       box-shadow 0.2s ease;
     transition-delay: calc(120ms + var(--chip-index, 0) * 70ms);
+  }
+
+  .direction-chip__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
   }
 
   .directions-nav--visible .direction-chip {
@@ -158,27 +786,8 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
     transform: translateY(-2px);
   }
 
-  .directions-nav__label {
-    margin: 0 0 0.875rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    opacity: 0;
-    transform: translateY(6px);
-    transition:
-      opacity 0.4s cubic-bezier(0.2, 0, 0, 1),
-      transform 0.4s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .directions-nav--visible .directions-nav__label {
-    opacity: 1;
-    transform: none;
-  }
-
   .directions-nav--guided .direction-chip:not(.direction-chip--spotlight) {
-    opacity: 0.72;
+    opacity: 0.55;
   }
 
   .direction-chip:focus-visible {
@@ -201,35 +810,43 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 
   @media (pointer: coarse) {
     .direction-chip {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.2rem;
-      padding-block: 0.5rem;
+      padding: 0.5rem 0.875rem;
     }
 
     .direction-chip__hint {
-      position: static;
-      width: auto;
-      max-width: 12rem;
-      padding: 0;
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 0.5rem);
+      z-index: 4;
+      display: none;
+      width: max-content;
+      max-width: min(14rem, 78vw);
+      padding: 0.5rem 0.65rem;
       opacity: 1;
-      transform: none;
-      background: transparent;
-      box-shadow: none;
+      transform: translate(-50%, 0);
+      background: var(--card-bg);
+      box-shadow:
+        0 0 0 1px var(--card-border),
+        0 8px 20px rgba(0, 0, 0, 0.14);
       font-size: 0.6875rem;
-      line-height: 1.35;
-      color: var(--color-text-muted);
       text-align: center;
     }
 
     .direction-chip__hint::after {
-      display: none;
+      display: block;
+    }
+
+    .direction-chip--hint-open .direction-chip__hint {
+      display: block;
+    }
+
+    .direction-chip--hint-open {
+      z-index: 5;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .direction-chip,
-    .directions-nav__label {
+    .direction-chip {
       opacity: 1;
       transform: none;
       transition: none;
@@ -254,6 +871,22 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 
   html[data-theme='dark'] .direction-chip:hover {
     color: var(--color-brand-200);
+  }
+
+  html[data-theme='dark'] .hero-guide-consultant__avatar-wrap {
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(0, 0, 0, 0.88));
+  }
+
+  html[data-theme='dark'] .hero-guide-block__inner {
+    background: color-mix(in srgb, var(--card-bg) 96%, transparent);
+  }
+
+  html[data-theme='dark'] .hero-guide-block__footer-cta {
+    color: var(--color-brand-200);
+  }
+
+  html[data-theme='dark'] .direction-chip--more {
+    color: var(--color-text-secondary);
   }
 </style>
 

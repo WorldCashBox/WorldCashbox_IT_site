@@ -1,10 +1,12 @@
 import { HERO_GUIDE, HERO_DIRECTIONS_EVENTS } from '@/data/hero-guide';
 import type { AssistantAudio } from '@/scripts/assistant/audio';
+import type { AssistantAvatar } from '@/scripts/assistant/avatar';
 
 type GuideDeps = {
   root: HTMLElement;
   audio: AssistantAudio;
   isPanelOpen: () => boolean;
+  ensureAvatar?: () => Promise<AssistantAvatar | null>;
 };
 
 export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
@@ -12,19 +14,22 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
   if (!nav) return () => undefined;
 
   const forceReplay = new URLSearchParams(window.location.search).has('replay-guide');
-  if (!forceReplay && sessionStorage.getItem(HERO_GUIDE.storageKey) === '1') {
-    return () => undefined;
-  }
+  const guideAlreadySeen =
+    !forceReplay && sessionStorage.getItem(HERO_GUIDE.storageKey) === '1';
 
   if (forceReplay) {
     sessionStorage.removeItem(HERO_GUIDE.storageKey);
   }
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const bubble = deps.root.querySelector<HTMLElement>('#assistant-hero-hint');
-  const toggle = deps.root.querySelector<HTMLElement>('#assistant-toggle');
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  const bubble = deps.root.querySelector<HTMLElement>('#hero-guide-bubble');
+  const cta = deps.root.querySelector<HTMLAnchorElement>('#hero-guide-cta');
+  const ctaNote = deps.root.querySelector<HTMLElement>('#hero-guide-cta-note');
+  const avatarWrap = deps.root.querySelector<HTMLElement>('#hero-guide-avatar-wrap');
   const timers: number[] = [];
   let running = false;
+  let ctaVisible = false;
 
   const schedule = (fn: () => void, delayMs: number) => {
     timers.push(window.setTimeout(fn, delayMs));
@@ -43,29 +48,63 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     );
   };
 
-  const hideBubble = () => {
-    bubble?.classList.remove('is-visible');
-    bubble?.setAttribute('hidden', '');
-    deps.root.classList.remove('assistant-root--guiding');
-    toggle?.removeAttribute('data-speaking');
+  const setBubbleText = (text: string) => {
+    if (!bubble) return;
+    bubble.textContent = text;
   };
 
-  const showBubble = () => {
+  const hideBubble = () => {
+    bubble?.classList.remove('is-visible');
+  };
+
+  const showBubble = (text: string) => {
     if (!bubble) return;
-    bubble.removeAttribute('hidden');
-    bubble.textContent = HERO_GUIDE.bubbleText;
+    setBubbleText(text);
     bubble.classList.add('is-visible');
-    deps.root.classList.add('assistant-root--guiding');
+  };
+
+  const hideLeadCta = () => {
+    ctaVisible = false;
+    cta?.classList.remove('is-visible');
+    cta?.setAttribute('hidden', '');
+    ctaNote?.classList.remove('is-visible');
+    ctaNote?.setAttribute('hidden', '');
+  };
+
+  const showLeadCta = () => {
+    if (ctaVisible || !cta) return;
+    ctaVisible = true;
+    cta.href = HERO_GUIDE.leadCta.href;
+    cta.textContent = HERO_GUIDE.leadCta.label;
+    cta.removeAttribute('hidden');
+    cta.classList.add('is-visible');
+    if (ctaNote) {
+      ctaNote.textContent = HERO_GUIDE.leadCta.note;
+      ctaNote.removeAttribute('hidden');
+      ctaNote.classList.add('is-visible');
+    }
+  };
+
+  const setGuidingUi = (active: boolean) => {
+    deps.root.classList.toggle('hero-guide-block--guiding', active);
+    avatarWrap?.toggleAttribute('data-speaking', active);
+  };
+
+  const hideGuideUi = () => {
+    hideLeadCta();
+    setGuidingUi(false);
+    avatarWrap?.removeAttribute('data-speaking');
+    showBubble(HERO_GUIDE.idleLine);
   };
 
   const finishGuide = (persist = true) => {
     if (!running) return;
     running = false;
     clearTimers();
-    hideBubble();
+    hideGuideUi();
     dispatchHighlight('', false);
-    toggle?.removeAttribute('data-speaking');
     deps.audio.stop();
+    void deps.ensureAvatar?.().then((avatar) => avatar?.setState('idle'));
     if (persist) {
       sessionStorage.setItem(HERO_GUIDE.storageKey, '1');
     }
@@ -81,22 +120,37 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     running = true;
 
     document.dispatchEvent(new CustomEvent(HERO_DIRECTIONS_EVENTS.guideStart));
-    showBubble();
-    toggle?.setAttribute('data-speaking', 'true');
+    setGuidingUi(true);
+    showBubble(HERO_GUIDE.introLine);
 
-    if (!prefersReduced && deps.audio.isEnabled()) {
+    const avatar = (await deps.ensureAvatar?.()) ?? null;
+    const allowAudio = !prefersReduced && !coarsePointer && deps.audio.isEnabled();
+
+    if (allowAudio && avatar) {
+      await avatar.prepareSpeech(HERO_GUIDE.audioFile);
       deps.audio.play(HERO_GUIDE.audioFile, {
-        onEnd: () => toggle?.removeAttribute('data-speaking'),
+        onStart: () => avatar.setState('speaking', 'happy'),
+        onEnd: () => avatar.setState('idle'),
       });
     }
 
     for (const step of HERO_GUIDE.highlights) {
-      schedule(() => dispatchHighlight(step.chip, true), step.atMs);
-      schedule(() => dispatchHighlight(step.chip, false), step.atMs + step.durationMs);
+      schedule(() => {
+        dispatchHighlight(step.chip, true);
+        showBubble(step.line);
+        avatar?.setState('speaking', 'happy');
+      }, step.atMs);
+      schedule(() => {
+        dispatchHighlight(step.chip, false);
+        avatar?.setState('idle');
+      }, step.atMs + step.durationMs);
     }
+
+    schedule(() => showLeadCta(), HERO_GUIDE.leadCta.showAtMs);
 
     const totalMs = Math.max(
       ...HERO_GUIDE.highlights.map((step) => step.atMs + step.durationMs),
+      HERO_GUIDE.leadCta.showAtMs + 3200,
       9000,
     );
 
@@ -107,13 +161,21 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     finishGuide();
   };
 
-  schedule(() => {
-    void runGuide();
-  }, HERO_GUIDE.startDelayMs);
+  if (!guideAlreadySeen) {
+    schedule(() => {
+      void runGuide();
+    }, HERO_GUIDE.startDelayMs);
 
-  toggle?.addEventListener('click', cancelOnInteraction, { once: true });
-  nav.addEventListener('click', cancelOnInteraction, { once: true });
+    cta?.addEventListener('click', cancelOnInteraction, { once: true });
+    nav.addEventListener('click', cancelOnInteraction, { once: true });
+
+    const assistantToggle = document.querySelector('#assistant-toggle');
+    assistantToggle?.addEventListener('click', cancelOnInteraction, { once: true });
+  }
+
   document.addEventListener(HERO_DIRECTIONS_EVENTS.guideEnd, onExternalGuideEnd);
+
+  showBubble(HERO_GUIDE.idleLine);
 
   return () => {
     document.removeEventListener(HERO_DIRECTIONS_EVENTS.guideEnd, onExternalGuideEnd);

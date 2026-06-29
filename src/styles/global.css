@@ -968,8 +968,7 @@ html.theme-transitioning .site-logo__icon {
     background: transparent;
   }
 
-  html[data-theme='dark'] .assistant-shell,
-  html[data-theme='dark'] .assistant-hero-hint {
+  html[data-theme='dark'] .assistant-shell {
     background: linear-gradient(160deg, rgba(17, 24, 39, 0.98), rgba(12, 12, 19, 0.99));
     border-color: rgb(var(--accent-rgb) / 0.28);
     box-shadow:
