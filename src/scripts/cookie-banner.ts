@@ -5,6 +5,9 @@ import {
   initYandexMetrika,
 } from '@/scripts/metrika.ts';
 
+const PAGE_INERT_SELECTOR =
+  '.site-header, #main-content, .site-footer, #sticky-cta-bar, #assistant-root';
+
 export function initCookieBanner(metrikaId: string) {
   const banner = document.getElementById('cookie-banner');
   const accept = document.getElementById('cookie-accept');
@@ -20,13 +23,28 @@ export function initCookieBanner(metrikaId: string) {
       (el) => el.getAttribute('aria-hidden') !== 'true',
     );
 
+  const setPageLocked = (locked: boolean) => {
+    document.body.classList.toggle('cookie-banner-open', locked);
+    document.body.style.overflow = locked ? 'hidden' : '';
+
+    document.querySelectorAll<HTMLElement>(PAGE_INERT_SELECTOR).forEach((el) => {
+      if (locked) {
+        el.setAttribute('inert', '');
+      } else {
+        el.removeAttribute('inert');
+      }
+    });
+  };
+
   const setBannerVisible = (visible: boolean) => {
     banner.classList.toggle('hidden', !visible);
     banner.setAttribute('aria-hidden', visible ? 'false' : 'true');
     if (visible) {
       banner.removeAttribute('inert');
+      setPageLocked(true);
     } else {
       banner.setAttribute('inert', '');
+      setPageLocked(false);
     }
   };
 

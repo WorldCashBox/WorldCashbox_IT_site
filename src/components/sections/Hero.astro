@@ -44,9 +44,10 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
                 class="direction-chip"
                 data-direction={heroDirectionId(item.href)}
                 data-hint={item.hint}
+                aria-describedby={`direction-hint-${index}`}
               >
                 <span class="direction-chip__label">{item.label}</span>
-                <span class="direction-chip__hint" role="tooltip">{item.hint}</span>
+                <span id={`direction-hint-${index}`} class="direction-chip__hint">{item.hint}</span>
               </a>
             </li>
           ))
@@ -191,6 +192,34 @@ import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 
   .direction-chip:active {
     transform: scale(0.96);
+  }
+
+  @media (pointer: coarse) {
+    .direction-chip {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      padding-block: 0.5rem;
+    }
+
+    .direction-chip__hint {
+      position: static;
+      width: auto;
+      max-width: 12rem;
+      padding: 0;
+      opacity: 1;
+      transform: none;
+      background: transparent;
+      box-shadow: none;
+      font-size: 0.6875rem;
+      line-height: 1.35;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+
+    .direction-chip__hint::after {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
