@@ -41,9 +41,11 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
               name="name"
               type="text"
               required
+              maxlength="120"
               autocomplete="name"
               class="form-input"
               placeholder="Как к вам обращаться"
+              aria-describedby="lead-form-name-error"
             />
             <p id="lead-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
@@ -54,18 +56,23 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
               name="phone"
               type="tel"
               required
+              maxlength="24"
+              inputmode="tel"
               autocomplete="tel"
               class="form-input"
               placeholder="+7 (___) ___-__-__"
+              aria-describedby="lead-form-phone-error"
             />
             <p id="lead-form-phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
-          <label class="flex cursor-pointer items-start gap-2 text-xs leading-snug text-text-muted">
+          <label class="flex min-h-11 cursor-pointer items-start gap-2 text-xs leading-snug text-text-muted">
             <input
               type="checkbox"
+              id="lead-form-consent"
               name="consent"
               required
               class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+              aria-describedby="lead-form-consent-error"
             />
             <span>
               Согласие на{' '}
@@ -85,10 +92,11 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
           class="lead-band__success hidden"
           role="status"
           aria-live="polite"
+          tabindex="-1"
         >
           Спасибо! Свяжемся с вами в ближайшее время.
         </div>
-        <div id="lead-form-error" class="lead-band__error hidden" role="alert"></div>
+        <div id="lead-form-error" class="lead-band__error hidden" role="alert" tabindex="-1"></div>
 
         <p class="lead-band__full-form mt-4 text-center text-sm text-text-muted">
           Нужно описать задачу подробнее?{' '}
@@ -108,7 +116,7 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
     errorId: 'lead-form-error',
     submitId: 'lead-form-submit',
     requireConsent: true,
-    defaultSubmitLabel: 'Получить консультацию',
+    defaultSubmitLabel: 'Жду звонка',
   });
 </script>
 

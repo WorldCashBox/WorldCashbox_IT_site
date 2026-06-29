@@ -22,14 +22,17 @@ import { ASSISTANT } from '@/data/site';
     <section
       id="assistant-panel"
       class="assistant-panel"
+      role="dialog"
+      aria-modal="true"
       hidden
       aria-hidden="true"
-      aria-label={`${ASSISTANT.eyebrow} ${ASSISTANT.name}`}
+      aria-labelledby="assistant-title"
+      aria-describedby="assistant-panel-desc"
     >
     <header class="assistant-header">
       <div class="assistant-identity">
         <p class="assistant-eyebrow">{ASSISTANT.eyebrow}</p>
-        <h2 class="assistant-title">{ASSISTANT.name}</h2>
+        <h2 id="assistant-title" class="assistant-title">{ASSISTANT.name}</h2>
       </div>
       <div class="assistant-header-actions">
         <span id="assistant-status-pill" class="assistant-status-pill" data-state="idle">Онлайн</span>
@@ -39,8 +42,16 @@ import { ASSISTANT } from '@/data/site';
       </div>
     </header>
 
+    <p id="assistant-panel-desc" class="sr-only">
+      Чат с AI-консультантом {ASSISTANT.name}. Задайте вопрос о CRM, сроках и услугах.
+    </p>
+
     <div class="assistant-avatar-wrap" title="Потяните, чтобы повернуть">
       <div class="assistant-avatar-glow" aria-hidden="true"></div>
+      <div class="assistant-avatar-fallback" aria-hidden="true">
+        <span class="assistant-avatar-fallback__ring"></span>
+        <span class="assistant-avatar-fallback__initial">А</span>
+      </div>
       <canvas id="assistant-avatar-canvas" class="assistant-avatar-canvas" aria-hidden="true"></canvas>
       <span class="assistant-avatar-hint" aria-hidden="true">Потяните, чтобы повернуть</span>
     </div>
@@ -71,7 +82,8 @@ import { ASSISTANT } from '@/data/site';
           type="text"
           name="message"
           maxlength="500"
-          placeholder="Спросите о CRM, Bitrix24, сроках..."
+          maxlength="500"
+          placeholder="Спросите о CRM, Bitrix24, сроках…"
           autocomplete="off"
         />
         <button type="submit" id="assistant-send" class="assistant-send" aria-label="Отправить вопрос">
@@ -104,15 +116,16 @@ import { ASSISTANT } from '@/data/site';
 
 <style is:global>
   body:has(#cookie-banner:not(.hidden)) .assistant-root:not(.assistant-root--open) {
-    bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--cookie-banner-offset, 11rem) + env(safe-area-inset-bottom, 0px));
   }
 
   .assistant-root {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right, 0px));
     bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-    z-index: 70;
+    z-index: var(--z-assistant);
     font-family: var(--font-sans);
+    transition: bottom 0.28s cubic-bezier(0.2, 0, 0, 1);
   }
 
   .assistant-hero-hint {
@@ -412,6 +425,48 @@ import { ASSISTANT } from '@/data/site';
     inset: 0;
     background: radial-gradient(circle at 50% 18%, rgb(var(--accent-rgb) / 0.18), transparent 58%);
     pointer-events: none;
+  }
+
+  .assistant-avatar-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .assistant-avatar-fallback__ring {
+    position: absolute;
+    width: 7.5rem;
+    height: 7.5rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--accent-rgb) / 0.22);
+    background: radial-gradient(circle at 50% 35%, rgb(var(--accent-rgb) / 0.2), transparent 68%);
+  }
+
+  .assistant-avatar-fallback__initial {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  .assistant-avatar-wrap[data-avatar-fallback] .assistant-avatar-fallback {
+    display: flex;
+  }
+
+  .assistant-avatar-wrap[data-avatar-fallback] .assistant-avatar-canvas,
+  .assistant-avatar-wrap[data-avatar-fallback] .assistant-avatar-hint {
+    display: none;
+  }
+
+  .assistant-avatar-wrap[data-avatar-fallback] {
+    cursor: default;
   }
 
   .assistant-avatar-canvas {
@@ -783,10 +838,6 @@ import { ASSISTANT } from '@/data/site';
   }
 
   @media (max-width: 640px) {
-    body:has(#cookie-banner:not(.hidden)) .assistant-root:not(.assistant-root--open) {
-      bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
-    }
-
     .assistant-root {
       right: max(0.75rem, env(safe-area-inset-right, 0px));
       bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));

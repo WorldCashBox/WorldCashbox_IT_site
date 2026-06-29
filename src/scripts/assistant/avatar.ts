@@ -394,8 +394,12 @@ export class AssistantAvatar {
 
       this.mixer = new THREE.AnimationMixer(clone);
       await this.loadIdleAnimation();
+      this.canvas.parentElement?.setAttribute('data-avatar-ready', 'true');
+      this.canvas.parentElement?.removeAttribute('data-loading');
     } catch (error) {
       console.error('Assistant avatar model failed to load', error);
+      this.canvas.parentElement?.setAttribute('data-avatar-fallback', 'true');
+      this.canvas.parentElement?.removeAttribute('data-loading');
     }
   }
 

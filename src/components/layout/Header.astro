@@ -1,14 +1,52 @@
 ---
-import { NAV_LINKS, SITE, isNavPageActive, isNavLinkHighlighted, resolveNavHref, resolveContactHref } from '@/data/site';
+import {
+  NAV_LINKS,
+  SITE,
+  MOBILE_MENU_BENTO,
+  MOBILE_MENU_SECONDARY,
+  PROOF_STATS,
+  isNavPageActive,
+  isNavLinkHighlighted,
+  resolveNavHref,
+  resolveContactHref,
+} from '@/data/site';
 import Logo from '@/components/ui/Logo.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
-import { Phone, ArrowUpRight } from '@lucide/astro';
+import {
+  Phone,
+  Layers,
+  Building2,
+  FolderKanban,
+  Play,
+  CircleHelp,
+  ListOrdered,
+  MessageCircle,
+} from '@lucide/astro';
 
 const pathname = Astro.url.pathname;
 const contactHref = resolveContactHref(pathname);
 
-const primaryNav = NAV_LINKS.slice(0, 3);
-const secondaryNav = NAV_LINKS.slice(3);
+const bentoIcons = {
+  layers: Layers,
+  building: Building2,
+  folder: FolderKanban,
+  play: Play,
+} as const;
+
+const secondaryIcons = {
+  help: CircleHelp,
+  steps: ListOrdered,
+  contact: MessageCircle,
+} as const;
+
+const bentoAccentVars: Record<(typeof MOBILE_MENU_BENTO)[number]['accent'], string> = {
+  'top-right': '--tile-accent-x: 100%; --tile-accent-y: 0%;',
+  'top-left': '--tile-accent-x: 0%; --tile-accent-y: 0%;',
+  'bottom-left': '--tile-accent-x: 0%; --tile-accent-y: 100%;',
+  'bottom-right': '--tile-accent-x: 100%; --tile-accent-y: 100%;',
+};
+
+const mobileMenuProof = PROOF_STATS.slice(1);
 
 const navLinkClass = (href: string) => {
   const highlighted = isNavLinkHighlighted(pathname, href);
@@ -76,61 +114,83 @@ const navLinkClass = (href: string) => {
     <div class="mobile-menu__mesh" aria-hidden="true"></div>
 
     <div class="mobile-menu__inner">
-      <p id="mobile-menu-title" class="mobile-menu__eyebrow">Навигация</p>
+      <div class="container-page mobile-menu__content">
+        <nav class="mobile-menu__nav" aria-label="Мобильное меню">
+          <p id="mobile-menu-title" class="sr-only">Навигация по сайту</p>
 
-      <nav class="mobile-menu__nav" aria-label="Мобильное меню">
-        <ul class="mobile-menu__list mobile-menu__list--primary">
-          {
-            primaryNav.map((link, index) => {
-              const href = resolveNavHref(pathname, link.href);
-              const highlighted = isNavLinkHighlighted(pathname, link.href);
-              const pageActive = isNavPageActive(pathname, link.href);
-              return (
-                <li class="mobile-menu__item" style={`--menu-index: ${index}`}>
-                  <a
-                    href={href}
-                    class:list={['mobile-menu__link mobile-menu__link--primary', highlighted && 'is-active']}
-                    aria-current={pageActive ? 'page' : undefined}
-                  >
-                    <span>{link.label}</span>
-                    <ArrowUpRight size={20} class="mobile-menu__link-icon" aria-hidden="true" />
-                  </a>
-                </li>
-              );
-            })
-          }
-        </ul>
+          <div class="mobile-menu__item mobile-menu__lede" style="--menu-index: 0">
+            <span class="section-eyebrow mobile-menu__eyebrow">WorldCashbox</span>
+            <span class="mobile-menu__lede-text">Разработка, CRM и автоматизация по России</span>
+          </div>
 
-        <ul class="mobile-menu__list mobile-menu__list--secondary">
-          {
-            secondaryNav.map((link, index) => {
-              const href = resolveNavHref(pathname, link.href);
-              const highlighted = isNavLinkHighlighted(pathname, link.href);
-              const pageActive = isNavPageActive(pathname, link.href);
-              return (
-                <li class="mobile-menu__item" style={`--menu-index: ${index + primaryNav.length}`}>
-                  <a
-                    href={href}
-                    class:list={['mobile-menu__link mobile-menu__link--secondary', highlighted && 'is-active']}
-                    aria-current={pageActive ? 'page' : undefined}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </nav>
+          <ul class="mobile-menu__bento">
+            {
+              MOBILE_MENU_BENTO.map((tile, index) => {
+                const href = resolveNavHref(pathname, tile.href);
+                const Icon = bentoIcons[tile.icon];
+                const num = String(index + 1).padStart(2, '0');
+                return (
+                  <li class="mobile-menu__item" style={`--menu-index: ${index + 1}; ${bentoAccentVars[tile.accent]}`}>
+                    <a href={href} class:list={['mobile-menu__tile', `mobile-menu__tile--${tile.accent}`]}>
+                      <span class="mobile-menu__tile-pattern" aria-hidden="true"></span>
+                      <span class="mobile-menu__tile-glow" aria-hidden="true"></span>
+                      <span class="mobile-menu__tile-watermark" aria-hidden="true">
+                        <Icon size={72} stroke-width={1} />
+                      </span>
+                      <span class="mobile-menu__tile-top">
+                        <span class="mobile-menu__tile-index tabular-nums">{num}</span>
+                        <span class="mobile-menu__tile-icon">
+                          <Icon size={18} stroke-width={1.75} />
+                        </span>
+                      </span>
+                      <span class="mobile-menu__tile-label">{tile.label}</span>
+                      <span class="mobile-menu__tile-hint">{tile.hint}</span>
+                    </a>
+                  </li>
+                );
+              })
+            }
+          </ul>
 
-      <footer class="mobile-menu__footer">
-        <a href={`tel:${SITE.phone}`} class="mobile-menu__phone">
-          <Phone size={18} aria-hidden="true" />
-          <span>{SITE.phoneDisplay}</span>
-        </a>
-        <a href={contactHref} class="btn-primary-glow mobile-menu__cta">Обсудить задачу</a>
-        <p class="mobile-menu__note">Первая консультация бесплатно</p>
-      </footer>
+          <div class="mobile-menu__item mobile-menu__proof" style="--menu-index: 5">
+            {
+              mobileMenuProof.map((stat) => (
+                <span class="mobile-menu__proof-chip">
+                  <strong>{stat.value}</strong> {stat.label}
+                </span>
+              ))
+            }
+          </div>
+
+          <div class="mobile-menu__item mobile-menu__secondary" style="--menu-index: 6">
+            <p class="section-eyebrow mobile-menu__secondary-label">На странице</p>
+            <ul class="mobile-menu__secondary-list">
+              {
+                MOBILE_MENU_SECONDARY.map((link) => {
+                  const href = resolveNavHref(pathname, link.href);
+                  const Icon = secondaryIcons[link.icon];
+                  return (
+                    <li>
+                      <a href={href} class="mobile-menu__chip">
+                        <Icon size={16} stroke-width={1.75} aria-hidden="true" />
+                        <span>{link.label}</span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </div>
+        </nav>
+
+        <footer class="mobile-menu__dock">
+          <a href={contactHref} class="btn-primary-glow mobile-menu__cta">Обсудить задачу</a>
+          <a href={`tel:${SITE.phone}`} class="mobile-menu__phone">
+            <Phone size={16} aria-hidden="true" />
+            <span>{SITE.phoneDisplay}</span>
+          </a>
+        </footer>
+      </div>
     </div>
   </div>
 </div>
@@ -214,7 +274,7 @@ const navLinkClass = (href: string) => {
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 100;
+    z-index: var(--z-mobile-menu);
     visibility: hidden;
     pointer-events: none;
   }
@@ -278,66 +338,71 @@ const navLinkClass = (href: string) => {
       auto,
       64px 64px,
       64px 64px;
-    mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 15%, transparent 72%);
-    -webkit-mask-image: radial-gradient(ellipse 100% 80% at 50% 0%, black 15%, transparent 72%);
+    mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, black 10%, transparent 68%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 0%, black 10%, transparent 68%);
+    opacity: 0.85;
   }
 
   .mobile-menu__inner {
     position: relative;
     z-index: 1;
+    height: 100%;
+    padding:
+      0.625rem 0
+      max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-menu__content {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding:
-      0.75rem
-      max(1rem, env(safe-area-inset-right, 0px))
-      max(1rem, env(safe-area-inset-bottom, 0px))
-      max(1rem, env(safe-area-inset-left, 0px));
-  }
-
-  .mobile-menu__eyebrow {
-    margin: 0;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-brand-600);
-  }
-
-  html[data-theme='dark'] .mobile-menu__eyebrow {
-    color: var(--color-brand-300);
+    min-height: 0;
   }
 
   .mobile-menu__nav {
     flex: 1;
-    margin-top: 1rem;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
+    padding-top: 0.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
   }
 
-  .mobile-menu__list {
+  .mobile-menu__lede {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+  }
+
+  .mobile-menu__eyebrow {
+    margin-bottom: 0.375rem;
+  }
+
+  .mobile-menu__lede-text {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+  }
+
+  .mobile-menu__bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .mobile-menu__list--secondary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgb(var(--accent-rgb) / 0.14);
-  }
-
   .mobile-menu__item {
     opacity: 0;
-    transform: translateY(0.625rem);
+    transform: translateY(0.5rem);
     transition:
-      opacity 0.36s cubic-bezier(0.2, 0, 0, 1),
-      transform 0.36s cubic-bezier(0.2, 0, 0, 1);
-    transition-delay: calc(70ms + var(--menu-index, 0) * 42ms);
+      opacity 0.34s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.34s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(50ms + var(--menu-index, 0) * 40ms);
   }
 
   .mobile-menu.is-open:not(.is-closing) .mobile-menu__item {
@@ -347,116 +412,278 @@ const navLinkClass = (href: string) => {
 
   .mobile-menu.is-closing .mobile-menu__item {
     opacity: 0;
-    transform: translateY(0.375rem);
-    transition-duration: 0.24s;
-    transition-delay: calc((6 - var(--menu-index, 0)) * 30ms);
+    transform: translateY(0.25rem);
+    transition-duration: 0.22s;
+    transition-delay: calc((7 - var(--menu-index, 0)) * 22ms);
   }
 
-  .mobile-menu__link {
+  .mobile-menu__bento > .mobile-menu__item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .mobile-menu__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    min-height: 7.5rem;
+    padding: 0.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mobile-menu__tile-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse 90% 90% at var(--tile-accent-x, 100%) var(--tile-accent-y, 0%), black 15%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 90% at var(--tile-accent-x, 100%) var(--tile-accent-y, 0%), black 15%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mobile-menu__tile-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      95% 75% at var(--tile-accent-x, 100%) var(--tile-accent-y, 0%),
+      rgb(var(--accent-rgb) / 0.16),
+      transparent 58%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mobile-menu__tile-watermark {
+    position: absolute;
+    right: -0.375rem;
+    bottom: -0.5rem;
+    color: rgb(var(--accent-rgb) / 0.11);
+    line-height: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mobile-menu__tile--top-left .mobile-menu__tile-watermark {
+    right: auto;
+    left: -0.375rem;
+    bottom: auto;
+    top: -0.25rem;
+  }
+
+  .mobile-menu__tile--bottom-left .mobile-menu__tile-watermark {
+    right: auto;
+    left: -0.25rem;
+    bottom: -0.5rem;
+  }
+
+  .mobile-menu__tile--bottom-right .mobile-menu__tile-watermark {
+    bottom: -0.25rem;
+  }
+
+  .mobile-menu__tile-top,
+  .mobile-menu__tile-label,
+  .mobile-menu__tile-hint {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mobile-menu__tile-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    text-decoration: none;
-    color: var(--color-text-primary);
-    transition:
-      color 0.15s ease,
-      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-      border-color 0.2s ease,
-      background-color 0.2s ease;
+    margin-bottom: auto;
+    padding-bottom: 0.5rem;
   }
 
-  .mobile-menu__link:focus-visible {
-    outline: 2px solid var(--color-brand-500);
-    outline-offset: 3px;
-    border-radius: 0.375rem;
+  .mobile-menu__tile-index {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
   }
 
-  .mobile-menu__link--primary {
-    min-height: 3rem;
-    padding: 0.375rem 0;
+  .mobile-menu__tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgb(var(--accent-rgb) / 0.22);
+    background: rgb(var(--accent-rgb) / 0.09);
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  .mobile-menu__tile-label {
+    display: block;
+    min-width: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 5.5vw, 1.875rem);
+    font-size: clamp(1rem, 3.8vw, 1.125rem);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.03em;
+    text-wrap: balance;
   }
 
-  .mobile-menu__link--secondary {
-    min-height: 2.75rem;
-    padding: 0.625rem 0.75rem;
-    border-radius: 0.625rem;
-    border: 1px solid var(--card-border);
-    background: rgb(255 255 255 / 0.55);
-    font-size: 0.875rem;
-    font-weight: 600;
-    justify-content: center;
+  .mobile-menu__tile-hint {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--color-text-muted);
   }
 
-  .mobile-menu__link--secondary:active {
+  @media (hover: hover) {
+    .mobile-menu__tile:hover {
+      border-color: rgb(var(--accent-rgb) / 0.28);
+    }
+
+    .mobile-menu__tile:hover .mobile-menu__tile-watermark {
+      color: rgb(var(--accent-rgb) / 0.14);
+      transform: scale(1.03);
+    }
+
+    .mobile-menu__chip:hover {
+      color: var(--color-text-primary);
+      border-color: rgb(var(--accent-rgb) / 0.22);
+      background: rgb(var(--accent-rgb) / 0.04);
+    }
+  }
+
+  .mobile-menu__tile:active {
     transform: scale(0.98);
-  }
-
-  .mobile-menu__link--secondary.is-active {
     border-color: rgb(var(--accent-rgb) / 0.35);
-    background: rgb(var(--accent-rgb) / 0.08);
-    color: var(--color-brand-700);
   }
 
-  html[data-theme='dark'] .mobile-menu__link--secondary {
-    background: rgb(255 255 255 / 0.04);
+  .mobile-menu__tile:active .mobile-menu__tile-watermark {
+    transform: scale(1.04);
   }
 
-  html[data-theme='dark'] .mobile-menu__link--secondary.is-active {
-    background: rgb(var(--accent-rgb) / 0.12);
-    color: var(--color-brand-300);
+  .mobile-menu__tile:focus-visible {
+    outline: none;
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 2px var(--page-base),
+      0 0 0 4px var(--color-brand-500);
   }
 
-  .mobile-menu__link-icon {
-    flex-shrink: 0;
-    opacity: 0.45;
+  .mobile-menu__proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .mobile-menu__proof-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--accent-rgb) / 0.14);
+    background: rgb(var(--accent-rgb) / 0.05);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-menu__proof-chip strong {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .mobile-menu__secondary-label {
+    margin-bottom: 0.5rem;
+  }
+
+  .mobile-menu__secondary-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-menu__chip {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-decoration: none;
     transition:
-      opacity 0.15s ease,
-      transform 0.2s ease;
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
-  .mobile-menu__link.is-active {
+  .mobile-menu__chip:active {
     color: var(--color-brand-700);
+    border-color: rgb(var(--accent-rgb) / 0.3);
+    background: rgb(var(--accent-rgb) / 0.06);
   }
 
-  html[data-theme='dark'] .mobile-menu__link.is-active {
+  html[data-theme='dark'] .mobile-menu__chip:active {
     color: var(--color-brand-300);
   }
 
-  .mobile-menu__link--primary.is-active .mobile-menu__link-icon,
-  .mobile-menu__link--primary:active .mobile-menu__link-icon {
-    opacity: 1;
-    transform: translate(2px, -2px);
+  .mobile-menu__chip:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 
-  .mobile-menu__footer {
+  .mobile-menu__dock {
+    flex-shrink: 0;
     display: grid;
     gap: 0.625rem;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgb(var(--accent-rgb) / 0.14);
+    margin-top: 0.625rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(var(--accent-rgb) / 0.1);
     opacity: 0;
-    transform: translateY(0.5rem);
+    transform: translateY(0.375rem);
     transition:
       opacity 0.34s cubic-bezier(0.2, 0, 0, 1),
       transform 0.34s cubic-bezier(0.2, 0, 0, 1);
-    transition-delay: calc(70ms + 7 * 42ms);
+    transition-delay: calc(50ms + 7 * 40ms);
   }
 
-  .mobile-menu.is-open:not(.is-closing) .mobile-menu__footer {
+  .mobile-menu.is-open:not(.is-closing) .mobile-menu__dock {
     opacity: 1;
     transform: none;
   }
 
-  .mobile-menu.is-closing .mobile-menu__footer {
+  .mobile-menu.is-closing .mobile-menu__dock {
     opacity: 0;
-    transform: translateY(0.375rem);
-    transition-duration: 0.22s;
+    transform: translateY(0.25rem);
+    transition-duration: 0.2s;
     transition-delay: 0ms;
   }
 
@@ -466,15 +693,16 @@ const navLinkClass = (href: string) => {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    font-size: 0.9375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
     text-decoration: none;
   }
 
   .mobile-menu__phone:focus-visible {
     outline: 2px solid var(--color-brand-500);
-    outline-offset: 3px;
+    outline-offset: 2px;
     border-radius: 0.375rem;
   }
 
@@ -488,23 +716,17 @@ const navLinkClass = (href: string) => {
     font-size: 0.9375rem;
   }
 
-  .mobile-menu__note {
-    margin: 0;
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .mobile-menu__panel,
     .mobile-menu__item,
-    .mobile-menu__footer,
-    .mobile-menu-trigger__bar {
+    .mobile-menu__dock,
+    .mobile-menu-trigger__bar,
+    .mobile-menu__tile-watermark {
       transition: none;
     }
 
     .mobile-menu__item,
-    .mobile-menu__footer {
+    .mobile-menu__dock {
       opacity: 1;
       transform: none;
     }
@@ -512,6 +734,10 @@ const navLinkClass = (href: string) => {
     .mobile-menu__panel {
       transform: none;
       opacity: 1;
+    }
+
+    .mobile-menu__tile:active .mobile-menu__tile-watermark {
+      transform: none;
     }
   }
 </style>

@@ -61,9 +61,11 @@ const { source } = Astro.props;
               name="name"
               type="text"
               required
+              maxlength="120"
               autocomplete="name"
               class="form-input"
               placeholder="Как к вам обращаться"
+              aria-describedby="contact-form-name-error"
             />
             <p id="contact-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
@@ -75,9 +77,12 @@ const { source } = Astro.props;
               name="phone"
               type="tel"
               required
+              maxlength="24"
+              inputmode="tel"
               autocomplete="tel"
               class="form-input"
               placeholder="+7 (___) ___-__-__"
+              aria-describedby="contact-form-phone-error"
             />
             <p id="contact-form-phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
@@ -88,9 +93,12 @@ const { source } = Astro.props;
               id="email"
               name="email"
               type="email"
+              maxlength="254"
               autocomplete="email"
+              spellcheck="false"
               class="form-input"
               placeholder="email@company.ru"
+              aria-describedby="contact-form-email-error"
             />
             <p id="contact-form-email-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
@@ -101,18 +109,22 @@ const { source } = Astro.props;
               id="message"
               name="message"
               rows="4"
+              maxlength="2000"
               class="form-input py-3"
               placeholder="Кратко опишите задачу"
+              aria-describedby="contact-form-message-error"
             ></textarea>
+            <p id="contact-form-message-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
-          <label class="flex items-start gap-3 text-sm text-text-secondary">
+          <label class="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-text-secondary">
             <input
               id="consent"
               name="consent"
               type="checkbox"
               required
               class="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+              aria-describedby="contact-form-consent-error"
             />
             <span>
               Соглашаюсь на обработку персональных данных в соответствии с{' '}
@@ -124,10 +136,16 @@ const { source } = Astro.props;
           <button type="submit" id="contact-submit" class="btn-primary-glow w-full">Отправить заявку</button>
         </form>
 
-        <div id="form-success" class="mt-4 hidden rounded-xl border border-green-200 bg-green-50 p-4 text-green-800" role="status" aria-live="polite">
+        <div
+          id="form-success"
+          class="form-feedback form-feedback--success mt-4 hidden"
+          role="status"
+          aria-live="polite"
+          tabindex="-1"
+        >
           Спасибо! Мы свяжемся с вами в ближайшее время.
         </div>
-        <div id="form-error" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 p-4 text-red-700" role="alert"></div>
+        <div id="form-error" class="form-feedback form-feedback--error mt-4 hidden" role="alert" tabindex="-1"></div>
       </div>
     </div>
   </div>

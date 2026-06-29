@@ -60,6 +60,40 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   let busy = false;
   let opened = false;
   let thinkingTimer: number | null = null;
+  let previouslyFocused: HTMLElement | null = null;
+
+  const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled])';
+
+  const getPanelFocusable = () =>
+    Array.from(panel.querySelectorAll<HTMLElement>(focusableSelector)).filter(
+      (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
+    );
+
+  const onPanelKeyDown = (event: KeyboardEvent) => {
+    if (!opened) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePanel();
+      return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const focusable = getPanelFocusable();
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   const setUiState = (state: AssistantUiState) => {
     if (statusPill) {
@@ -145,6 +179,8 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       return await avatarPromise;
     } catch {
       avatarPromise = null;
+      avatarWrap?.setAttribute('data-avatar-fallback', 'true');
+      avatarWrap?.removeAttribute('data-loading');
       return null;
     }
   };
@@ -194,14 +230,20 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   const openPanel = () => {
     if (opened || shellController.isAnimating()) return;
     opened = true;
+    previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.classList.add('assistant-open');
+    document.addEventListener('keydown', onPanelKeyDown);
     setUiState('idle');
     void shellController.open().then(() => {
       void ensureAvatar().then((instance) => {
         instance?.setRenderSource('panel', true);
         instance?.resize();
       });
-      input.focus();
+      window.setTimeout(() => {
+        if (!opened) return;
+        const focusable = getPanelFocusable();
+        (closeBtn && focusable.includes(closeBtn) ? closeBtn : focusable[0] ?? input)?.focus();
+      }, 80);
     });
   };
 
@@ -214,7 +256,12 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     avatar?.setRenderSource('panel', false);
     avatar?.setState('idle');
     setUiState('idle');
-    void shellController.close();
+    const restoreFocus = previouslyFocused;
+    previouslyFocused = null;
+    void shellController.close().then(() => {
+      document.removeEventListener('keydown', onPanelKeyDown);
+      restoreFocus?.focus();
+    });
   };
 
   const handleUserMessage = async (text: string) => {
@@ -224,6 +271,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     busy = true;
     input.value = '';
     setControlsDisabled(true);
+    form.setAttribute('aria-busy', 'true');
 
     messages = [...messages, { role: 'user', text: trimmed }];
     renderMessages(messages);
@@ -241,6 +289,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       await speakReply(FALLBACK_AUDIO, 'thinking');
     } finally {
       busy = false;
+      form.removeAttribute('aria-busy');
       setControlsDisabled(false);
       renderSuggestions();
       input.focus();
@@ -273,10 +322,6 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     void handleUserMessage(input.value);
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && opened) closePanel();
-  });
-
   updateVoiceButton();
 
   void fetchSuggestions()
@@ -306,6 +351,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     cleanupHeroGuide();
     clearThinkingTimer();
     audio.stop();
+    document.removeEventListener('keydown', onPanelKeyDown);
     avatar?.dispose();
     avatar = null;
     avatarPromise = null;

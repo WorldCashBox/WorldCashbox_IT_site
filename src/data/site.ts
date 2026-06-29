@@ -57,6 +57,44 @@ export const NAV_LINKS = [
   { href: '/#contact', label: 'Контакты' },
 ] as const;
 
+/** Плитки мобильного меню (bento-хаб) */
+export const MOBILE_MENU_BENTO = [
+  {
+    href: '/services',
+    label: 'Услуги',
+    hint: 'CRM, сайты, боты',
+    icon: 'layers' as const,
+    accent: 'top-right' as const,
+  },
+  {
+    href: '/industries',
+    label: 'Отрасли',
+    hint: 'Под вашу нишу',
+    icon: 'building' as const,
+    accent: 'bottom-left' as const,
+  },
+  {
+    href: '/projects/crm',
+    label: 'Кейсы',
+    hint: 'Результаты клиентов',
+    icon: 'folder' as const,
+    accent: 'top-left' as const,
+  },
+  {
+    href: '/demo',
+    label: 'Демо',
+    hint: 'Попробовать на сайте',
+    icon: 'play' as const,
+    accent: 'bottom-right' as const,
+  },
+] as const;
+
+export const MOBILE_MENU_SECONDARY = [
+  { href: '/#faq', label: 'FAQ', icon: 'help' as const },
+  { href: '/#steps', label: 'Этапы', icon: 'steps' as const },
+  { href: '/#contact', label: 'Контакты', icon: 'contact' as const },
+] as const;
+
 export const FOOTER_SECTIONS = [
   {
     title: 'Разделы',

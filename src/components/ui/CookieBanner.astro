@@ -1,16 +1,17 @@
 ---
 import { SITE } from '@/data/site';
-const metrikaId = SITE.metrikaId;
 ---
 
 <div
   id="cookie-banner"
-  class="elevation-card fixed inset-x-4 bottom-4 z-[60] hidden max-w-md rounded-2xl border p-5 md:inset-x-auto md:right-6 md:bottom-6 md:left-auto"
-  style="border-color: var(--card-border); background: var(--card-bg);"
+  class="cookie-banner elevation-card hidden"
+  data-metrika-id={SITE.metrikaId}
   role="dialog"
   aria-modal="true"
+  aria-hidden="true"
   aria-labelledby="cookie-banner-title"
   aria-describedby="cookie-banner-desc"
+  inert
 >
   <h2 id="cookie-banner-title" class="text-base font-semibold text-text-primary">Cookie и аналитика</h2>
   <p id="cookie-banner-desc" class="mt-2 text-sm text-text-secondary">
@@ -18,74 +19,15 @@ const metrikaId = SITE.metrikaId;
     <a href="/privacy" class="text-brand-600 underline hover:text-brand-700">Подробнее</a>
   </p>
   <div class="mt-4 flex flex-wrap gap-3">
-    <button type="button" id="cookie-accept" class="btn-primary-glow min-h-10 px-4 py-2 text-sm">
+    <button type="button" id="cookie-accept" class="btn-primary-glow min-h-11 px-4 py-2 text-sm">
       Принять
     </button>
-    <button type="button" id="cookie-decline" class="btn-secondary min-h-10 px-4 py-2 text-sm">
+    <button type="button" id="cookie-decline" class="btn-secondary min-h-11 px-4 py-2 text-sm">
       Только необходимые
     </button>
   </div>
 </div>
 
-<script define:vars={{ metrikaId }}>
-  import {
-    COOKIE_CONSENT_KEY,
-    getCookieConsent,
-    initYandexMetrika,
-    initAnalyticsIfConsented,
-  } from '@/scripts/metrika.ts';
-
-  const banner = document.getElementById('cookie-banner');
-  const accept = document.getElementById('cookie-accept');
-  const decline = document.getElementById('cookie-decline');
-
-  function hideBanner() {
-    banner?.classList.add('hidden');
-  }
-
-  function trapFocus(event) {
-    if (!banner || banner.classList.contains('hidden')) return;
-    if (event.key === 'Escape') {
-      hideBanner();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-
-    const focusable = banner.querySelectorAll('button, a[href]');
-    if (!focusable.length) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
-  const consent = getCookieConsent();
-
-  if (!consent) {
-    banner?.classList.remove('hidden');
-    document.addEventListener('keydown', trapFocus);
-    accept?.focus();
-  } else {
-    initAnalyticsIfConsented(metrikaId);
-  }
-
-  accept?.addEventListener('click', () => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, 'accepted');
-    hideBanner();
-    document.removeEventListener('keydown', trapFocus);
-    initYandexMetrika(metrikaId);
-  });
-
-  decline?.addEventListener('click', () => {
-    localStorage.setItem(COOKIE_CONSENT_KEY, 'declined');
-    hideBanner();
-    document.removeEventListener('keydown', trapFocus);
-  });
+<script>
+  import '@/scripts/cookie-banner.ts';
 </script>
