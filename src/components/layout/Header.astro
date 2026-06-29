@@ -158,7 +158,7 @@ const navLinkClass = (href: string) => {
             {
               mobileMenuProof.map((stat) => (
                 <span class="mobile-menu__proof-chip">
-                  <strong class="tabular-nums">{stat.value}</strong> {stat.label}
+                  <strong>{stat.value}</strong> {stat.label}
                 </span>
               ))
             }
@@ -611,6 +611,7 @@ const navLinkClass = (href: string) => {
     font-family: var(--font-display);
     font-size: 0.9375rem;
     font-weight: 700;
+    font-variant-numeric: proportional-nums;
     color: var(--color-text-primary);
     white-space: nowrap;
   }

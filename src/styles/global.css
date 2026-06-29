@@ -406,6 +406,10 @@ html.theme-transitioning .site-logo__icon {
     touch-action: none;
   }
 
+  body.assistant-open .assistant-root {
+    z-index: calc(var(--z-site-header) + 1);
+  }
+
   body.mobile-menu-open .sticky-cta-bar,
   body.assistant-open .sticky-cta-bar {
     transform: translateY(110%);
