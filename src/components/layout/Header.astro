@@ -131,7 +131,11 @@ const navLinkClass = (href: string) => {
                 const num = String(index + 1).padStart(2, '0');
                 return (
                   <li class="mobile-menu__item" style={`--menu-index: ${index + 1}; ${bentoAccentVars[tile.accent]}`}>
-                    <a href={href} class:list={['mobile-menu__tile', `mobile-menu__tile--${tile.accent}`]}>
+                    <a
+                      href={href}
+                      class:list={['mobile-menu__tile', `mobile-menu__tile--${tile.accent}`]}
+                      aria-label={`${tile.label}. ${tile.hint}`}
+                    >
                       <span class="mobile-menu__tile-pattern" aria-hidden="true"></span>
                       <span class="mobile-menu__tile-glow" aria-hidden="true"></span>
                       <span class="mobile-menu__tile-watermark" aria-hidden="true">

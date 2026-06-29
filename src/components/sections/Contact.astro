@@ -55,7 +55,7 @@ const { source } = Astro.props;
         <form id="contact-form" class="mt-6 space-y-4" novalidate>
           {source && <input type="hidden" name="source" value={source} />}
           <div>
-            <label for="name" class="mb-1 block text-sm font-medium text-text-secondary">Имя *</label>
+            <span id="contact-name-label" class="mb-1 block text-sm font-medium text-text-secondary">Имя *</span>
             <input
               id="name"
               name="name"
@@ -65,13 +65,14 @@ const { source } = Astro.props;
               autocomplete="name"
               class="form-input"
               placeholder="Как к вам обращаться"
+              aria-labelledby="contact-name-label"
               aria-describedby="contact-form-name-error"
             />
             <p id="contact-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
           <div>
-            <label for="phone" class="mb-1 block text-sm font-medium text-text-secondary">Телефон *</label>
+            <span id="contact-phone-label" class="mb-1 block text-sm font-medium text-text-secondary">Телефон *</span>
             <input
               id="phone"
               name="phone"
@@ -82,13 +83,14 @@ const { source } = Astro.props;
               autocomplete="tel"
               class="form-input"
               placeholder="+7 (___) ___-__-__"
+              aria-labelledby="contact-phone-label"
               aria-describedby="contact-form-phone-error"
             />
             <p id="contact-form-phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
           <div>
-            <label for="email" class="mb-1 block text-sm font-medium text-text-secondary">Email</label>
+            <span id="contact-email-label" class="mb-1 block text-sm font-medium text-text-secondary">Email</span>
             <input
               id="email"
               name="email"
@@ -98,13 +100,14 @@ const { source } = Astro.props;
               spellcheck="false"
               class="form-input"
               placeholder="email@company.ru"
+              aria-labelledby="contact-email-label"
               aria-describedby="contact-form-email-error"
             />
             <p id="contact-form-email-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
           <div>
-            <label for="message" class="mb-1 block text-sm font-medium text-text-secondary">Комментарий</label>
+            <span id="contact-message-label" class="mb-1 block text-sm font-medium text-text-secondary">Комментарий</span>
             <textarea
               id="message"
               name="message"
@@ -112,25 +115,27 @@ const { source } = Astro.props;
               maxlength="2000"
               class="form-input py-3"
               placeholder="Кратко опишите задачу"
+              aria-labelledby="contact-message-label"
               aria-describedby="contact-form-message-error"
             ></textarea>
             <p id="contact-form-message-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
 
-          <label class="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-text-secondary">
+          <div class="flex min-h-11 items-start gap-3 text-sm text-text-secondary">
             <input
               id="consent"
               name="consent"
               type="checkbox"
               required
               class="mt-1 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+              aria-label="Соглашаюсь на обработку персональных данных"
               aria-describedby="contact-form-consent-error"
             />
             <span>
               Соглашаюсь на обработку персональных данных в соответствии с{' '}
               <a href="/personal-data" class="text-brand-600 underline hover:text-brand-700">политикой конфиденциальности</a>
             </span>
-          </label>
+          </div>
           <p id="contact-form-consent-error" class="hidden text-sm text-red-400" role="alert"></p>
 
           <button type="submit" id="contact-submit" class="btn-primary-glow w-full">Отправить заявку</button>

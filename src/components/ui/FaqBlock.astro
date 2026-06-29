@@ -45,14 +45,13 @@ const {
         }
       </header>
 
-      <div class="faq-list" role="list">
+      <div class="faq-list">
         {
           items.map((item, index) => (
             <details
               class="faq-item"
               data-reveal
               style={`--reveal-delay: ${index * 55}ms`}
-              role="listitem"
             >
               <summary class="faq-item__summary">
                 <span class="faq-item__index tabular-nums">

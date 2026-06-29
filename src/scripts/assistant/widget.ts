@@ -118,9 +118,11 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   const updateVoiceButton = () => {
     if (!voiceBtn) return;
     const enabled = audio.isEnabled();
+    const label = enabled ? 'Озвучка включена' : 'Озвучка выключена';
     voiceBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    voiceBtn.setAttribute('aria-label', label);
     if (voiceLabel) {
-      voiceLabel.textContent = enabled ? 'Озвучка включена' : 'Озвучка выключена';
+      voiceLabel.textContent = label;
     }
   };
 

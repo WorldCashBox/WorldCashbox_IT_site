@@ -5,19 +5,6 @@ import {
   initYandexMetrika,
 } from '@/scripts/metrika.ts';
 
-const COOKIE_OFFSET_VAR = '--cookie-banner-offset';
-const COOKIE_OFFSET_GAP_PX = 12;
-
-function syncCookieBannerOffset(banner: HTMLElement) {
-  if (banner.classList.contains('hidden')) {
-    document.documentElement.style.removeProperty(COOKIE_OFFSET_VAR);
-    return;
-  }
-
-  const height = banner.getBoundingClientRect().height;
-  document.documentElement.style.setProperty(COOKIE_OFFSET_VAR, `${height + COOKIE_OFFSET_GAP_PX}px`);
-}
-
 export function initCookieBanner(metrikaId: string) {
   const banner = document.getElementById('cookie-banner');
   const accept = document.getElementById('cookie-accept');
@@ -25,7 +12,6 @@ export function initCookieBanner(metrikaId: string) {
   if (!banner) return;
 
   let previouslyFocused: HTMLElement | null = null;
-  let resizeObserver: ResizeObserver | null = null;
 
   const focusableSelector = 'button:not([disabled]), a[href]';
 
@@ -39,17 +25,8 @@ export function initCookieBanner(metrikaId: string) {
     banner.setAttribute('aria-hidden', visible ? 'false' : 'true');
     if (visible) {
       banner.removeAttribute('inert');
-      syncCookieBannerOffset(banner);
-      if ('ResizeObserver' in window) {
-        resizeObserver?.disconnect();
-        resizeObserver = new ResizeObserver(() => syncCookieBannerOffset(banner));
-        resizeObserver.observe(banner);
-      }
     } else {
       banner.setAttribute('inert', '');
-      resizeObserver?.disconnect();
-      resizeObserver = null;
-      syncCookieBannerOffset(banner);
     }
   };
 
@@ -110,12 +87,10 @@ export function initCookieBanner(metrikaId: string) {
     previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setBannerVisible(true);
     document.addEventListener('keydown', onKeyDown);
-    window.addEventListener('resize', () => syncCookieBannerOffset(banner), { passive: true });
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.setTimeout(() => {
       if (banner.classList.contains('hidden')) return;
-      syncCookieBannerOffset(banner);
       accept?.focus();
     }, prefersReduced ? 0 : 120);
   } else {

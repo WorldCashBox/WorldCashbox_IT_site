@@ -12,7 +12,7 @@ const contactHref = resolveContactHref(Astro.url.pathname);
   aria-hidden="true"
 >
   <div class="sticky-cta-bar__inner">
-    <a href={`tel:${SITE.phone}`} class="sticky-cta-bar__phone">
+    <a href={`tel:${SITE.phone}`} class="sticky-cta-bar__phone" aria-label={`Позвонить ${SITE.phoneDisplay}`}>
       <Phone size={18} aria-hidden="true" />
       <span>Позвонить</span>
     </a>
@@ -152,10 +152,6 @@ const contactHref = resolveContactHref(Astro.url.pathname);
 
   body.has-sticky-cta .assistant-root:not(.assistant-root--open) {
     bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  body.has-sticky-cta:has(#cookie-banner:not(.hidden)) .assistant-root:not(.assistant-root--open) {
-    bottom: calc(var(--cookie-banner-offset, 11rem) + 4.5rem + env(safe-area-inset-bottom, 0px));
   }
 </style>
 

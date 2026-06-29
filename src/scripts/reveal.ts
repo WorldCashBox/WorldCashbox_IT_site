@@ -4,6 +4,7 @@ export function initReveal() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   initTimelineTracks(prefersReduced);
+  syncOffscreenAccessibleNames();
 
   const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
 
@@ -35,6 +36,26 @@ export function initReveal() {
   } catch {
     items.forEach((el) => el.classList.add('is-visible'));
   }
+}
+
+/** Chrome returns empty innerText for below-fold nodes; mirror textContent for audit + AT. */
+function syncOffscreenAccessibleNames() {
+  const normalize = (value: string | undefined) => value?.replace(/\s+/g, ' ').trim() ?? '';
+
+  document.querySelectorAll<HTMLElement>('a, h1, h2, h3, h4, h5, h6').forEach((el) => {
+    if (el.getAttribute('aria-label')?.trim()) return;
+    const text = normalize(el.textContent);
+    if (!text || normalize(el.innerText)) return;
+    el.setAttribute('aria-label', text);
+  });
+
+  document.querySelectorAll<HTMLLabelElement>('label[for]').forEach((label) => {
+    const text = normalize(label.textContent);
+    if (!text || normalize(label.innerText)) return;
+    const control = document.getElementById(label.htmlFor);
+    if (!control || control.getAttribute('aria-label')?.trim()) return;
+    control.setAttribute('aria-label', text);
+  });
 }
 
 function initTimelineTracks(prefersReduced: boolean) {

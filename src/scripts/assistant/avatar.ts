@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { SkeletonUtils } from 'three-stdlib';
+import { clone as cloneSkinnedScene } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { AssistantAudio } from '@/scripts/assistant/audio';
 import {
   findActiveCue,
@@ -16,9 +16,19 @@ import {
   type Mood,
 } from '@/scripts/assistant/visemes';
 
-const MODEL_URL = import.meta.env.PUBLIC_ASSISTANT_MODEL_URL ?? '/models/avatar.glb';
-const IDLE_URL = import.meta.env.PUBLIC_ASSISTANT_IDLE_URL ?? '/animations/Idle.fbx';
-const AUDIO_JSON_BASE = import.meta.env.PUBLIC_ASSISTANT_AUDIO_URL ?? '/audio';
+function resolvePublicAsset(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.replace(/^\/+/, '');
+  const base = import.meta.env.BASE_URL || '/';
+  const prefix = base.endsWith('/') ? base : `${base}/`;
+  return `${prefix}${normalized}`;
+}
+
+const MODEL_URL =
+  import.meta.env.PUBLIC_ASSISTANT_MODEL_URL ?? resolvePublicAsset('models/avatar.glb');
+const IDLE_URL =
+  import.meta.env.PUBLIC_ASSISTANT_IDLE_URL ?? resolvePublicAsset('animations/Idle.fbx');
+const AUDIO_JSON_BASE = import.meta.env.PUBLIC_ASSISTANT_AUDIO_URL ?? resolvePublicAsset('audio');
 
 const MORPH_SMOOTHING = 0.35;
 const BLINK_INTERVAL_MIN = 2.5;
@@ -79,7 +89,6 @@ function getSpeechEndTime(activeAudio: HTMLAudioElement, lipsync: LipSyncData | 
   }
 
   const lipsyncDuration = lipsync?.metadata.duration ?? 0;
-  // Metadata may load after playback starts — don't stop lips before the track ends.
   return Math.max(lipsyncDuration, activeAudio.currentTime + 0.2);
 }
 
@@ -182,7 +191,6 @@ export class AssistantAvatar {
     void this.loadAvatar();
   }
 
-  /** Включить рендер (например, «panel» или «guide»). Без источников цикл остановлен. */
   setRenderSource(source: string, active: boolean): void {
     if (active) {
       this.renderSources.add(source);
@@ -383,7 +391,7 @@ export class AssistantAvatar {
       const gltf = await gltfLoader.loadAsync(MODEL_URL);
       if (this.disposed) return;
 
-      const clone = SkeletonUtils.clone(gltf.scene) as THREE.Object3D;
+      const clone = cloneSkinnedScene(gltf.scene) as THREE.Object3D;
       clone.position.set(0, -2.0, 0);
       clone.scale.setScalar(1.85);
       this.root.add(clone);
@@ -396,8 +404,9 @@ export class AssistantAvatar {
       await this.loadIdleAnimation();
       this.canvas.parentElement?.setAttribute('data-avatar-ready', 'true');
       this.canvas.parentElement?.removeAttribute('data-loading');
+      this.canvas.parentElement?.removeAttribute('data-avatar-fallback');
     } catch (error) {
-      console.error('Assistant avatar model failed to load', error);
+      console.error('Assistant avatar model failed to load', MODEL_URL, error);
       this.canvas.parentElement?.setAttribute('data-avatar-fallback', 'true');
       this.canvas.parentElement?.removeAttribute('data-loading');
     }

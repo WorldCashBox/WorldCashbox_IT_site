@@ -35,7 +35,6 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
         <form id="lead-form" class="lead-band__form" novalidate>
           <input type="hidden" name="source" value={source} />
           <div>
-            <label for="lead-form-name" class="sr-only">Имя</label>
             <input
               id="lead-form-name"
               name="name"
@@ -45,12 +44,12 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
               autocomplete="name"
               class="form-input"
               placeholder="Как к вам обращаться"
+              aria-label="Имя"
               aria-describedby="lead-form-name-error"
             />
             <p id="lead-form-name-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
           <div>
-            <label for="lead-form-phone" class="sr-only">Телефон</label>
             <input
               id="lead-form-phone"
               name="phone"
@@ -61,17 +60,19 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
               autocomplete="tel"
               class="form-input"
               placeholder="+7 (___) ___-__-__"
+              aria-label="Телефон"
               aria-describedby="lead-form-phone-error"
             />
             <p id="lead-form-phone-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
           </div>
-          <label class="flex min-h-11 cursor-pointer items-start gap-2 text-xs leading-snug text-text-muted">
+          <div class="flex min-h-11 items-start gap-2 text-xs leading-snug text-text-muted">
             <input
               type="checkbox"
               id="lead-form-consent"
               name="consent"
               required
               class="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-500 focus:ring-brand-500"
+              aria-label="Согласие на обработку данных"
               aria-describedby="lead-form-consent-error"
             />
             <span>
@@ -80,7 +81,7 @@ const { source = 'Главная: быстрая заявка' } = Astro.props;
                 обработку данных
               </a>
             </span>
-          </label>
+          </div>
           <p id="lead-form-consent-error" class="hidden text-sm text-red-400" role="alert"></p>
           <button type="submit" id="lead-form-submit" class="btn-primary-glow w-full">
             Жду звонка
