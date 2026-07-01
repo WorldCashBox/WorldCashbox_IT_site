@@ -41,6 +41,7 @@ export const SITE = {
 export const ASSISTANT = {
   name: 'Александра',
   nameAccusative: 'Александру',
+  nameDative: 'Александре',
   nameGenitive: 'Александры',
   nameInstrumental: 'Александрой',
   toggleLabel: 'Задать вопрос',

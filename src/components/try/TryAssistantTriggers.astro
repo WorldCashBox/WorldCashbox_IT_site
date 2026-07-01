@@ -1,0 +1,28 @@
+<script>
+  const OPEN_DELAY_MS = 650;
+
+  async function openAssistant(question?: string) {
+    const toggle = document.getElementById('assistant-toggle');
+    if (!(toggle instanceof HTMLButtonElement)) return;
+
+    toggle.click();
+
+    if (!question) return;
+
+    await new Promise((resolve) => window.setTimeout(resolve, OPEN_DELAY_MS));
+
+    const input = document.getElementById('assistant-input');
+    const form = document.getElementById('assistant-form');
+    if (input instanceof HTMLInputElement && form instanceof HTMLFormElement) {
+      input.value = question;
+      form.requestSubmit();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-assistant]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const question = trigger.getAttribute('data-assistant-question') ?? undefined;
+      void openAssistant(question);
+    });
+  });
+</script>

@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Contact from '@/components/sections/Contact.astro';
 import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
+import TryAssistantTriggers from '@/components/try/TryAssistantTriggers.astro';
 import { ASSISTANT, SITE } from '@/data/site';
 import crmProjects from '@/data/crm-projects.json';
 import { ArrowUpRight, Bot, FolderKanban, MessageCircle, Phone } from '@lucide/astro';
@@ -35,7 +36,7 @@ const sampleQuestions = [
         <span class="hero-title__accent">до заявки</span>
       </h1>
       <p class="section-subtitle mt-6 max-w-3xl">
-        Задайте вопрос {ASSISTANT.nameInstrumental}, посмотрите реальные кейсы с цифрами или оставьте контакт —
+        Задайте вопрос {ASSISTANT.nameDative}, посмотрите реальные кейсы с цифрами или оставьте контакт —
         менеджер покажет демо CRM под вашу задачу.
       </p>
     </div>
@@ -151,36 +152,8 @@ const sampleQuestions = [
   </section>
 
   <Contact source="Попробовать: заявка на демо" />
+  <TryAssistantTriggers />
 </Layout>
-
-<script>
-  const OPEN_DELAY_MS = 650;
-
-  async function openAssistant(question?: string) {
-    const toggle = document.getElementById('assistant-toggle');
-    if (!(toggle instanceof HTMLButtonElement)) return;
-
-    toggle.click();
-
-    if (!question) return;
-
-    await new Promise((resolve) => window.setTimeout(resolve, OPEN_DELAY_MS));
-
-    const input = document.getElementById('assistant-input');
-    const form = document.getElementById('assistant-form');
-    if (input instanceof HTMLInputElement && form instanceof HTMLFormElement) {
-      input.value = question;
-      form.requestSubmit();
-    }
-  }
-
-  document.querySelectorAll<HTMLElement>('[data-open-assistant]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const question = trigger.getAttribute('data-assistant-question') ?? undefined;
-      void openAssistant(question);
-    });
-  });
-</script>
 
 <style>
   .try-paths {

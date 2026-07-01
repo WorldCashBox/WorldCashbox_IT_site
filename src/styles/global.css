@@ -285,12 +285,6 @@ html.theme-transitioning *::-webkit-scrollbar-corner {
   background: var(--frozen-scrollbar-track);
 }
 
-html.theme-transitioning .site-logo__icon {
-    transition:
-      opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1),
-      transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 1.15s;
