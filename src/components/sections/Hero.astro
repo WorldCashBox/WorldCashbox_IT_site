@@ -5,6 +5,13 @@ import ProofStats from '@/components/ui/ProofStats.astro';
 import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 
 const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
+const featuredSet = new Set<string>(HERO_GUIDE.featuredChips);
+const featuredDirections = HERO_DIRECTIONS.filter((item) =>
+  featuredSet.has(heroDirectionId(item.href)),
+);
+const secondaryDirections = HERO_DIRECTIONS.filter(
+  (item) => !featuredSet.has(heroDirectionId(item.href)),
+);
 ---
 
 <section class="section-padding relative overflow-hidden text-center">
@@ -32,12 +39,13 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
       Первая консультация бесплатно · ответим в рабочий день
     </p>
 
-    <div class="hero-guide-block mx-auto mt-10 w-full" id="hero-guide-root">
+    <div class="hero-guide-block mx-auto mt-10 w-full" id="hero-guide-root" aria-labelledby="hero-guide-sr-title">
+      <p id="hero-guide-sr-title" class="sr-only">Что вас интересует?</p>
       <div class="hero-guide-block__inner">
-        <p class="hero-guide-block__title">Что вас интересует?</p>
-
-        <div class="hero-guide-block__body">
-          <aside class="hero-guide-consultant" aria-label={`${ASSISTANT.eyebrow} ${ASSISTANT.name}`}>
+          <aside
+            class="hero-guide-command"
+            aria-label={`${ASSISTANT.eyebrow} ${ASSISTANT.name}`}
+          >
             <div
               class="hero-guide-consultant__avatar-wrap"
               id="hero-guide-avatar-wrap"
@@ -56,64 +64,87 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
               ></canvas>
             </div>
             <div class="hero-guide-consultant__copy">
-              <p class="hero-guide-consultant__eyebrow">{ASSISTANT.eyebrow}</p>
-              <p class="hero-guide-consultant__name">{ASSISTANT.name}</p>
+              <p class="hero-guide-command__identity">
+                <span class="hero-guide-consultant__eyebrow">{ASSISTANT.eyebrow}</span>
+                <span class="hero-guide-consultant__name">{ASSISTANT.name}</span>
+              </p>
               <p id="hero-guide-bubble" class="hero-guide-consultant__bubble is-visible" aria-live="polite">
                 {HERO_GUIDE.idleLine}
               </p>
-              <a id="hero-guide-cta" class="hero-guide-consultant__cta" href="#lead" hidden>
-                Обсудить задачу
-              </a>
-              <p id="hero-guide-cta-note" class="hero-guide-consultant__cta-note" hidden></p>
+              <div class="hero-guide-consultant__actions">
+                <a id="hero-guide-chip-link" class="hero-guide-consultant__chip-link" hidden tabindex="-1">
+                  {HERO_GUIDE.chipLinkLabel}
+                </a>
+                <a id="hero-guide-cta" class="hero-guide-consultant__cta" href="#lead" hidden>
+                  Обсудить задачу
+                </a>
+                <p id="hero-guide-cta-note" class="hero-guide-consultant__cta-note" hidden></p>
+              </div>
             </div>
           </aside>
 
-          <div class="hero-guide-block__rail" aria-hidden="true"></div>
-
-          <nav
-            class="directions-nav hero-guide-block__nav"
-            data-hero-directions
-            aria-label="Направления работы"
-          >
-            <ul class="directions-nav__list">
+        <nav
+          class="directions-nav hero-guide-directions"
+          data-hero-directions
+          aria-label="Направления работы"
+        >
+          <p id="hero-guide-nav-hint" class="sr-only">{HERO_GUIDE.navHint}</p>
+            <ul class="hero-guide-bento">
               {
-                HERO_DIRECTIONS.map((item, index) => {
+                featuredDirections.map((item, index) => {
+                  const chipId = heroDirectionId(item.href);
+                  return (
+                    <li class="list-none" style={`--chip-index: ${index}`}>
+                      <a
+                        href={item.href}
+                        class="direction-chip direction-chip--featured"
+                        data-direction={chipId}
+                        data-hint={item.hint}
+                        aria-describedby="hero-guide-nav-hint"
+                      >
+                        <span class="direction-chip__label">{item.label}</span>
+                        <span class="direction-chip__desc">{item.hint}</span>
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+
+            <ul class="directions-nav__list directions-nav__list--secondary">
+              {
+                secondaryDirections.map((item, index) => {
                   const chipId = heroDirectionId(item.href);
                   const hideOnMobile = mobileHiddenChips.has(chipId);
                   return (
                     <li
                       class:list={['list-none', hideOnMobile && 'direction-chip-item--desktop']}
-                      style={`--chip-index: ${index}`}
+                      style={`--chip-index: ${index + featuredDirections.length}`}
                     >
                       <a
                         href={item.href}
-                        class="direction-chip"
+                        class="direction-chip direction-chip--compact"
                         data-direction={chipId}
                         data-hint={item.hint}
-                        aria-describedby={`direction-hint-${index}`}
+                        aria-describedby={`hero-guide-nav-hint direction-hint-${index + featuredDirections.length}`}
                       >
                         <span class="direction-chip__label">{item.label}</span>
-                        <span id={`direction-hint-${index}`} class="direction-chip__hint">{item.hint}</span>
+                        <span
+                          id={`direction-hint-${index + featuredDirections.length}`}
+                          class="direction-chip__hint">{item.hint}</span
+                        >
                       </a>
                     </li>
                   );
                 })
               }
               <li class="list-none direction-chip-item--mobile">
-                <a href="/services" class="direction-chip direction-chip--more">
+                <a href="/services" class="direction-chip direction-chip--compact direction-chip--more">
                   Ещё услуги
                 </a>
               </li>
             </ul>
-          </nav>
-        </div>
-
-        <div class="hero-guide-block__footer">
-          <p class="hero-guide-block__footer-prompt">{HERO_GUIDE.fallbackCta.prompt}</p>
-          <a class="hero-guide-block__footer-cta" href={HERO_GUIDE.fallbackCta.href}>
-            {HERO_GUIDE.fallbackCta.label}
-          </a>
-        </div>
+        </nav>
       </div>
     </div>
 
@@ -131,16 +162,18 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   .hero-guide-block {
     position: relative;
     z-index: 3;
+    max-width: 40rem;
   }
 
   .hero-guide-block__inner {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 1rem;
+    gap: 0.75rem;
     min-width: 0;
-    overflow: hidden;
-    padding: 1.25rem 1rem 1rem;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: 1rem 1.125rem 0.875rem;
     border-radius: 1.25rem;
     border: 1px solid var(--card-border);
     background: color-mix(in srgb, var(--card-bg) 94%, transparent);
@@ -149,36 +182,92 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     -webkit-backdrop-filter: blur(14px);
   }
 
-  .hero-guide-block__title {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-    text-align: center;
-  }
-
-  .hero-guide-block__body {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .hero-guide-block__rail {
-    display: none;
-  }
-
-  .hero-guide-consultant {
+  .hero-guide-command {
     display: flex;
     flex-direction: row;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: 0.875rem;
     width: 100%;
     min-width: 0;
     text-align: left;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .hero-guide-consultant__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+    padding-top: 0.15rem;
+  }
+
+  .hero-guide-command__identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+  }
+
+  .hero-guide-consultant__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .hero-guide-consultant__actions:not(:has(:not([hidden]))) {
+    display: none;
+  }
+
+  .hero-guide-directions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+    padding: 0.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: rgb(var(--accent-rgb) / 0.035);
+  }
+
+  /* B — bento CRM + Bitrix24 */
+  .hero-guide-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-guide-bento > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  .directions-nav__list--secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .directions-nav__list--secondary > li {
+    display: flex;
+    min-width: 0;
+    list-style: none;
+  }
+
+  .hero-guide-block--guiding .hero-guide-directions {
+    position: relative;
+    z-index: 2;
   }
 
   .hero-guide-consultant__avatar-wrap {
@@ -280,16 +369,6 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     }
   }
 
-  .hero-guide-consultant__copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-    flex: 1;
-    min-width: 0;
-    padding-top: 0.15rem;
-  }
-
   .hero-guide-consultant__eyebrow {
     margin: 0;
     font-size: 0.6875rem;
@@ -300,21 +379,29 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   }
 
   .hero-guide-consultant__name {
-    margin: -0.25rem 0 0;
+    margin: 0;
     font-size: 0.9375rem;
     font-weight: 700;
     color: var(--color-text-primary);
   }
 
+  .hero-guide-consultant__name::before {
+    content: '·';
+    margin-inline: 0.125rem 0.375rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
   .hero-guide-consultant__bubble {
-    margin: 0.25rem 0 0;
-    padding: 0.625rem 0.75rem;
-    border-radius: 0.875rem 0.875rem 0.875rem 0.35rem;
+    margin: 0.375rem 0 0;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.75rem;
     font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.45;
     text-wrap: pretty;
     overflow-wrap: anywhere;
+    word-break: break-word;
     color: var(--color-text-primary);
     background: var(--color-surface-900);
     border: 1px solid var(--card-border);
@@ -334,6 +421,42 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   .hero-guide-consultant__bubble.is-visible {
     opacity: 1;
     transform: none;
+  }
+
+  .hero-guide-consultant__chip-link {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--color-brand-600);
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      color 0.15s ease;
+  }
+
+  .hero-guide-consultant__chip-link:not([hidden]) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-guide-consultant__chip-link:hover {
+    color: var(--color-brand-700);
+    text-decoration: underline;
+  }
+
+  .hero-guide-consultant__chip-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  .hero-guide-consultant__chip-link[hidden] {
+    display: none;
   }
 
   .hero-guide-consultant__cta {
@@ -395,80 +518,6 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     display: none;
   }
 
-  .hero-guide-block__nav {
-    width: 100%;
-    min-width: 0;
-    container-type: inline-size;
-    container-name: hero-chips;
-  }
-
-  .directions-nav__list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .directions-nav__list > li {
-    list-style: none;
-  }
-
-  .hero-guide-block--guiding .hero-guide-block__nav {
-    position: relative;
-    z-index: 2;
-  }
-
-  .hero-guide-block__footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    padding-top: 0.25rem;
-    border-top: 1px solid var(--card-border);
-    flex-wrap: wrap;
-  }
-
-  .hero-guide-block__footer-prompt {
-    margin: 0;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    text-wrap: pretty;
-    text-align: center;
-    min-width: 0;
-  }
-
-  .hero-guide-block__footer-cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 1.125rem;
-    border-radius: 0.625rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    color: var(--color-brand-800);
-    background: rgb(var(--accent-rgb) / 0.12);
-    border: 1px solid rgb(var(--accent-rgb) / 0.28);
-    transition:
-      background-color 0.15s ease,
-      transform 0.15s ease;
-  }
-
-  .hero-guide-block__footer-cta:hover {
-    background: rgb(var(--accent-rgb) / 0.18);
-    transform: translateY(-1px);
-  }
-
-  .hero-guide-block__footer-cta:focus-visible {
-    outline: 2px solid var(--color-brand-500);
-    outline-offset: 2px;
-  }
-
   .direction-chip-item--desktop {
     display: none;
   }
@@ -491,189 +540,114 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     background: rgb(var(--accent-rgb) / 0.06);
   }
 
+  @media (max-width: 767px) {
+    .hero-guide-block__inner {
+      padding: 1rem 0.875rem 0.875rem;
+      gap: 0.625rem;
+      overflow: visible;
+    }
+
+    .hero-guide-consultant__avatar-wrap {
+      width: 4.5rem;
+      height: 5.75rem;
+    }
+
+    .hero-guide-consultant__bubble {
+      font-size: 0.75rem;
+      -webkit-line-clamp: 3;
+    }
+
+    .direction-chip--featured {
+      min-height: 4rem;
+      padding: 0.625rem 0.75rem;
+    }
+
+    .direction-chip__desc {
+      font-size: 0.6875rem;
+    }
+  }
+
   @media (min-width: 768px) {
     .hero-guide-block__inner {
-      padding: 1.375rem 1.5rem 1.25rem;
+      padding: 1.125rem 1.25rem 1rem;
+      gap: 0.875rem;
+    }
+
+    .hero-guide-command {
       gap: 1rem;
     }
 
-    .hero-guide-block__title {
-      text-align: left;
-    }
-
-    .hero-guide-block__body {
-      display: grid;
-      grid-template-columns: max-content 1px minmax(0, 1fr);
-      align-items: center;
-      column-gap: 1.25rem;
-      row-gap: 0;
-    }
-
-    .hero-guide-block__rail {
-      display: block;
-      width: 1px;
-      height: 100%;
-      min-height: 7.5rem;
-      align-self: center;
-      background: linear-gradient(
-        180deg,
-        transparent 0%,
-        var(--card-border) 14%,
-        var(--card-border) 86%,
-        transparent 100%
-      );
-    }
-
-    .hero-guide-consultant {
-      flex-direction: row;
-      align-items: center;
-      width: max-content;
-      max-width: min(100%, 17.5rem);
-    }
-
     .hero-guide-consultant__avatar-wrap {
-      width: 6.25rem;
-      height: 7.75rem;
-      border-radius: 0.875rem;
+      width: 5.25rem;
+      height: 6.75rem;
     }
 
-    .hero-guide-consultant__copy {
-      align-items: flex-start;
-      padding-top: 0;
-      flex: 1;
-      min-width: 0;
+    .hero-guide-consultant__avatar-ring {
+      width: 5rem;
+      height: 5rem;
     }
 
-    .hero-guide-consultant__bubble {
-      max-width: 11.5rem;
-      background: var(--card-bg);
-      box-shadow: var(--shadow-card);
-    }
-
-    .hero-guide-block__nav {
-      padding-top: 0;
-    }
-
-    .directions-nav__list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.625rem;
-    }
-
-    .directions-nav__list > li {
-      display: flex;
-      min-width: 0;
-    }
-
-    .direction-chip {
-      width: 100%;
-      min-width: 0;
-      padding-inline: 0.75rem;
-    }
-
-    .direction-chip-item--desktop {
-      display: flex;
-    }
-
-    .direction-chip-item--mobile {
-      display: none;
-    }
-
-    .hero-guide-block__footer {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem 1rem;
-      padding-top: 0.625rem;
-    }
-
-    .hero-guide-block__footer-prompt {
-      flex: 1 1 auto;
-      font-size: 0.8125rem;
-      text-align: left;
-    }
-  }
-
-  @container hero-chips (min-width: 22rem) {
-    .directions-nav__list {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  @container hero-chips (min-width: 30rem) {
-    .directions-nav__list {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hero-guide-block__inner {
-      padding: 1.5rem 1.75rem 1.375rem;
-    }
-
-    .hero-guide-block__title {
-      font-size: 0.875rem;
-    }
-
-    .hero-guide-block__body {
-      column-gap: 1.5rem;
-    }
-
-    .hero-guide-consultant {
-      max-width: min(100%, 19rem);
-    }
-
-    .hero-guide-consultant__avatar-wrap {
-      width: 7rem;
-      height: 8.75rem;
-    }
-
-    .hero-guide-consultant__bubble {
-      max-width: 12.5rem;
-      font-size: 0.875rem;
-      padding: 0.6875rem 0.8125rem;
+    .hero-guide-consultant__avatar-initial {
+      font-size: 2rem;
     }
 
     .hero-guide-consultant__name {
       font-size: 1rem;
     }
 
-    .direction-chip {
-      min-height: 48px;
-      font-size: 0.875rem;
+    .hero-guide-consultant__bubble {
+      margin-top: 0.375rem;
+      padding: 0.5625rem 0.6875rem;
+      font-size: 0.8125rem;
+      -webkit-line-clamp: 3;
+    }
+
+    .direction-chip-item--desktop {
+      display: list-item;
+    }
+
+    .direction-chip-item--mobile {
+      display: none;
+    }
+
+    .direction-chip--featured {
+      min-height: 4.75rem;
+      padding: 0.75rem 0.875rem;
+    }
+
+    .direction-chip--featured .direction-chip__label {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+    }
+
+    .direction-chip--compact {
+      min-height: 40px;
+      padding: 0.5rem 0.875rem;
+    }
+
+    .direction-chip__desc {
+      font-size: 0.75rem;
+      -webkit-line-clamp: 2;
+      margin-top: 0.25rem;
     }
   }
 
-  @media (min-width: 1280px) {
-    .hero-guide-block__body {
-      column-gap: 1.75rem;
+  @media (min-width: 1024px) {
+    .hero-guide-block {
+      max-width: 42rem;
     }
 
     .hero-guide-consultant__avatar-wrap {
-      width: 7.5rem;
-      height: 9.25rem;
-    }
-
-    .hero-guide-consultant__bubble {
-      max-width: 13.5rem;
-    }
-
-    @container hero-chips (min-width: 36rem) {
-      .directions-nav__list {
-        gap: 0.875rem;
-      }
-
-      .direction-chip {
-        min-height: 50px;
-        padding-inline: 1rem;
-      }
+      width: 5.75rem;
+      height: 7.25rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .hero-guide-consultant__bubble,
-    .hero-guide-consultant__cta {
+    .hero-guide-consultant__cta,
+    .hero-guide-consultant__chip-link {
       opacity: 1;
       transform: none;
       transition: none;
@@ -719,6 +693,92 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     text-overflow: ellipsis;
     white-space: nowrap;
     max-width: 100%;
+  }
+
+  .direction-chip--featured {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 4.75rem;
+    padding: 0.75rem 0.875rem;
+    text-align: center;
+    letter-spacing: 0.03em;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .direction-chip--featured::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse 90% 90% at 100% 0%, black 15%, transparent 72%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 90% at 100% 0%, black 15%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .direction-chip--featured::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      95% 75% at 100% 0%,
+      rgb(var(--accent-rgb) / 0.14),
+      transparent 58%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .direction-chip--featured .direction-chip__label,
+  .direction-chip--featured .direction-chip__desc {
+    position: relative;
+    z-index: 1;
+  }
+
+  .direction-chip--featured .direction-chip__label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  .direction-chip__desc {
+    display: -webkit-box;
+    margin-top: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    text-wrap: pretty;
+  }
+
+  .direction-chip--featured.direction-chip--spotlight .direction-chip__desc {
+    color: rgb(255 255 255 / 0.88);
+  }
+
+  .direction-chip--compact {
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    padding: 0.4375rem 0.8125rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.035em;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 1px 0 rgb(var(--accent-rgb) / 0.04);
   }
 
   .directions-nav--visible .direction-chip {
@@ -782,12 +842,30 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     transform: translateY(-2px);
   }
 
+  .direction-chip--selected {
+    color: #fff;
+    background: var(--magnetic-box-active-bg);
+    box-shadow:
+      0 0 0 1px var(--magnetic-box-active-border),
+      var(--magnetic-box-active-shadow);
+  }
+
+  .direction-chip--selected .direction-chip__desc {
+    color: rgb(255 255 255 / 0.88);
+  }
+
   .directions-nav--visible .direction-chip--spotlight {
     transform: translateY(-2px);
   }
 
   .directions-nav--guided .direction-chip:not(.direction-chip--spotlight) {
     opacity: 0.55;
+  }
+
+  .direction-chip--selected:focus-visible,
+  .direction-chip--spotlight:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 
   .direction-chip:focus-visible {
@@ -804,13 +882,27 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     color: var(--color-brand-800);
   }
 
+  .direction-chip--featured:hover,
+  .direction-chip--compact:hover {
+    background: color-mix(in srgb, var(--card-bg) 88%, rgb(var(--accent-rgb) / 0.12));
+  }
+
+  .direction-chip--selected:hover,
+  .direction-chip--spotlight:hover {
+    transform: translateY(-2px);
+  }
+
   .direction-chip:active {
     transform: scale(0.96);
   }
 
   @media (pointer: coarse) {
+    .hero-guide-block__inner {
+      overflow: visible;
+    }
+
     .direction-chip {
-      padding: 0.5rem 0.875rem;
+      padding: 0.5rem 0.625rem;
     }
 
     .direction-chip__hint {
@@ -842,6 +934,10 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 
     .direction-chip--hint-open {
       z-index: 5;
+    }
+
+    .direction-chip--hint-open .direction-chip__hint {
+      z-index: 6;
     }
   }
 
@@ -881,8 +977,24 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     background: color-mix(in srgb, var(--card-bg) 96%, transparent);
   }
 
-  html[data-theme='dark'] .hero-guide-block__footer-cta {
+  html[data-theme='dark'] .hero-guide-directions {
+    background: rgb(var(--accent-rgb) / 0.05);
+  }
+
+  html[data-theme='dark'] .hero-guide-consultant__chip-link {
+    color: var(--color-brand-300);
+  }
+
+  html[data-theme='dark'] .hero-guide-consultant__chip-link:hover {
     color: var(--color-brand-200);
+  }
+
+  html[data-theme='dark'] .direction-chip--featured .direction-chip__desc {
+    color: var(--color-text-muted);
+  }
+
+  html[data-theme='dark'] .direction-chip--featured.direction-chip--spotlight .direction-chip__desc {
+    color: rgb(255 255 255 / 0.85);
   }
 
   html[data-theme='dark'] .direction-chip--more {

@@ -1,5 +1,6 @@
 import { AssistantAudio } from '@/scripts/assistant/audio';
 import type { AssistantAvatar } from '@/scripts/assistant/avatar';
+import { initHeroDirectionsConsult } from '@/scripts/assistant/hero-consult';
 import { initHeroDirectionsGuide } from '@/scripts/assistant/hero-guide';
 
 export function bootHeroAssistant(root: HTMLElement): () => void {
@@ -22,6 +23,7 @@ export function bootHeroAssistant(root: HTMLElement): () => void {
         .then(({ AssistantAvatar: AvatarClass }) => {
           avatar = new AvatarClass(canvas, audio);
           avatar.setRenderSource('hero', true);
+          avatar.setCursorTrackElement(root);
           return avatar;
         })
         .catch((error) => {
@@ -37,6 +39,7 @@ export function bootHeroAssistant(root: HTMLElement): () => void {
     return avatarPromise;
   };
 
+  const cleanupConsult = initHeroDirectionsConsult(root);
   const cleanupGuide = initHeroDirectionsGuide({
     root,
     audio,
@@ -47,6 +50,7 @@ export function bootHeroAssistant(root: HTMLElement): () => void {
   void ensureAvatar();
 
   return () => {
+    cleanupConsult();
     cleanupGuide();
     audio.stop();
     avatar?.dispose();

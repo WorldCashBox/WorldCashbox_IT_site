@@ -1,6 +1,33 @@
 ---
 import SectionShell from '@/components/ui/SectionShell.astro';
-import { ArrowUpRight } from '@lucide/astro';
+import {
+  ArrowUpRight,
+  Settings,
+  GitBranch,
+  Puzzle,
+  GraduationCap,
+  Headphones,
+  ClipboardCheck,
+  FileText,
+  Code,
+  Rocket,
+  Layout,
+  Bot,
+  Sparkles,
+  ScanLine,
+  Activity,
+  Database,
+  UtensilsCrossed,
+  Tag,
+  MessageCircle,
+  Globe,
+  ShoppingCart,
+  Phone,
+  Package,
+  RefreshCw,
+  CircleCheck,
+  ClipboardList,
+} from '@lucide/astro';
 
 interface Props {
   deliverables: readonly string[];
@@ -17,34 +44,87 @@ const {
   subtitle = 'Фиксируем состав работ в ТЗ до старта — вы знаете, что получите на каждом этапе.',
   panelLabel = 'Входит в типовой проект',
 } = Astro.props;
+
+type DeliverableIcon = typeof Settings;
+
+const DELIVERABLE_ICON_RULES: ReadonlyArray<[RegExp, DeliverableIcon]> = [
+  [/воронк|рол/i, GitBranch],
+  [/crm|настрой/i, Settings],
+  [/интегра/i, Puzzle],
+  [/обучен|регламент|персонал|менеджер|команд|агент|администратор/i, GraduationCap],
+  [/поддерж|сопровожд/i, Headphones],
+  [/аудит/i, ClipboardCheck],
+  [/т[з3]|техническ|схема обмен/i, FileText],
+  [/разработ|программ|коннектор|обмен|доработ/i, Code],
+  [/тест|деплoy/i, Rocket],
+  [/документ/i, FileText],
+  [/прототип|дизайн|вёрст/i, Layout],
+  [/бот|мессендж/i, Bot],
+  [/ассистент|виджет|баз[аы] знан/i, Sparkles],
+  [/анализ|сценари/i, ScanLine],
+  [/мониторинг|метрик|отчёт|дашборд/i, Activity],
+  [/1[сc]/i, Database],
+  [/iiko|общепит/i, UtensilsCrossed],
+  [/маркиров|гис/i, Tag],
+  [/консультац|офис/i, MessageCircle],
+  [/форм|аналитик|сайт|канал/i, Globe],
+  [/маркетплейс|кас/i, ShoppingCart],
+  [/телефон/i, Phone],
+  [/передач/i, Package],
+  [/обновлен|изменен/i, RefreshCw],
+];
+
+function resolveDeliverableIcon(text: string): DeliverableIcon {
+  for (const [pattern, icon] of DELIVERABLE_ICON_RULES) {
+    if (pattern.test(text)) return icon;
+  }
+  return CircleCheck;
+}
 ---
 
 <SectionShell>
   <div class="container-page service-outcomes relative z-[1]">
     <div class="service-outcomes__layout">
-      <div class="service-outcomes__copy" data-reveal>
+      <header class="service-outcomes__intro" data-reveal>
         <h2 class="section-title-display">{title}</h2>
-        <p class="section-subtitle mt-4">{subtitle}</p>
-        <a href={contactHref} class="service-outcomes__cta">
-          Обсудить задачу
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </div>
+        <p class="service-outcomes__lede">{subtitle}</p>
+        {
+          contactHref && (
+            <a href={contactHref} class="btn-primary-glow service-outcomes__cta">
+              Обсудить задачу
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )
+        }
+      </header>
 
-      <div class="service-outcomes__panel card-surface" data-reveal>
-        <p class="service-outcomes__panel-label">{panelLabel}</p>
-        <ol class="service-outcomes__list">
+      <div class="service-outcomes__sheet card-surface" data-reveal style="--reveal-delay: 80ms">
+        <div class="service-outcomes__sheet-head">
+          <span class="service-outcomes__sheet-mark" aria-hidden="true">
+            <ClipboardList size={18} stroke-width={1.75} />
+          </span>
+          <p class="service-outcomes__sheet-label">{panelLabel}</p>
+        </div>
+
+        <ul class="service-outcomes__list" data-timeline role="list" aria-label={panelLabel}>
           {
-            deliverables.map((item, index) => (
-              <li class="service-outcomes__item list-none">
-                <span class="service-outcomes__check" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span>{item}</span>
-              </li>
-            ))
+            deliverables.map((item, index) => {
+              const Icon = resolveDeliverableIcon(item);
+              return (
+                <li
+                  class="service-outcomes__clause list-none"
+                  data-reveal
+                  style={`--clause-i: ${index}; --reveal-delay: ${index * 55 + 140}ms`}
+                >
+                  <span class="service-outcomes__icon" aria-hidden="true">
+                    <Icon size={18} stroke-width={1.75} />
+                  </span>
+                  <span class="service-outcomes__text">{item}</span>
+                </li>
+              );
+            })
           }
-        </ol>
+        </ul>
       </div>
     </div>
   </div>
@@ -53,117 +133,301 @@ const {
 <style>
   .service-outcomes__layout {
     display: grid;
-    gap: 2rem;
+    gap: 2.25rem;
     align-items: start;
   }
 
   @media (min-width: 1024px) {
     .service-outcomes__layout {
-      grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
-      gap: 3rem 4rem;
+      grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+      gap: 3.5rem 4rem;
     }
 
-    .service-outcomes__panel {
+    .service-outcomes__intro {
       position: sticky;
       top: 6rem;
     }
   }
 
-  .service-outcomes__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 1.75rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--color-brand-700);
-    transition:
-      gap 0.25s cubic-bezier(0.2, 0, 0, 1),
-      color 0.2s ease;
+  .service-outcomes__intro {
+    text-align: center;
   }
 
-  html[data-theme='dark'] .service-outcomes__cta {
-    color: var(--color-brand-300);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .service-outcomes__cta:hover {
-      gap: 0.5rem;
-      color: var(--color-brand-600);
+  @media (min-width: 1024px) {
+    .service-outcomes__intro {
+      text-align: left;
     }
+  }
 
-    html[data-theme='dark'] .service-outcomes__cta:hover {
-      color: var(--color-brand-200);
+  .service-outcomes__lede {
+    margin: 1.125rem 0 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 768px) {
+    .service-outcomes__lede {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .service-outcomes__lede {
+      margin-top: 1.25rem;
+      padding-inline-start: 1rem;
+      border-inline-start: 3px solid rgb(var(--accent-rgb) / 0.45);
+    }
+  }
+
+  .service-outcomes__cta {
+    margin-top: 1.75rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    gap: 0.375rem;
+  }
+
+  @media (min-width: 1024px) {
+    .service-outcomes__cta {
+      margin-top: 2rem;
     }
   }
 
   .service-outcomes__cta:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
-    border-radius: 0.25rem;
   }
 
-  .service-outcomes__cta svg {
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  .service-outcomes__sheet {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.125rem;
+    box-shadow: var(--shadow-card);
+    isolation: isolate;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .service-outcomes__cta:hover svg {
-      transform: translate(2px, -2px);
-    }
+  .service-outcomes__sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(90% 60% at 100% 0%, rgb(var(--accent-rgb) / 0.05), transparent 62%);
+    pointer-events: none;
+    z-index: 0;
   }
 
-  .service-outcomes__panel {
-    padding: 1.25rem 1.25rem 1.125rem;
-    border-color: rgb(var(--accent-rgb) / 0.22);
-    background: linear-gradient(165deg, rgb(var(--accent-rgb) / 0.06), transparent 48%), var(--card-bg);
+  .service-outcomes__sheet-head,
+  .service-outcomes__list {
+    position: relative;
+    z-index: 1;
+  }
+
+  .service-outcomes__sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 1.125rem 1.25rem;
+    border-bottom: 1px solid var(--card-border);
   }
 
   @media (min-width: 640px) {
-    .service-outcomes__panel {
-      padding: 1.5rem;
+    .service-outcomes__sheet-head {
+      padding: 1.25rem 1.5rem;
     }
   }
 
-  .service-outcomes__panel-label {
-    margin: 0 0 1rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .service-outcomes__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-  }
-
-  .service-outcomes__item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    color: var(--color-text-secondary);
-  }
-
-  .service-outcomes__check {
-    flex-shrink: 0;
+  .service-outcomes__sheet-mark {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 1.75rem;
-    height: 1.75rem;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
     border-radius: 0.5rem;
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    border: 1px solid rgb(var(--accent-rgb) / 0.22);
+    background: rgb(var(--accent-rgb) / 0.08);
     color: rgb(var(--accent-strong-rgb));
-    background: rgb(var(--accent-rgb) / 0.12);
-    border: 1px solid rgb(var(--accent-rgb) / 0.2);
+  }
+
+  .service-outcomes__sheet-label {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+  }
+
+  @media (min-width: 768px) {
+    .service-outcomes__sheet-label {
+      font-size: 1.125rem;
+    }
+  }
+
+  .service-outcomes__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service-outcomes__clause {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+    position: relative;
+    padding: 1.125rem 1.25rem 1.125rem calc(1.25rem - 3px);
+    border-bottom: 1px solid var(--card-border);
+    border-left: 3px solid transparent;
+    transition:
+      border-color 0.22s ease,
+      background-color 0.22s ease;
+  }
+
+  .service-outcomes__clause::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: rgb(var(--accent-rgb) / 0.4);
+    transform: scaleY(1);
+    transform-origin: top center;
+    pointer-events: none;
+  }
+
+  html.js .service-outcomes__clause::after {
+    transform: scaleY(0);
+    transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(var(--clause-i, 0) * 75ms + 120ms);
+  }
+
+  html.js .service-outcomes__list.is-animated .service-outcomes__clause::after {
+    transform: scaleY(1);
+  }
+
+  @media (min-width: 640px) {
+    .service-outcomes__clause {
+      gap: 1rem;
+      padding: 1.25rem 1.5rem 1.25rem calc(1.5rem - 3px);
+    }
+  }
+
+  .service-outcomes__clause:last-child {
+    border-bottom: none;
+  }
+
+  .service-outcomes__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: 0.05rem;
+    border-radius: 0.5625rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--color-text-muted);
+    transition:
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      color 0.22s ease,
+      transform 0.22s ease;
+  }
+
+  html.js .service-outcomes__list:not(.is-animated) .service-outcomes__icon {
+    opacity: 0;
+    transform: scale(0.82) translateY(4px);
+    transition:
+      opacity 0.4s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.4s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      color 0.22s ease;
+    transition-delay: calc(var(--clause-i, 0) * 75ms + 160ms);
+  }
+
+  html.js .service-outcomes__list.is-animated .service-outcomes__icon {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    transition:
+      opacity 0.4s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.4s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.22s ease,
+      background-color 0.22s ease,
+      color 0.22s ease;
+    transition-delay: calc(var(--clause-i, 0) * 75ms + 160ms);
+  }
+
+  .service-outcomes__text {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--color-text-primary);
+    text-wrap: pretty;
+  }
+
+  html.js .service-outcomes__list:not(.is-animated) .service-outcomes__text {
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.45s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.45s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(var(--clause-i, 0) * 75ms + 200ms);
+  }
+
+  html.js .service-outcomes__list.is-animated .service-outcomes__text {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.45s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.45s cubic-bezier(0.2, 0, 0, 1);
+    transition-delay: calc(var(--clause-i, 0) * 75ms + 200ms);
+  }
+
+  @media (min-width: 640px) {
+    .service-outcomes__text {
+      font-size: 1.03125rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service-outcomes__clause:hover {
+      border-left-color: transparent;
+      background: rgb(var(--accent-rgb) / 0.035);
+    }
+
+    .service-outcomes__clause:hover::after {
+      background: rgb(var(--accent-rgb) / 0.65);
+    }
+
+    .service-outcomes__clause:hover .service-outcomes__icon {
+      border-color: rgb(var(--accent-rgb) / 0.28);
+      background: rgb(var(--accent-rgb) / 0.08);
+      color: rgb(var(--accent-strong-rgb));
+      transform: scale(1.04) translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.js .service-outcomes__clause::after {
+      transform: scaleY(1);
+      transition: none;
+    }
+
+    html.js .service-outcomes__list:not(.is-animated) .service-outcomes__icon,
+    html.js .service-outcomes__list:not(.is-animated) .service-outcomes__text {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .service-outcomes__clause {
+      transition: none;
+    }
   }
 </style>

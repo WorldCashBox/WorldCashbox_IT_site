@@ -1,4 +1,7 @@
-import { HERO_DIRECTIONS_EVENTS } from '@/data/hero-guide';
+import {
+  HERO_DIRECTIONS_EVENTS,
+  type HeroDirectionsConsultDetail,
+} from '@/data/hero-guide';
 
 type HighlightDetail = {
   chip: string;
@@ -10,10 +13,9 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
   if (!chips.length) return () => undefined;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
   let guideActive = false;
   let beamEl: SVGSVGElement | null = null;
-  let openHintChip: HTMLAnchorElement | null = null;
+  let selectedChip: HTMLAnchorElement | null = null;
 
   const revealNav = () => {
     nav.classList.add('directions-nav--visible');
@@ -21,6 +23,22 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
 
   const clearSpotlight = () => {
     chips.forEach((chip) => chip.classList.remove('direction-chip--spotlight'));
+  };
+
+  const setChipSelected = (chip: HTMLAnchorElement | null, selected: boolean) => {
+    if (!chip) return;
+    chip.classList.toggle('direction-chip--selected', selected);
+    if (selected) {
+      chip.setAttribute('aria-current', 'true');
+    } else {
+      chip.removeAttribute('aria-current');
+    }
+  };
+
+  const clearSelected = () => {
+    setChipSelected(selectedChip, false);
+    selectedChip = null;
+    document.dispatchEvent(new CustomEvent(HERO_DIRECTIONS_EVENTS.consultClear));
   };
 
   const setSpotlight = (chipId: string | null) => {
@@ -98,9 +116,29 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
     beamEl.classList.add('is-visible');
   };
 
-  const closeMobileHint = () => {
-    openHintChip?.classList.remove('direction-chip--hint-open');
-    openHintChip = null;
+  const consultChip = (chip: HTMLAnchorElement) => {
+    const chipId = chip.dataset.direction;
+    const hint = chip.dataset.hint;
+    const label = chip.querySelector('.direction-chip__label')?.textContent?.trim();
+    if (!chipId || !hint || !label) return;
+
+    if (selectedChip && selectedChip !== chip) {
+      setChipSelected(selectedChip, false);
+    }
+
+    selectedChip = chip;
+    setChipSelected(chip, true);
+
+    const detail: HeroDirectionsConsultDetail = {
+      chip: chipId,
+      label,
+      hint,
+      href: chip.href,
+    };
+
+    document.dispatchEvent(
+      new CustomEvent(HERO_DIRECTIONS_EVENTS.consult, { detail }),
+    );
   };
 
   const onHighlight = (event: Event) => {
@@ -109,7 +147,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
 
     if (detail.active && detail.chip) {
       guideActive = true;
-      closeMobileHint();
+      clearSelected();
       const chip = setSpotlight(detail.chip);
       updateBeam(chip ?? null);
       nav.classList.add('directions-nav--guided');
@@ -131,7 +169,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
 
   const onGuideStart = () => {
     guideActive = true;
-    closeMobileHint();
+    clearSelected();
     nav.classList.add('directions-nav--guided');
   };
 
@@ -140,6 +178,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
     nav.classList.remove('directions-nav--guided');
     clearSpotlight();
     hideBeam();
+    clearSelected();
   };
 
   const onChipInteraction = () => {
@@ -154,48 +193,58 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
     }
   };
 
+  const onDocumentClick = (event: MouseEvent) => {
+    if (!selectedChip) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (selectedChip.contains(target)) return;
+    if (target instanceof Element && target.closest('#hero-guide-chip-link')) return;
+    clearSelected();
+  };
+
+  const onDocumentKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !selectedChip) return;
+    event.preventDefault();
+    const chip = selectedChip;
+    clearSelected();
+    chip.focus();
+  };
+
   revealNav();
 
   chips.forEach((chip) => {
     chip.addEventListener('pointerenter', onChipInteraction, { once: true });
     chip.addEventListener('focus', onChipInteraction, { once: true });
 
-    if (coarsePointer) {
-      chip.addEventListener('click', (event) => {
-        if (guideActive) return;
+    chip.addEventListener('click', (event) => {
+      if (guideActive) return;
 
-        if (openHintChip === chip) {
-          closeMobileHint();
-          return;
-        }
+      if (selectedChip === chip) {
+        setChipSelected(chip, false);
+        selectedChip = null;
+        return;
+      }
 
-        event.preventDefault();
-        closeMobileHint();
-        chip.classList.add('direction-chip--hint-open');
-        openHintChip = chip;
-      });
-    }
+      event.preventDefault();
+      consultChip(chip);
+    });
   });
 
-  if (coarsePointer) {
-    document.addEventListener('click', (event) => {
-      if (!openHintChip) return;
-      if (event.target instanceof Node && openHintChip.contains(event.target)) return;
-      closeMobileHint();
-    });
-  }
-
+  document.addEventListener('click', onDocumentClick);
+  document.addEventListener('keydown', onDocumentKeyDown);
   document.addEventListener(HERO_DIRECTIONS_EVENTS.highlight, onHighlight);
   document.addEventListener(HERO_DIRECTIONS_EVENTS.guideStart, onGuideStart);
   document.addEventListener(HERO_DIRECTIONS_EVENTS.guideEnd, onGuideEnd);
   window.addEventListener('resize', onResize, { passive: true });
 
   return () => {
-    closeMobileHint();
+    clearSelected();
     clearSpotlight();
     hideBeam();
     beamEl?.remove();
     beamEl = null;
+    document.removeEventListener('click', onDocumentClick);
+    document.removeEventListener('keydown', onDocumentKeyDown);
     document.removeEventListener(HERO_DIRECTIONS_EVENTS.highlight, onHighlight);
     document.removeEventListener(HERO_DIRECTIONS_EVENTS.guideStart, onGuideStart);
     document.removeEventListener(HERO_DIRECTIONS_EVENTS.guideEnd, onGuideEnd);

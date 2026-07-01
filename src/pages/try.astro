@@ -1,0 +1,322 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Contact from '@/components/sections/Contact.astro';
+import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
+import { ASSISTANT, SITE } from '@/data/site';
+import crmProjects from '@/data/crm-projects.json';
+import { ArrowUpRight, Bot, FolderKanban, MessageCircle, Phone } from '@lucide/astro';
+
+const featuredCases = crmProjects.slice(0, 3);
+
+const sampleQuestions = [
+  'Сколько стоит внедрение CRM?',
+  'Какие сроки внедрения Bitrix24?',
+  'Работаете ли вы удалённо по России?',
+  'Что входит в первую консультацию?',
+] as const;
+---
+
+<Layout
+  title="Попробовать — Александра и кейсы CRM | WorldCashbox"
+  description="Спросите Александру о CRM и автоматизации, посмотрите кейсы с метриками и оставьте заявку на демо Bitrix24 — WorldCashbox."
+  canonical={`${SITE.url}/try`}
+>
+  <section class="landing-hero relative overflow-hidden">
+    <div class="container-page relative z-[1]">
+      <Breadcrumbs
+        items={[{ label: 'Главная', href: '/' }, { label: 'Попробовать' }]}
+        variant="compact"
+      />
+
+      <p class="section-eyebrow mt-3">Без обязательств</p>
+      <h1 class="hero-title hero-title--hub mt-2">
+        Попробуйте<br />
+        <span class="hero-title__accent">до заявки</span>
+      </h1>
+      <p class="section-subtitle mt-6 max-w-3xl">
+        Задайте вопрос {ASSISTANT.nameInstrumental}, посмотрите реальные кейсы с цифрами или оставьте контакт —
+        менеджер покажет демо CRM под вашу задачу.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-padding relative overflow-hidden pt-0">
+    <div class="container-page relative z-[1]">
+      <ul class="try-paths" role="list">
+        <li class="try-paths__item">
+          <article class="try-path-card card-surface">
+            <div class="try-path-card__icon" aria-hidden="true">
+              <Bot size={22} stroke-width={2} />
+            </div>
+            <h2 class="try-path-card__title">Спросить {ASSISTANT.nameAccusative}</h2>
+            <p class="try-path-card__desc text-pretty">
+              {ASSISTANT.name} ответит голосом и 3D-аватаром о CRM, сроках и услугах — прямо на сайте.
+            </p>
+            <button type="button" class="btn-primary-glow try-path-card__cta" data-open-assistant>
+              <MessageCircle size={18} aria-hidden="true" />
+              {ASSISTANT.toggleLabel}
+            </button>
+          </article>
+        </li>
+
+        <li class="try-paths__item">
+          <article class="try-path-card card-surface">
+            <div class="try-path-card__icon" aria-hidden="true">
+              <FolderKanban size={22} stroke-width={2} />
+            </div>
+            <h2 class="try-path-card__title">Посмотреть кейсы</h2>
+            <p class="try-path-card__desc text-pretty">
+              Четыре внедрения CRM с метриками: строительство, e-commerce, салон, EdTech.
+            </p>
+            <a href="/projects/crm" class="btn-secondary try-path-card__cta">
+              Кейсы CRM
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </article>
+        </li>
+
+        <li class="try-paths__item">
+          <article class="try-path-card card-surface">
+            <div class="try-path-card__icon" aria-hidden="true">
+              <Phone size={22} stroke-width={2} />
+            </div>
+            <h2 class="try-path-card__title">Запросить демо</h2>
+            <p class="try-path-card__desc text-pretty">
+              Покажем Bitrix24 или другую CRM на ваших процессах — первая консультация бесплатно.
+            </p>
+            <a href="#contact" class="btn-secondary try-path-card__cta">
+              Оставить заявку
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </article>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-padding section-alt relative overflow-hidden" aria-labelledby="try-assistant-title">
+    <div class="container-page relative z-[1] max-w-3xl">
+      <h2 id="try-assistant-title" class="section-title-display">
+        Примеры вопросов для {ASSISTANT.nameGenitive}
+      </h2>
+      <p class="section-subtitle mt-4">
+        Нажмите на вопрос — откроется чат с {ASSISTANT.nameInstrumental} и отправится запрос. Можно задать свой в
+        свободной форме.
+      </p>
+
+      <ul class="try-questions mt-8" role="list">
+        {
+          sampleQuestions.map((question) => (
+            <li>
+              <button
+                type="button"
+                class="try-question-chip"
+                data-open-assistant
+                data-assistant-question={question}
+              >
+                {question}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="mt-6 text-sm text-text-muted">
+        {ASSISTANT.name} отвечает по базе знаний WorldCashbox. Для расчёта сметы и демо оставьте контакт ниже —
+        менеджер перезвонит в рабочий день.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-padding relative overflow-hidden" aria-labelledby="try-cases-title">
+    <div class="container-page relative z-[1]">
+      <div class="try-cases-header">
+        <div class="min-w-0">
+          <h2 id="try-cases-title" class="section-title-display">Кейсы с результатами</h2>
+          <p class="section-subtitle mt-4 max-w-2xl">
+            Коротко о задаче, решении и метрике — полный разбор на странице каждого кейса.
+          </p>
+        </div>
+        <a href="/projects/crm" class="try-cases-all btn-secondary shrink-0">
+          Все кейсы
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
+        {featuredCases.map((project) => <CaseSpotlightCard {...project} />)}
+      </div>
+    </div>
+  </section>
+
+  <Contact source="Попробовать: заявка на демо" />
+</Layout>
+
+<script>
+  const OPEN_DELAY_MS = 650;
+
+  async function openAssistant(question?: string) {
+    const toggle = document.getElementById('assistant-toggle');
+    if (!(toggle instanceof HTMLButtonElement)) return;
+
+    toggle.click();
+
+    if (!question) return;
+
+    await new Promise((resolve) => window.setTimeout(resolve, OPEN_DELAY_MS));
+
+    const input = document.getElementById('assistant-input');
+    const form = document.getElementById('assistant-form');
+    if (input instanceof HTMLInputElement && form instanceof HTMLFormElement) {
+      input.value = question;
+      form.requestSubmit();
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-assistant]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const question = trigger.getAttribute('data-assistant-question') ?? undefined;
+      void openAssistant(question);
+    });
+  });
+</script>
+
+<style>
+  .try-paths {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .try-paths {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .try-paths__item {
+    min-width: 0;
+  }
+
+  .try-path-card {
+    display: flex;
+    height: 100%;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .try-path-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: rgb(var(--accent-rgb) / 0.1);
+    color: var(--color-brand-600);
+  }
+
+  html[data-theme='dark'] .try-path-card__icon {
+    color: var(--color-brand-400);
+  }
+
+  .try-path-card__title {
+    margin-top: 1.25rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+
+  .try-path-card__desc {
+    margin-top: 0.625rem;
+    flex: 1;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .try-path-card__cta {
+    margin-top: 1.5rem;
+    display: inline-flex;
+    min-height: 2.75rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .try-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .try-question-chip {
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.625rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: anywhere;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .try-question-chip:hover {
+      border-color: var(--card-hover-border);
+      color: var(--color-text-primary);
+      background: var(--nav-hover-bg);
+    }
+  }
+
+  .try-question-chip:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .try-cases-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .try-cases-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+  }
+
+  .try-cases-all {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .try-question-chip {
+      transition: none;
+    }
+  }
+</style>

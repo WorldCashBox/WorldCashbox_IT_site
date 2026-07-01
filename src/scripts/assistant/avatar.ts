@@ -35,10 +35,17 @@ const BLINK_INTERVAL_MIN = 2.5;
 const BLINK_INTERVAL_MAX = 5.5;
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
-const ORBIT_TARGET_Y = 1.0;
+const ORBIT_TARGET_Y = 1.06;
 const ORBIT_SENSITIVITY = 0.004;
 const ORBIT_AZIMUTH_LIMIT = 0.55;
 const ORBIT_POLAR_LIMIT = 0.22;
+const LOOK_YAW_LIMIT = 0.45;
+/** Базовый взгляд при загрузке и без курсора (отриц. = чуть вверх). */
+const LOOK_PITCH_NEUTRAL = -0.22;
+const LOOK_PITCH_EXTRA_UP = 0.04;
+const LOOK_PITCH_MAX_DOWN = 0.09;
+const LOOK_PITCH_DOWN_SCALE = 0.35;
+const LOOK_SMOOTHING = 0.12;
 
 export type AvatarState = 'idle' | 'thinking' | 'speaking';
 
@@ -157,6 +164,15 @@ export class AssistantAvatar {
   private pointerId: number | null = null;
   private lastPointer = { x: 0, y: 0 };
   private orbitAbort: AbortController | null = null;
+  private lookCurrentYaw = 0;
+  private lookCurrentPitch = 0;
+  private pointerClientX = 0;
+  private pointerClientY = 0;
+  private pointerTrackActive = false;
+  private lookHeadWorld = new THREE.Vector3();
+  private lookProjected = new THREE.Vector3();
+  private cursorTrackEl: HTMLElement | null = null;
+  private cursorLookAbort: AbortController | null = null;
 
   constructor(canvas: HTMLCanvasElement, audio: AssistantAudio) {
     this.canvas = canvas;
@@ -170,7 +186,7 @@ export class AssistantAvatar {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    this.camera.position.set(0, 1.05, 1.2);
+    this.camera.position.set(0, 1.1, 1.2);
     this.camera.lookAt(this.orbitTarget);
     this.initOrbitFromCamera();
 
@@ -198,6 +214,12 @@ export class AssistantAvatar {
       this.renderSources.delete(source);
     }
     this.syncRenderLoop();
+  }
+
+  /** Область, внутри которой курсор управляет взглядом (например, hero-guide-root). */
+  setCursorTrackElement(element: HTMLElement | null): void {
+    this.cursorTrackEl = element;
+    this.setupCursorLook();
   }
 
   resize(): void {
@@ -253,6 +275,8 @@ export class AssistantAvatar {
     this.disposed = true;
     this.orbitAbort?.abort();
     this.orbitAbort = null;
+    this.cursorLookAbort?.abort();
+    this.cursorLookAbort = null;
     this.stopRenderLoop();
     this.resizeObserver?.disconnect();
     this.mixer?.stopAllAction();
@@ -363,6 +387,145 @@ export class AssistantAvatar {
     this.canvas.addEventListener('pointercancel', endDrag, { signal });
   }
 
+  private setupCursorLook(): void {
+    this.cursorLookAbort?.abort();
+    this.cursorLookAbort = null;
+    this.pointerTrackActive = false;
+
+    const el = this.cursorTrackEl;
+    if (!el) return;
+
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    this.cursorLookAbort = new AbortController();
+    const { signal } = this.cursorLookAbort;
+
+    const updateFromPointer = (clientX: number, clientY: number) => {
+      if (this.pointerId !== null) return;
+      this.pointerClientX = clientX;
+      this.pointerClientY = clientY;
+      this.pointerTrackActive = true;
+    };
+
+    const resetLook = () => {
+      this.pointerTrackActive = false;
+    };
+
+    el.addEventListener('pointermove', (event) => updateFromPointer(event.clientX, event.clientY), {
+      signal,
+      passive: true,
+    });
+    el.addEventListener('pointerleave', resetLook, { signal });
+  }
+
+  private computeLookTowardPointer(): { yaw: number; pitch: number } {
+    if (!this.headBone || !this.pointerTrackActive) {
+      return { yaw: 0, pitch: LOOK_PITCH_NEUTRAL };
+    }
+
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return { yaw: 0, pitch: LOOK_PITCH_NEUTRAL };
+    }
+
+    this.headBone.updateWorldMatrix(true, false);
+    this.lookHeadWorld.setFromMatrixPosition(this.headBone.matrixWorld);
+    this.lookProjected.copy(this.lookHeadWorld).project(this.camera);
+
+    const headScreenX = (this.lookProjected.x * 0.5 + 0.5) * rect.width + rect.left;
+    const headScreenY = (-this.lookProjected.y * 0.5 + 0.5) * rect.height + rect.top;
+
+    const dx = this.pointerClientX - headScreenX;
+    let dy = this.pointerClientY - headScreenY;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 4) {
+      return { yaw: 0, pitch: LOOK_PITCH_NEUTRAL };
+    }
+
+    if (dy > 0) {
+      dy *= LOOK_PITCH_DOWN_SCALE;
+    }
+
+    const focal = Math.max(rect.width * 0.9, 96);
+    const pitch = THREE.MathUtils.clamp(
+      LOOK_PITCH_NEUTRAL + Math.atan2(dy, focal),
+      LOOK_PITCH_NEUTRAL - LOOK_PITCH_EXTRA_UP,
+      LOOK_PITCH_NEUTRAL + LOOK_PITCH_MAX_DOWN,
+    );
+
+    return {
+      yaw: THREE.MathUtils.clamp(Math.atan2(dx, focal), -LOOK_YAW_LIMIT, LOOK_YAW_LIMIT),
+      pitch,
+    };
+  }
+
+  private clampLookPitch(pitch: number): number {
+    return THREE.MathUtils.clamp(
+      pitch,
+      LOOK_PITCH_NEUTRAL - LOOK_PITCH_EXTRA_UP,
+      LOOK_PITCH_NEUTRAL + LOOK_PITCH_MAX_DOWN,
+    );
+  }
+
+  private updateHeadLook(audioActive: boolean): void {
+    if (!this.headBone) return;
+
+    let targetYaw = 0;
+    let targetPitch = 0;
+
+    if (this.pointerId === null) {
+      const look = this.computeLookTowardPointer();
+      targetYaw = look.yaw;
+      targetPitch = look.pitch;
+    } else {
+      targetPitch = LOOK_PITCH_NEUTRAL;
+    }
+
+    if (audioActive) {
+      targetYaw = THREE.MathUtils.lerp(targetYaw, 0.08, 0.35);
+      targetPitch = THREE.MathUtils.lerp(targetPitch, LOOK_PITCH_NEUTRAL + 0.04, 0.45);
+    }
+
+    this.lookCurrentYaw = THREE.MathUtils.lerp(this.lookCurrentYaw, targetYaw, LOOK_SMOOTHING);
+    this.lookCurrentPitch = THREE.MathUtils.lerp(this.lookCurrentPitch, targetPitch, LOOK_SMOOTHING);
+
+    this.headBone.rotation.y = this.lookCurrentYaw;
+    this.headBone.rotation.x = this.clampLookPitch(this.lookCurrentPitch);
+  }
+
+  private applyEyeLookMorphs(): void {
+    if (!this.head?.morphTargetDictionary) return;
+
+    const yaw = this.lookCurrentYaw / LOOK_YAW_LIMIT;
+    const pitchDelta = this.lookCurrentPitch - LOOK_PITCH_NEUTRAL;
+    const pitchUp = Math.max(0, -pitchDelta / LOOK_PITCH_EXTRA_UP);
+    const pitchDown = Math.max(0, pitchDelta / LOOK_PITCH_MAX_DOWN);
+    const yawRight = Math.max(0, yaw);
+    const yawLeft = Math.max(0, -yaw);
+
+    setMorph(this.head, 'eyeLookUp', pitchUp * 0.65);
+    setMorph(this.head, 'eyeLookDown', pitchDown * 0.65);
+    setMorph(this.head, 'eyeLookOutLeft', yawRight * 0.55);
+    setMorph(this.head, 'eyeLookInLeft', yawLeft * 0.45);
+    setMorph(this.head, 'eyeLookOutRight', yawLeft * 0.55);
+    setMorph(this.head, 'eyeLookInRight', yawRight * 0.45);
+  }
+
+  private resetEyeLookMorphs(): void {
+    if (!this.head) return;
+    for (const key of [
+      'eyeLookUp',
+      'eyeLookDown',
+      'eyeLookOutLeft',
+      'eyeLookInLeft',
+      'eyeLookOutRight',
+      'eyeLookInRight',
+    ]) {
+      setMorph(this.head, key, 0);
+    }
+  }
+
   private syncRenderLoop(): void {
     if (this.disposed) return;
 
@@ -393,13 +556,18 @@ export class AssistantAvatar {
       if (this.disposed) return;
 
       const clone = cloneSkinnedScene(gltf.scene) as THREE.Object3D;
-      clone.position.set(0, -2.0, 0);
+      clone.position.set(0, -1.9, 0);
       clone.scale.setScalar(1.85);
       this.root.add(clone);
 
       this.head = clone.getObjectByName('Wolf3D_Head') as MorphNode | undefined;
       this.teeth = clone.getObjectByName('Wolf3D_Teeth') as MorphNode | undefined;
       this.headBone = clone.getObjectByName('Head') ?? undefined;
+
+      if (this.headBone) {
+        this.lookCurrentPitch = LOOK_PITCH_NEUTRAL;
+        this.headBone.rotation.x = LOOK_PITCH_NEUTRAL;
+      }
 
       this.mixer = new THREE.AnimationMixer(clone);
       await this.loadIdleAnimation();
@@ -468,10 +636,13 @@ export class AssistantAvatar {
       this.animateBlink(delta);
     }
 
-    if (this.headBone) {
-      const targetY = audioActive ? 0.08 : 0;
-      this.headBone.rotation.y = THREE.MathUtils.lerp(this.headBone.rotation.y, targetY, 0.02);
+    if (audioActive) {
+      this.resetEyeLookMorphs();
+    } else {
+      this.applyEyeLookMorphs();
     }
+
+    this.updateHeadLook(audioActive);
 
     this.renderer.render(this.scene, this.camera);
   };

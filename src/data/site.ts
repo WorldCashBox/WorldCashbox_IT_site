@@ -40,10 +40,13 @@ export const SITE = {
 
 export const ASSISTANT = {
   name: 'Александра',
+  nameAccusative: 'Александру',
+  nameGenitive: 'Александры',
+  nameInstrumental: 'Александрой',
   toggleLabel: 'Задать вопрос',
-  eyebrow: 'AI-консультант',
+  eyebrow: 'На связи',
   welcomeFallback:
-    'Здравствуйте! Я Александра, AI-консультант WorldCashbox. Спросите о CRM, сроках внедрения или наших услугах — или оставьте контакт, и менеджер перезвонит.',
+    'Здравствуйте! Я Александра. Подскажу по CRM, срокам внедрения и услугам WorldCashbox — или оставьте контакт, и менеджер перезвонит.',
   contactCtaLabel: 'Оставить контакт',
 } as const;
 
@@ -53,7 +56,7 @@ export const NAV_LINKS = [
   { href: '/projects/crm', label: 'Кейсы' },
   { href: '/#faq', label: 'FAQ' },
   { href: '/#steps', label: 'Этапы' },
-  { href: '/demo', label: 'Демо' },
+  { href: '/try', label: 'Попробовать' },
   { href: '/#contact', label: 'Контакты' },
 ] as const;
 
@@ -81,9 +84,9 @@ export const MOBILE_MENU_BENTO = [
     accent: 'top-left' as const,
   },
   {
-    href: '/demo',
-    label: 'Демо',
-    hint: 'Попробовать на сайте',
+    href: '/try',
+    label: 'Попробовать',
+    hint: 'AI и кейсы CRM',
     icon: 'play' as const,
     accent: 'bottom-right' as const,
   },
@@ -103,7 +106,7 @@ export const FOOTER_SECTIONS = [
       { href: '/industries', label: 'Отрасли' },
       { href: '/projects/crm', label: 'Кейсы CRM' },
       { href: '/projects/websites', label: 'Проекты сайтов' },
-      { href: '/demo', label: 'Демо' },
+      { href: '/try', label: 'Попробовать' },
       { href: '/#contact', label: 'Контакты' },
     ],
   },
@@ -266,7 +269,7 @@ export function isNavPageActive(pathname: string, href: string): boolean {
   if (href === '/services') return path === '/services' || path.startsWith('/services/');
   if (href === '/industries') return path === '/industries' || path.startsWith('/industries/');
   if (href === '/projects/crm') return path.startsWith('/projects/');
-  if (href === '/demo') return path === '/demo' || path.startsWith('/demo/');
+  if (href === '/try') return path === '/try' || path.startsWith('/try/');
 
   return false;
 }
@@ -307,8 +310,6 @@ export function resolveContactHref(pathname: string): string {
 
 /** Страницы с noindex — не попадают в sitemap */
 export const NOINDEX_PATHS = [
-  '/demo',
-  '/demo/',
   '/privacy',
   '/privacy/',
   '/prototypes',

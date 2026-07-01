@@ -36,13 +36,8 @@ const icons: Record<string, typeof Settings> = {
       SERVICE_GROUPS.map((group, groupIndex) => (
         <section class="services-hub__group" data-reveal style={`--group-i: ${groupIndex}`}>
           <header class="services-hub__header">
-            <span class="services-hub__index tabular-nums">
-              {String(groupIndex + 1).padStart(2, '0')}
-            </span>
-            <div>
-              <h2 class="services-hub__title section-title-display">{group.title}</h2>
-              <p class="services-hub__subtitle">{group.subtitle}</p>
-            </div>
+            <h2 class="services-hub__title section-title-display">{group.title}</h2>
+            <p class="services-hub__subtitle">{group.subtitle}</p>
           </header>
 
           <ul class="services-hub__list" role="list">
@@ -55,7 +50,6 @@ const icons: Record<string, typeof Settings> = {
                   <a
                     href={`/services/${landing.slug}`}
                     class="services-hub__link"
-                    aria-label={`${landing.navLabel} — подробнее`}
                   >
                     <span class="services-hub__icon" aria-hidden="true">
                       <Icon size={20} stroke-width={1.75} />
@@ -82,25 +76,41 @@ const icons: Record<string, typeof Settings> = {
   .services-hub {
     display: flex;
     flex-direction: column;
-    gap: 3rem;
+    gap: 2.75rem;
   }
 
   @media (min-width: 768px) {
     .services-hub {
-      gap: 3.5rem;
+      gap: 3.25rem;
     }
   }
 
   .services-hub__group {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.125rem;
+  }
+
+  .services-hub__group + .services-hub__group {
+    padding-top: 2.75rem;
+    border-top: 1px solid var(--card-border);
+  }
+
+  @media (min-width: 768px) {
+    .services-hub__group + .services-hub__group {
+      padding-top: 3.25rem;
+    }
   }
 
   @media (min-width: 1024px) {
     .services-hub__group {
       grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
-      gap: 2.5rem 3.5rem;
+      gap: 2rem 3rem;
       align-items: start;
+    }
+
+    .services-hub__group + .services-hub__group {
+      padding-top: 0;
+      border-top: none;
     }
 
     .services-hub__header {
@@ -111,21 +121,22 @@ const icons: Record<string, typeof Settings> = {
 
   .services-hub__header {
     display: flex;
-    gap: 1rem;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
   }
 
-  .services-hub__index {
-    flex-shrink: 0;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1.75rem;
-    color: var(--color-text-muted);
+  .services-hub__header::before {
+    content: '';
+    width: 1.75rem;
+    height: 2px;
+    margin-bottom: 0.875rem;
+    border-radius: 1px;
+    background: var(--card-border);
   }
 
   .services-hub__title {
     margin: 0;
+    text-wrap: balance;
   }
 
   .services-hub__subtitle {
@@ -133,6 +144,13 @@ const icons: Record<string, typeof Settings> = {
     font-size: 0.9375rem;
     line-height: 1.5;
     color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 768px) {
+    .services-hub__subtitle {
+      font-size: 1rem;
+    }
   }
 
   .services-hub__list {
@@ -141,6 +159,12 @@ const icons: Record<string, typeof Settings> = {
     gap: 0.5rem;
     margin: 0;
     padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .services-hub__list {
+      gap: 0.625rem;
+    }
   }
 
   .services-hub__link {
@@ -153,26 +177,52 @@ const icons: Record<string, typeof Settings> = {
     border-radius: 0.875rem;
     border: 1px solid var(--card-border);
     background: var(--card-bg);
+    box-shadow: var(--shadow-card);
     text-decoration: none;
     transition:
       transform 0.25s cubic-bezier(0.2, 0, 0, 1),
       border-color 0.2s ease,
-      background-color 0.2s ease;
+      background-color 0.2s ease,
+      box-shadow 0.25s ease;
+  }
+
+  @media (min-width: 768px) {
+    .services-hub__link {
+      padding: 1rem 1.25rem;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
     .services-hub__link:hover {
-      transform: translateX(4px);
-      border-color: rgb(var(--accent-rgb) / 0.35);
+      transform: translateY(-2px);
+      border-color: rgb(var(--accent-rgb) / 0.28);
       background: rgb(var(--accent-rgb) / 0.04);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .services-hub__link:hover .services-hub__icon {
+      border-color: rgb(var(--accent-rgb) / 0.28);
+      background: rgb(var(--accent-rgb) / 0.08);
+      color: rgb(var(--accent-strong-rgb));
+    }
+
+    .services-hub__link:hover .services-hub__name {
+      color: var(--color-brand-700);
+    }
+
+    html[data-theme='dark'] .services-hub__link:hover .services-hub__name {
+      color: var(--color-brand-300);
     }
 
     .services-hub__link:hover .services-hub__arrow {
-      transform: translate(2px, -2px);
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1) translate(1px, -1px);
+      color: rgb(var(--accent-strong-rgb));
     }
 
     .services-hub__link:active {
-      transform: translateX(2px);
+      transform: translateY(-1px);
     }
   }
 
@@ -188,15 +238,21 @@ const icons: Record<string, typeof Settings> = {
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 0.625rem;
-    border: 1px solid rgb(var(--accent-rgb) / 0.2);
-    background: rgb(var(--accent-rgb) / 0.08);
-    color: rgb(var(--accent-strong-rgb));
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--color-text-muted);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   .services-hub__name {
     display: block;
     font-weight: 600;
+    line-height: 1.35;
     color: var(--color-text-primary);
+    transition: color 0.2s ease;
   }
 
   .services-hub__hook {
@@ -210,8 +266,40 @@ const icons: Record<string, typeof Settings> = {
     color: var(--color-text-muted);
   }
 
+  @media (min-width: 768px) {
+    .services-hub__hook {
+      font-size: 0.875rem;
+    }
+  }
+
   .services-hub__arrow {
-    color: rgb(var(--accent-strong-rgb));
-    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+    color: var(--color-text-muted);
+    opacity: 0.45;
+    filter: blur(1px);
+    transform: scale(0.85);
+    transition:
+      opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.28s cubic-bezier(0.2, 0, 0, 1),
+      filter 0.28s cubic-bezier(0.2, 0, 0, 1),
+      color 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .services-hub__link,
+    .services-hub__icon,
+    .services-hub__name,
+    .services-hub__arrow {
+      transition: none;
+    }
+
+    .services-hub__link:hover {
+      transform: none;
+    }
+
+    .services-hub__arrow {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
   }
 </style>

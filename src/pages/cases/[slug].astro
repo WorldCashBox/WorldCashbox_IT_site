@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import CaseMetricCard from '@/components/ui/CaseMetricCard.astro';
 import { getCollection, render } from 'astro:content';
 import { SITE } from '@/data/site';
 import crmProjects from '@/data/crm-projects.json';
@@ -18,6 +19,8 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const caseUrl = new URL(`/cases/${entry.id}`, SITE.url).href;
 const projectMeta = crmProjects.find((p) => p.slug === entry.id);
+const hasDeliverables = entry.data.deliverables.length > 0;
+const hasResults = entry.data.results.length > 0;
 
 const breadcrumbSchema = {
   '@type': 'BreadcrumbList',
@@ -56,72 +59,82 @@ const articleSchema = {
         ]}
       />
 
-      <article>
+      <article class="case-article">
         {entry.data.industry && (
-          <p class="text-sm text-text-muted">{entry.data.industry}</p>
+          <p class="section-eyebrow">{entry.data.industry}</p>
         )}
-        <h1 class="mt-2 text-4xl font-bold text-text-primary">{entry.data.title}</h1>
+        <h1 class="section-title-display break-words">{entry.data.title}</h1>
 
-        <div class="mt-8 space-y-4 text-lg text-text-secondary">
-          <p><strong class="text-text-primary">Задача:</strong> {entry.data.task}</p>
-          <p><strong class="text-text-primary">Решение:</strong> {entry.data.solution}</p>
+        <div class="case-brief-grid mt-8">
+          <div class="case-brief-card card-surface">
+            <p class="section-eyebrow mb-3">Задача</p>
+            <p class="case-brief-card__body">{entry.data.task}</p>
+          </div>
+          <div class="case-brief-card card-surface">
+            <p class="section-eyebrow mb-3">Решение</p>
+            <p class="case-brief-card__body">{entry.data.solution}</p>
+          </div>
         </div>
 
         {
           projectMeta && (
-            <div class="mt-8 rounded-xl border border-gray-200 bg-brand-50/50 p-6">
-              <p class="text-sm leading-relaxed text-text-secondary">
-                <span>{projectMeta.before}</span>
-                <span class="mx-2 text-brand-500/60" aria-hidden="true">→</span>
-                <span>{projectMeta.after}</span>
-              </p>
-              <p class="mt-4 text-sm text-text-muted">
-                <span class="font-medium text-text-primary">{projectMeta.metric}</span>
-                {' '}
-                {projectMeta.metricLabel}
-              </p>
+            <div class="mt-8 min-w-0">
+              <CaseMetricCard
+                before={projectMeta.before}
+                after={projectMeta.after}
+                metric={projectMeta.metric}
+                metricLabel={projectMeta.metricLabel}
+              />
             </div>
           )
         }
 
-        <section class="mt-10">
-          <h2 class="text-2xl font-semibold text-text-primary">Что сделали</h2>
-          <ul class="mt-4 space-y-3">
-            {
-              entry.data.deliverables.map((item) => (
-                <li class="flex items-start gap-3 text-text-secondary">
-                  <CheckCircle2 class="mt-1 shrink-0 text-brand-500" size={18} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
+        {
+          hasDeliverables && (
+            <section class="mt-10">
+              <h2 class="case-section-title">Что сделали</h2>
+              <ul class="mt-4 space-y-3">
+                {
+                  entry.data.deliverables.map((item) => (
+                    <li class="case-list-item">
+                      <CheckCircle2 class="mt-1 shrink-0 text-brand-500" size={18} aria-hidden="true" />
+                      <span class="case-list-item__text">{item}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+          )
+        }
 
-        <section class="mt-10">
-          <h2 class="text-2xl font-semibold text-text-primary">Результат</h2>
-          <ul class="mt-4 space-y-3">
-            {
-              entry.data.results.map((item) => (
-                <li class="flex items-start gap-3 text-text-secondary">
-                  <CheckCircle2 class="mt-1 shrink-0 text-brand-500" size={18} aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
+        {
+          hasResults && (
+            <section class="mt-10">
+              <h2 class="case-section-title">Результат</h2>
+              <ul class="mt-4 space-y-3">
+                {
+                  entry.data.results.map((item) => (
+                    <li class="case-list-item">
+                      <CheckCircle2 class="mt-1 shrink-0 text-brand-500" size={18} aria-hidden="true" />
+                      <span class="case-list-item__text">{item}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </section>
+          )
+        }
 
-        <blockquote class="card-surface mt-10 border-l-4 border-brand-400">
-          <p class="text-text-secondary italic">«{entry.data.testimonial.quote}»</p>
-          <footer class="mt-4 text-sm text-text-muted">— {entry.data.testimonial.author}</footer>
+        <blockquote class="case-testimonial card-surface mt-10 border-l-4 border-brand-400">
+          <p class="case-testimonial__quote">«{entry.data.testimonial.quote}»</p>
+          <footer class="case-testimonial__author">— {entry.data.testimonial.author}</footer>
         </blockquote>
 
-        <div class="prose prose-invert mt-8 max-w-none text-text-muted">
+        <div class="case-prose">
           <Content />
         </div>
 
-        <a href="/projects/crm" class="btn-secondary mt-12 inline-flex items-center gap-2">
+        <a href="/projects/crm" class="btn-secondary mt-12 inline-flex min-h-11 items-center gap-2">
           <ArrowLeft size={18} aria-hidden="true" />
           Назад к кейсам
         </a>

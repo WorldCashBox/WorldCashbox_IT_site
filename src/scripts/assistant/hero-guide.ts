@@ -9,16 +9,39 @@ type GuideDeps = {
   ensureAvatar?: () => Promise<AssistantAvatar | null>;
 };
 
+function safeSessionGet(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    /* private mode / storage quota */
+  }
+}
+
+function safeSessionRemove(key: string): void {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    /* private mode */
+  }
+}
+
 export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
   const nav = document.querySelector('[data-hero-directions]');
   if (!nav) return () => undefined;
 
   const forceReplay = new URLSearchParams(window.location.search).has('replay-guide');
-  const guideAlreadySeen =
-    !forceReplay && sessionStorage.getItem(HERO_GUIDE.storageKey) === '1';
+  const guideAlreadySeen = !forceReplay && safeSessionGet(HERO_GUIDE.storageKey) === '1';
 
   if (forceReplay) {
-    sessionStorage.removeItem(HERO_GUIDE.storageKey);
+    safeSessionRemove(HERO_GUIDE.storageKey);
   }
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,10 +74,6 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
   const setBubbleText = (text: string) => {
     if (!bubble) return;
     bubble.textContent = text;
-  };
-
-  const hideBubble = () => {
-    bubble?.classList.remove('is-visible');
   };
 
   const showBubble = (text: string) => {
@@ -95,6 +114,7 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     setGuidingUi(false);
     avatarWrap?.removeAttribute('data-speaking');
     showBubble(HERO_GUIDE.idleLine);
+    document.dispatchEvent(new CustomEvent(HERO_DIRECTIONS_EVENTS.consultClear));
   };
 
   const finishGuide = (persist = true) => {
@@ -106,7 +126,7 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     deps.audio.stop();
     void deps.ensureAvatar?.().then((avatar) => avatar?.setState('idle'));
     if (persist) {
-      sessionStorage.setItem(HERO_GUIDE.storageKey, '1');
+      safeSessionSet(HERO_GUIDE.storageKey, '1');
     }
     document.dispatchEvent(new CustomEvent(HERO_DIRECTIONS_EVENTS.guideEnd));
   };
@@ -127,11 +147,15 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     const allowAudio = !prefersReduced && !coarsePointer && deps.audio.isEnabled();
 
     if (allowAudio && avatar) {
-      await avatar.prepareSpeech(HERO_GUIDE.audioFile);
-      deps.audio.play(HERO_GUIDE.audioFile, {
-        onStart: () => avatar.setState('speaking', 'happy'),
-        onEnd: () => avatar.setState('idle'),
-      });
+      try {
+        await avatar.prepareSpeech(HERO_GUIDE.audioFile);
+        deps.audio.play(HERO_GUIDE.audioFile, {
+          onStart: () => avatar.setState('speaking', 'happy'),
+          onEnd: () => avatar.setState('idle'),
+        });
+      } catch {
+        avatar.setState('idle');
+      }
     }
 
     for (const step of HERO_GUIDE.highlights) {

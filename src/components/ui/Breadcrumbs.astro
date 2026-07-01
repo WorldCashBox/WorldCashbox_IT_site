@@ -24,7 +24,11 @@ const { items, variant = 'default' } = Astro.props;
                 {item.label}
               </a>
             ) : (
-              <span class="breadcrumbs__current" aria-current={isLast ? 'page' : undefined}>
+              <span
+                class="breadcrumbs__current"
+                aria-current={isLast ? 'page' : undefined}
+                title={item.label}
+              >
                 {item.label}
               </span>
             )}
@@ -79,10 +83,25 @@ const { items, variant = 'default' } = Astro.props;
   }
 
   .breadcrumbs__current {
+    display: block;
+    min-width: 0;
+    max-width: min(100%, 11.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.3;
     color: var(--color-text-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .breadcrumbs__current {
+      max-width: none;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+    }
   }
 
   .breadcrumbs--compact .breadcrumbs__current {

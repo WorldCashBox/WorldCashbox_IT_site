@@ -32,14 +32,15 @@ const contactHref = resolveContactHref(Astro.url.pathname);
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktop = window.matchMedia('(min-width: 1024px)').matches;
+    const hideDelayMs = prefersReduced ? 0 : 280;
 
-    if (desktop || prefersReduced || (!contact && !lead)) {
+    if (desktop || (!contact && !lead)) {
       return;
     }
 
     let visible = false;
-    let formVisible = false;
     let footerVisible = false;
+    const sectionVisible = new Map<Element, boolean>();
 
     const show = () => {
       if (visible) return;
@@ -56,17 +57,29 @@ const contactHref = resolveContactHref(Astro.url.pathname);
       bar.classList.remove('is-visible');
       bar.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('has-sticky-cta');
+
+      if (hideDelayMs === 0) {
+        bar.hidden = true;
+        return;
+      }
+
       window.setTimeout(() => {
         if (!visible) bar.hidden = true;
-      }, 280);
+      }, hideDelayMs);
     };
 
+    const isFormVisible = () =>
+      [contact, lead].filter(Boolean).some((node) => sectionVisible.get(node!) === true);
+
     const syncBar = () => {
-      if (document.body.classList.contains('cookie-banner-open')) {
+      if (
+        document.body.classList.contains('cookie-banner-open') ||
+        document.body.classList.contains('cookie-settings-open')
+      ) {
         hide();
         return;
       }
-      if (formVisible || footerVisible) {
+      if (isFormVisible() || footerVisible) {
         hide();
         return;
       }
@@ -74,31 +87,28 @@ const contactHref = resolveContactHref(Astro.url.pathname);
       else hide();
     };
 
-    const readFormVisible = () =>
-      [contact, lead].filter(Boolean).some((node) => {
-        const rect = node.getBoundingClientRect();
-        const viewH = window.innerHeight || document.documentElement.clientHeight;
-        return rect.top < viewH * 0.85 && rect.bottom > viewH * 0.15;
-      });
-
-    const readFooterVisible = () => {
-      if (!footer) return false;
-      const rect = footer.getBoundingClientRect();
-      const viewH = window.innerHeight || document.documentElement.clientHeight;
-      return rect.top < viewH * 0.92;
+    const updateTargetVisibility = (target: Element, isVisible: boolean) => {
+      sectionVisible.set(target, isVisible);
+      if (target === footer) {
+        footerVisible = isVisible;
+      }
+      syncBar();
     };
 
     const onScroll = () => {
-      formVisible = readFormVisible();
-      footerVisible = readFooterVisible();
       syncBar();
     };
 
     const targets = [contact, lead, footer].filter(Boolean) as HTMLElement[];
     if (targets.length && 'IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(() => onScroll(), {
-        threshold: [0, 0.08, 0.15, 0.35],
-      });
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            updateTargetVisibility(entry.target, entry.isIntersecting);
+          });
+        },
+        { threshold: [0, 0.08, 0.15, 0.35] },
+      );
       targets.forEach((target) => observer.observe(target));
     }
 
@@ -107,7 +117,7 @@ const contactHref = resolveContactHref(Astro.url.pathname);
     const cookieObserver = new MutationObserver(() => syncBar());
     cookieObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-    onScroll();
+    syncBar();
 
     return () => {
       cookieObserver.disconnect();
@@ -158,6 +168,14 @@ const contactHref = resolveContactHref(Astro.url.pathname);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       transition: none;
+    }
+
+    .sticky-cta-bar:not(.is-visible) {
+      transform: translateY(110%);
+    }
+
+    .sticky-cta-bar.is-visible {
+      transform: translateY(0);
     }
   }
 

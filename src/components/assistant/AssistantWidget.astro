@@ -52,7 +52,7 @@ import { ASSISTANT } from '@/data/site';
     </header>
 
     <p id="assistant-panel-desc" class="sr-only">
-      Чат с AI-консультантом {ASSISTANT.name}. Задайте вопрос о CRM, сроках и услугах.
+      Чат с {ASSISTANT.nameInstrumental}. Задайте вопрос о CRM, сроках и услугах.
     </p>
 
     <div class="assistant-avatar-wrap" title="Потяните, чтобы повернуть">
@@ -184,6 +184,10 @@ import { ASSISTANT } from '@/data/site';
     opacity: 0;
   }
 
+  .assistant-root.assistant-root--open {
+    z-index: calc(var(--z-site-header) + 1);
+  }
+
   .assistant-shell {
     position: relative;
     overflow: hidden;
@@ -288,8 +292,21 @@ import { ASSISTANT } from '@/data/site';
 
   .assistant-shell[data-state='open'] .assistant-messages {
     flex: 1;
-    min-height: 9.5rem;
+    min-height: 0;
     max-height: none;
+  }
+
+  @media (min-width: 641px) {
+    .assistant-shell[data-state='opening'] .assistant-avatar-wrap,
+    .assistant-shell[data-state='open'] .assistant-avatar-wrap {
+      height: 8.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .assistant-shell[data-state='opening'] .assistant-suggestions,
+    .assistant-shell[data-state='open'] .assistant-suggestions {
+      max-height: 7rem;
+    }
   }
 
   .assistant-header {
@@ -889,7 +906,23 @@ import { ASSISTANT } from '@/data/site';
     }
 
     .assistant-root.assistant-root--open .assistant-header {
+      position: sticky;
+      top: 0;
+      z-index: 3;
       padding-top: max(1rem, env(safe-area-inset-top, 0px));
+      background: var(--card-bg);
+    }
+
+    .assistant-root.assistant-root--open .assistant-status-pill {
+      display: none;
+    }
+
+    .assistant-root.assistant-root--open .assistant-close {
+      min-width: 3rem;
+      min-height: 3rem;
+      border-radius: 999px;
+      background: var(--assistant-inset);
+      color: var(--color-text-primary);
     }
 
     .assistant-root.assistant-root--open .assistant-avatar-wrap {
