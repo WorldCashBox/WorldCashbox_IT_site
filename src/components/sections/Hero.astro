@@ -75,7 +75,7 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
                 <a id="hero-guide-chip-link" class="hero-guide-consultant__chip-link" hidden tabindex="-1">
                   {HERO_GUIDE.chipLinkLabel}
                 </a>
-                <a id="hero-guide-cta" class="hero-guide-consultant__cta" href="#lead" hidden>
+                <a id="hero-guide-cta" class="hero-guide-consultant__cta btn-primary" href="#lead" hidden>
                   Обсудить задачу
                 </a>
                 <p id="hero-guide-cta-note" class="hero-guide-consultant__cta-note" hidden></p>
@@ -131,7 +131,7 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
                         <span class="direction-chip__label">{item.label}</span>
                         <span
                           id={`direction-hint-${index + featuredDirections.length}`}
-                          class="direction-chip__hint">{item.hint}</span
+                          class="sr-only">{item.hint}</span
                         >
                       </a>
                     </li>
@@ -403,9 +403,9 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     overflow-wrap: anywhere;
     word-break: break-word;
     color: var(--color-text-primary);
-    background: var(--color-surface-900);
+    background: color-mix(in srgb, var(--card-bg) 92%, rgb(var(--accent-rgb) / 0.06));
     border: 1px solid var(--card-border);
-    box-shadow: none;
+    box-shadow: 0 1px 0 rgb(var(--accent-rgb) / 0.04);
     opacity: 0;
     transform: translateY(4px);
     transition:
@@ -460,26 +460,17 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
   }
 
   .hero-guide-consultant__cta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     min-height: 2.5rem;
     padding: 0.5rem 1rem;
     border-radius: 0.625rem;
     font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    text-decoration: none;
-    color: #fff;
-    background: var(--magnetic-box-active-bg);
-    border: 1px solid var(--magnetic-box-active-border);
-    box-shadow: var(--magnetic-box-active-shadow);
     opacity: 0;
     transform: translateY(4px);
     transition:
       opacity 0.3s ease,
-      transform 0.3s cubic-bezier(0.2, 0, 0, 1),
-      background-color 0.15s ease;
+      transform 0.3s cubic-bezier(0.2, 0, 0, 1);
   }
 
   .hero-guide-consultant__cta.is-visible {
@@ -489,11 +480,6 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
 
   .hero-guide-consultant__cta[hidden] {
     display: none;
-  }
-
-  .hero-guide-consultant__cta:hover {
-    filter: brightness(1.05);
-    transform: translateY(-1px);
   }
 
   .hero-guide-consultant__cta:focus-visible {
@@ -532,7 +518,8 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     border-style: dashed;
     box-shadow: none;
     font-size: 0.8125rem;
-    letter-spacing: 0.03em;
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 
   .direction-chip--more:hover {
@@ -622,7 +609,7 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     }
 
     .direction-chip--compact {
-      min-height: 40px;
+      min-height: 44px;
       padding: 0.5rem 0.875rem;
     }
 
@@ -667,16 +654,14 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     justify-content: center;
     border-radius: 0.625rem;
     padding: 0.625rem 1rem;
-    font-size: clamp(0.8125rem, 2.2vw, 1.0625rem);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: clamp(0.8125rem, 2.2vw, 0.9375rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
     color: var(--color-brand-700);
     text-decoration: none;
     background: var(--card-bg);
-    box-shadow:
-      0 0 0 1px var(--card-border),
-      0 4px 16px rgb(var(--accent-rgb) / 0.06);
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-card);
     opacity: 0;
     transform: translateY(10px);
     transition:
@@ -703,7 +688,8 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     min-height: 4.75rem;
     padding: 0.75rem 0.875rem;
     text-align: center;
-    letter-spacing: 0.03em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     overflow: hidden;
     isolation: isolate;
     background: var(--card-bg);
@@ -765,72 +751,28 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     text-wrap: pretty;
   }
 
-  .direction-chip--featured.direction-chip--spotlight .direction-chip__desc {
-    color: rgb(255 255 255 / 0.88);
+  .direction-chip--featured.direction-chip--spotlight::before,
+  .direction-chip--featured.direction-chip--spotlight::after,
+  .direction-chip--featured.direction-chip--selected::before,
+  .direction-chip--featured.direction-chip--selected::after {
+    opacity: 0;
   }
 
   .direction-chip--compact {
     display: flex;
     width: 100%;
-    min-height: 38px;
-    padding: 0.4375rem 0.8125rem;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
     font-size: 0.8125rem;
-    letter-spacing: 0.035em;
+    letter-spacing: 0.01em;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
-    box-shadow: 0 1px 0 rgb(var(--accent-rgb) / 0.04);
+    box-shadow: var(--shadow-card);
   }
 
   .directions-nav--visible .direction-chip {
     opacity: 1;
     transform: none;
-  }
-
-  .direction-chip__hint {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 0.625rem);
-    z-index: 3;
-    width: max-content;
-    max-width: min(16rem, 72vw);
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.625rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--color-text-primary);
-    background: var(--card-bg);
-    box-shadow:
-      0 0 0 1px var(--card-border),
-      0 10px 28px rgba(0, 0, 0, 0.12);
-    pointer-events: none;
-    opacity: 0;
-    transform: translate(-50%, 4px);
-    transition:
-      opacity 0.18s ease,
-      transform 0.18s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .direction-chip__hint::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-left: -0.25rem;
-    margin-top: -0.3rem;
-    rotate: 45deg;
-    background: inherit;
-    box-shadow: 1px 1px 0 rgb(var(--accent-rgb) / 0.18);
-  }
-
-  .direction-chip:hover .direction-chip__hint,
-  .direction-chip:focus-visible .direction-chip__hint {
-    opacity: 1;
-    transform: translate(-50%, 0);
   }
 
   .direction-chip--spotlight {
@@ -858,7 +800,7 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     transform: translateY(-2px);
   }
 
-  .directions-nav--guided .direction-chip:not(.direction-chip--spotlight) {
+  .directions-nav--guided:has(.direction-chip--spotlight) .direction-chip:not(.direction-chip--spotlight) {
     opacity: 0.55;
   }
 
@@ -892,52 +834,47 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     transform: translateY(-2px);
   }
 
+  html:not([data-theme='dark']) .direction-chip--selected,
+  html:not([data-theme='dark']) .direction-chip--spotlight {
+    color: var(--color-brand-800);
+    background: color-mix(in srgb, var(--card-bg) 55%, rgb(var(--accent-rgb) / 0.28));
+    box-shadow:
+      0 0 0 2px rgb(var(--accent-rgb) / 0.38),
+      0 6px 20px rgb(var(--accent-rgb) / 0.12);
+  }
+
+  html:not([data-theme='dark']) .direction-chip--selected .direction-chip__desc,
+  html:not([data-theme='dark']) .direction-chip--featured.direction-chip--spotlight .direction-chip__desc,
+  html:not([data-theme='dark']) .direction-chip--featured.direction-chip--selected .direction-chip__desc {
+    color: var(--color-text-secondary);
+  }
+
+  html:not([data-theme='dark']) .direction-chip--selected:hover,
+  html:not([data-theme='dark']) .direction-chip--spotlight:hover {
+    color: var(--color-brand-800);
+    background: color-mix(in srgb, var(--card-bg) 45%, rgb(var(--accent-rgb) / 0.32));
+    box-shadow:
+      0 0 0 2px rgb(var(--accent-rgb) / 0.45),
+      0 8px 24px rgb(var(--accent-rgb) / 0.14);
+  }
+
   .direction-chip:active {
-    transform: scale(0.96);
+    transform: scale(0.98);
+  }
+
+  .direction-chip--selected:active,
+  .direction-chip--spotlight:active {
+    transform: translateY(-1px) scale(0.98);
+  }
+
+  html:not([data-theme='dark']) .direction-chip--selected:active,
+  html:not([data-theme='dark']) .direction-chip--spotlight:active {
+    transform: translateY(-1px) scale(0.98);
   }
 
   @media (pointer: coarse) {
-    .hero-guide-block__inner {
-      overflow: visible;
-    }
-
     .direction-chip {
       padding: 0.5rem 0.625rem;
-    }
-
-    .direction-chip__hint {
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 0.5rem);
-      z-index: 4;
-      display: none;
-      width: max-content;
-      max-width: min(14rem, 78vw);
-      padding: 0.5rem 0.65rem;
-      opacity: 1;
-      transform: translate(-50%, 0);
-      background: var(--card-bg);
-      box-shadow:
-        0 0 0 1px var(--card-border),
-        0 8px 20px rgba(0, 0, 0, 0.14);
-      font-size: 0.6875rem;
-      text-align: center;
-    }
-
-    .direction-chip__hint::after {
-      display: block;
-    }
-
-    .direction-chip--hint-open .direction-chip__hint {
-      display: block;
-    }
-
-    .direction-chip--hint-open {
-      z-index: 5;
-    }
-
-    .direction-chip--hint-open .direction-chip__hint {
-      z-index: 6;
     }
   }
 
@@ -950,17 +887,18 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
 
     .direction-chip:hover,
     .direction-chip:active,
-    .direction-chip--spotlight {
+    .direction-chip--spotlight,
+    .direction-chip--selected {
       transform: none;
-    }
-
-    .direction-chip__hint {
-      display: none;
     }
   }
 </style>
 
 <style is:global>
+  html[data-theme='dark'] .hero-guide-consultant__bubble {
+    background: color-mix(in srgb, var(--card-bg) 88%, rgb(var(--accent-rgb) / 0.08));
+  }
+
   html[data-theme='dark'] .direction-chip {
     color: var(--color-brand-300);
   }
@@ -993,7 +931,8 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     color: var(--color-text-muted);
   }
 
-  html[data-theme='dark'] .direction-chip--featured.direction-chip--spotlight .direction-chip__desc {
+  html[data-theme='dark'] .direction-chip--featured.direction-chip--spotlight .direction-chip__desc,
+  html[data-theme='dark'] .direction-chip--featured.direction-chip--selected .direction-chip__desc {
     color: rgb(255 255 255 / 0.85);
   }
 
