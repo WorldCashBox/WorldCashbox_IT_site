@@ -4,7 +4,7 @@
 
 ## Стек
 
-- [Astro 5](https://astro.build/) — SSG
+- [Astro 7](https://astro.build/) — SSG
 - Tailwind CSS 4
 - TypeScript
 - Lucide Icons
@@ -61,11 +61,14 @@ npm run preview
 
 ## Форма заявки
 
-Сейчас работает в демо-режиме (клиентская валидация + сообщение об успехе). Точки интеграции помечены `TODO` в `src/components/sections/Contact.astro`:
+Клиентская валидация + POST на `/api/contact` (backend `assistant-server`). Webhook Bitrix24 хранится в `BITRIX24_WEBHOOK_URL` на сервере, не в фронтенде.
 
-- Bitrix24 webhook
-- Email API
-- Telegram bot API
+```bash
+npm run assistant:dev   # API на :3100
+npm run dev             # прокси /api/contact и /api/assistant
+```
+
+На VPS: nginx проксирует `/api/contact` → порт 3100 (см. `nginx.conf.example`).
 
 ## AI-консультант
 

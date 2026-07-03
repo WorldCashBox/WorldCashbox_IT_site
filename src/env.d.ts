@@ -6,10 +6,8 @@ interface ImportMetaEnv {
   readonly PUBLIC_ASSISTANT_MODEL_URL?: string;
   readonly PUBLIC_ASSISTANT_AUDIO_URL?: string;
   readonly PUBLIC_ASSISTANT_IDLE_URL?: string;
-  /** Bitrix24 incoming webhook, например https://your.bitrix24.ru/rest/1/xxxxx/ */
-  readonly PUBLIC_BITRIX24_WEBHOOK_URL?: string;
-  /** Универсальный JSON webhook, если Bitrix не используется */
-  readonly PUBLIC_CONTACT_WEBHOOK_URL?: string;
+  /** Переопределение URL API заявок (по умолчанию /api/contact) */
+  readonly PUBLIC_CONTACT_API_URL?: string;
 }
 
 interface ImportMeta {

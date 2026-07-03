@@ -107,11 +107,13 @@ export function bindContactForm(options: BindContactFormOptions) {
     const messageEl = form.elements.namedItem('message') as HTMLTextAreaElement | null;
     const consentEl = form.elements.namedItem('consent') as HTMLInputElement | null;
     const sourceField = form.elements.namedItem('source') as HTMLInputElement | null;
+    const honeypotEl = form.elements.namedItem('website') as HTMLInputElement | null;
 
     const email = emailEl?.value.trim() ?? '';
     const message = messageEl?.value.trim() ?? '';
     const consent = consentEl?.checked ?? !requireConsent;
     const source = sourceField?.value.trim() || undefined;
+    const website = honeypotEl?.value.trim() ?? '';
 
     const invalidFields: ValidatedField[] = [];
 
@@ -174,6 +176,7 @@ export function bindContactForm(options: BindContactFormOptions) {
         email: email || undefined,
         message: message || undefined,
         source,
+        website: website || undefined,
       });
       form.reset();
       success?.classList.remove('hidden');

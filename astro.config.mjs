@@ -47,6 +47,10 @@ export default defineConfig({
           target: 'http://127.0.0.1:3100',
           changeOrigin: true,
         },
+        '/api/contact': {
+          target: 'http://127.0.0.1:3100',
+          changeOrigin: true,
+        },
       },
     },
   },

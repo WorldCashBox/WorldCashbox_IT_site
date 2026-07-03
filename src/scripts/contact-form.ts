@@ -5,69 +5,35 @@ export interface ContactFormPayload {
   message?: string;
   /** Страница или услуга, с которой пришла заявка */
   source?: string;
+  /** Honeypot — должно оставаться пустым */
+  website?: string;
 }
 
-function getBitrixWebhookBase(): string | undefined {
-  const raw = import.meta.env.PUBLIC_BITRIX24_WEBHOOK_URL?.trim();
-  if (!raw) return undefined;
-  return raw.endsWith('/') ? raw : `${raw}/`;
-}
+const CONTACT_API = import.meta.env.PUBLIC_CONTACT_API_URL ?? '/api/contact';
+const REQUEST_TIMEOUT_MS = 15_000;
 
 export async function submitContactForm(payload: ContactFormPayload): Promise<void> {
-  const bitrixBase = getBitrixWebhookBase();
+  const response = await fetch(CONTACT_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    body: JSON.stringify(payload),
+  });
 
-  if (bitrixBase) {
-    const fields: Record<string, unknown> = {
-      TITLE: `Заявка с сайта: ${payload.name}`,
-      NAME: payload.name,
-      PHONE: [{ VALUE: payload.phone, VALUE_TYPE: 'WORK' }],
-      COMMENTS: [payload.source ? `Страница: ${payload.source}` : '', payload.message, payload.email ? `Email: ${payload.email}` : '']
-        .filter(Boolean)
-        .join('\n'),
-      SOURCE_ID: 'WEB',
-      SOURCE_DESCRIPTION: 'worldcashbox24.ru',
-    };
-
-    if (payload.email) {
-      fields.EMAIL = [{ VALUE: payload.email, VALUE_TYPE: 'WORK' }];
-    }
-
-    const response = await fetch(`${bitrixBase}crm.lead.add.json`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Bitrix24: HTTP ${response.status}`);
-    }
-
-    const data = (await response.json()) as { result?: number; error?: string; error_description?: string };
-    if (data.error) {
-      throw new Error(data.error_description ?? data.error);
-    }
-
-    return;
+  if (response.status === 503) {
+    throw new Error('NOT_CONFIGURED');
   }
 
-  const genericUrl = import.meta.env.PUBLIC_CONTACT_WEBHOOK_URL?.trim();
-  if (genericUrl) {
-    const response = await fetch(genericUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        source: payload.source ?? 'worldcashbox24.ru',
-        page: payload.source,
-        ...payload,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Webhook: HTTP ${response.status}`);
-    }
-
-    return;
+  if (!response.ok) {
+    throw new Error(`Contact API: HTTP ${response.status}`);
   }
 
-  throw new Error('NOT_CONFIGURED');
+  const data = (await response.json()) as { ok?: boolean; error?: string };
+  if (data.error === 'NOT_CONFIGURED') {
+    throw new Error('NOT_CONFIGURED');
+  }
+
+  if (!data.ok) {
+    throw new Error(data.error ?? 'Contact API error');
+  }
 }
