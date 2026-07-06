@@ -7,7 +7,7 @@ APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$APP_DIR"
 
 echo "==> API dependencies"
-npm ci --omit=dev 2>/dev/null || npm install --omit=dev
+npm install --omit=dev --no-fund
 
 echo "==> Permissions"
 chown -R www-data:www-data dist assistant-server
