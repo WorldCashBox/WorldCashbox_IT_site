@@ -1082,14 +1082,7 @@ html.theme-transitioning *::-webkit-scrollbar-corner {
     background: transparent;
   }
 
-  html[data-theme='dark'] .assistant-shell {
-    background: linear-gradient(160deg, rgba(17, 24, 39, 0.98), rgba(12, 12, 19, 0.99));
-    border-color: rgb(var(--accent-rgb) / 0.28);
-    box-shadow:
-      var(--shadow-glow),
-      0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-      0 18px 48px rgba(0, 0, 0, 0.42);
-  }
+  /* assistant-shell dark styles live in AssistantWidget.astro */
 
   html[data-theme='dark'] .case-card-link {
     background: var(--card-bg);
