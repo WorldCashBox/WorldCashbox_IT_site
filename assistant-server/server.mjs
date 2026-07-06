@@ -37,6 +37,31 @@ const faq = JSON.parse(fs.readFileSync(path.join(__dirname, 'faq.json'), 'utf8')
 const knowledgeBase = fs.readFileSync(path.join(__dirname, 'knowledge-base.md'), 'utf8');
 const rateLimitBuckets = new Map();
 
+function trimAssistantAnswer(text) {
+  const maxChars = Number(process.env.ASSISTANT_MAX_CHARS ?? 420);
+  let cleaned = text
+    .trim()
+    .replace(/\*\*/g, '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[-*]\s+/gm, '')
+    .replace(/\n{3,}/g, '\n\n');
+
+  if (cleaned.length <= maxChars) return cleaned;
+
+  const slice = cleaned.slice(0, maxChars);
+  const lastEnd = Math.max(
+    slice.lastIndexOf('.'),
+    slice.lastIndexOf('!'),
+    slice.lastIndexOf('?'),
+  );
+
+  if (lastEnd > maxChars * 0.45) {
+    return slice.slice(0, lastEnd + 1).trim();
+  }
+
+  return `${slice.trim()}…`;
+}
+
 function normalize(text) {
   return text
     .toLowerCase()
@@ -76,10 +101,12 @@ function matchFaqMessage(message) {
 
 async function generateAssistantReply(message) {
   try {
-    const answer = await chatWithOllama({
-      system: SYSTEM_PROMPT,
-      user: buildUserMessage(knowledgeBase, message),
-    });
+    const answer = trimAssistantAnswer(
+      await chatWithOllama({
+        system: SYSTEM_PROMPT,
+        user: buildUserMessage(knowledgeBase, message),
+      }),
+    );
 
     const reply = {
       id: 'llm',
