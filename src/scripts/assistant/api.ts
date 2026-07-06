@@ -1,7 +1,12 @@
 const API_BASE = import.meta.env.PUBLIC_ASSISTANT_API_URL ?? '/api/assistant';
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 90_000;
 
 export type Mood = 'happy' | 'neutral' | 'thinking';
+
+export type LipSyncData = {
+  metadata: { soundFile: string; duration: number };
+  mouthCues: { start: number; end: number; value: string }[];
+};
 
 export type AssistantSuggestion = {
   id: string;
@@ -11,8 +16,10 @@ export type AssistantSuggestion = {
 export type AssistantReply = {
   id: string;
   answer: string;
-  audioFile: string;
+  audioFile: string | null;
   mood: Mood;
+  audioBase64?: string;
+  lipsync?: LipSyncData;
 };
 
 export type AssistantSuggestionsResponse = {

@@ -2,37 +2,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import './load-env.mjs';
+import { chatWithOllama, checkOllamaHealth, warmupOllama } from './ollama.mjs';
+import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
+import { synthesizeSpeech } from './tts.mjs';
+import { sendContactEmail, isMailConfigured } from './mail.mjs';
+import { sendViaWeb3Forms, isWeb3FormsConfigured } from './web3forms.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-function loadEnvFile() {
-  const envPath = path.join(__dirname, '..', '.env');
-  if (!fs.existsSync(envPath)) return;
-
-  for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-
-    const eq = trimmed.indexOf('=');
-    if (eq === -1) continue;
-
-    const key = trimmed.slice(0, eq).trim();
-    let value = trimmed.slice(eq + 1).trim();
-
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
-      value = value.slice(1, -1);
-    }
-
-    if (!(key in process.env)) {
-      process.env[key] = value;
-    }
-  }
-}
-
-loadEnvFile();
 
 const PORT = Number(process.env.ASSISTANT_PORT ?? 3100);
 const MAX_BODY_BYTES = Number(process.env.API_MAX_BODY_BYTES ?? 65536);
@@ -58,6 +35,7 @@ const FIELD_LIMITS = {
 };
 
 const faq = JSON.parse(fs.readFileSync(path.join(__dirname, 'faq.json'), 'utf8'));
+const knowledgeBase = fs.readFileSync(path.join(__dirname, 'knowledge-base.md'), 'utf8');
 const rateLimitBuckets = new Map();
 
 function normalize(text) {
@@ -69,13 +47,11 @@ function normalize(text) {
     .trim();
 }
 
-function matchMessage(message) {
+function matchFaqMessage(message) {
   const normalized = normalize(message);
   const fallback = faq.entries.find((entry) => entry.id === 'fallback');
 
-  if (!normalized) {
-    return fallback;
-  }
+  if (!normalized) return fallback;
 
   let best = null;
   let bestScore = 0;
@@ -97,6 +73,39 @@ function matchMessage(message) {
   }
 
   return best ?? fallback;
+}
+
+async function generateAssistantReply(message) {
+  try {
+    const answer = await chatWithOllama({
+      system: SYSTEM_PROMPT,
+      user: buildUserMessage(knowledgeBase, message),
+    });
+
+    const reply = {
+      id: 'llm',
+      answer,
+      mood: 'neutral',
+      audioFile: null,
+    };
+
+    const speech = await synthesizeSpeech(answer);
+    if (speech) {
+      reply.audioBase64 = speech.audioBase64;
+      reply.lipsync = speech.lipsync;
+    }
+
+    return reply;
+  } catch (error) {
+    console.warn('Ollama unavailable, FAQ fallback:', error instanceof Error ? error.message : error);
+    const entry = matchFaqMessage(message);
+    return {
+      id: entry.id,
+      answer: entry.answer,
+      audioFile: entry.audioFile,
+      mood: entry.mood,
+    };
+  }
 }
 
 function getClientIp(req) {
@@ -284,6 +293,38 @@ function validateContactPayload(data) {
   };
 }
 
+async function dispatchContactLead(payload) {
+  const channels = [];
+
+  if (isWeb3FormsConfigured()) channels.push(['web3forms', () => sendViaWeb3Forms(payload)]);
+  if (isMailConfigured()) channels.push(['email', () => sendContactEmail(payload)]);
+  if (BITRIX24_WEBHOOK_URL) channels.push(['bitrix', () => forwardToBitrix(payload)]);
+  if (CONTACT_WEBHOOK_URL) channels.push(['webhook', () => forwardToGenericWebhook(payload)]);
+
+  if (channels.length === 0) {
+    return { ok: false, error: 'NOT_CONFIGURED' };
+  }
+
+  const results = await Promise.allSettled(channels.map(([, fn]) => fn()));
+  const delivered = [];
+
+  for (let index = 0; index < channels.length; index += 1) {
+    const [name,] = channels[index];
+    const result = results[index];
+    if (result.status === 'fulfilled' && result.value) {
+      delivered.push(name);
+    } else if (result.status === 'rejected') {
+      console.error(`Contact channel ${name} failed:`, result.reason);
+    }
+  }
+
+  if (delivered.length === 0) {
+    return { ok: false, error: 'DELIVERY_FAILED' };
+  }
+
+  return { ok: true, delivered };
+}
+
 async function handleContactPost(req, res, origin) {
   const clientIp = getClientIp(req);
 
@@ -307,15 +348,19 @@ async function handleContactPost(req, res, origin) {
       return;
     }
 
-    const forwarded =
-      (await forwardToBitrix(validated.payload)) || (await forwardToGenericWebhook(validated.payload));
+    const dispatch = await dispatchContactLead(validated.payload);
 
-    if (!forwarded) {
-      json(res, 503, { error: 'NOT_CONFIGURED' }, origin);
+    if (!dispatch.ok) {
+      json(
+        res,
+        dispatch.error === 'NOT_CONFIGURED' ? 503 : 502,
+        { error: dispatch.error },
+        origin,
+      );
       return;
     }
 
-    json(res, 200, { ok: true }, origin);
+    json(res, 200, { ok: true, delivered: dispatch.delivered }, origin);
   } catch (error) {
     if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {
       json(res, 413, { error: 'Слишком большой запрос' }, origin);
@@ -345,7 +390,16 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/health' && req.method === 'GET') {
-    json(res, 200, { ok: true }, origin);
+    const ollama = await checkOllamaHealth();
+    json(
+      res,
+      ollama.ok ? 200 : 503,
+      {
+        ok: ollama.ok,
+        ollama,
+      },
+      origin,
+    );
     return;
   }
 
@@ -377,26 +431,35 @@ const server = http.createServer(async (req, res) => {
       const raw = await readBody(req);
       const data = raw ? JSON.parse(raw) : {};
       const message = typeof data.message === 'string' ? data.message.slice(0, 500) : '';
-      const entry = matchMessage(message);
 
-      json(
-        res,
-        200,
-        {
-          id: entry.id,
-          answer: entry.answer,
-          audioFile: entry.audioFile,
-          mood: entry.mood,
-        },
-        origin,
-      );
+      if (!message.trim()) {
+        json(res, 400, { error: 'Пустое сообщение' }, origin);
+        return;
+      }
+
+      const reply = await generateAssistantReply(message);
+      json(res, 200, reply, origin);
     } catch (error) {
       if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {
         json(res, 413, { error: 'Слишком большой запрос' }, origin);
         return;
       }
 
-      json(res, 400, { error: 'Некорректный запрос' }, origin);
+      console.error('Assistant chat error:', error);
+      const message = error instanceof Error ? error.message : 'Не удалось получить ответ';
+      const isOllamaDown =
+        error instanceof Error &&
+        (error.name === 'AbortError' ||
+          message.includes('Ollama') ||
+          message.includes('CUDA') ||
+          message.includes('GPU'));
+
+      json(
+        res,
+        isOllamaDown ? 503 : 500,
+        { error: message },
+        origin,
+      );
     }
     return;
   }
@@ -411,4 +474,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Assistant API listening on http://127.0.0.1:${PORT}`);
+  if ((process.env.OLLAMA_WARMUP ?? 'true').toLowerCase() !== 'false') {
+    void warmupOllama();
+  }
 });

@@ -1,8 +1,7 @@
-import { fetchSuggestions, sendMessage, type AssistantSuggestion } from '@/scripts/assistant/api';
+import { fetchSuggestions, sendMessage, type AssistantReply, type AssistantSuggestion } from '@/scripts/assistant/api';
 import { AssistantAudio } from '@/scripts/assistant/audio';
 import type { AssistantAvatar } from '@/scripts/assistant/avatar';
 import { initAssistantShell } from '@/scripts/assistant/shell-animation';
-import type { Mood } from '@/scripts/assistant/visemes';
 import { ASSISTANT } from '@/data/site';
 
 type MessageRole = 'assistant' | 'user';
@@ -195,10 +194,15 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     }
   };
 
-  const speakReply = async (audioFile: string, mood: Mood): Promise<void> => {
+  const speakReply = async (reply: AssistantReply): Promise<void> => {
     const activeAvatar = await ensureAvatar();
     setUiState('thinking');
-    await activeAvatar?.prepareSpeech(audioFile);
+
+    if (reply.audioBase64 && reply.lipsync) {
+      activeAvatar?.prepareSpeechData(reply.lipsync);
+    } else if (reply.audioFile) {
+      await activeAvatar?.prepareSpeech(reply.audioFile);
+    }
 
     await new Promise<void>((resolve) => {
       clearThinkingTimer();
@@ -209,18 +213,31 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     });
 
     setUiState('speaking');
+    const mood = reply.mood ?? 'neutral';
 
     await new Promise<void>((resolve) => {
-      audio.play(audioFile, {
-        onStart: () => {
-          activeAvatar?.setState('speaking', mood);
-        },
-        onEnd: () => {
-          activeAvatar?.setState('idle');
-          setUiState('idle');
-          resolve();
-        },
-      });
+      const onEnd = () => {
+        activeAvatar?.setState('idle');
+        setUiState('idle');
+        resolve();
+      };
+
+      if (reply.audioBase64) {
+        audio.playBase64(reply.audioBase64, {
+          onStart: () => activeAvatar?.setState('speaking', mood),
+          onEnd,
+        });
+      } else if (reply.audioFile) {
+        audio.play(reply.audioFile, {
+          onStart: () => activeAvatar?.setState('speaking', mood),
+          onEnd,
+        });
+      } else {
+        activeAvatar?.setState('idle');
+        setUiState('idle');
+        resolve();
+        return;
+      }
 
       if (!audio.isEnabled()) {
         activeAvatar?.setState('idle');
@@ -276,6 +293,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     input.value = '';
     setControlsDisabled(true);
     form.setAttribute('aria-busy', 'true');
+    setUiState('thinking');
 
     messages = [...messages, { role: 'user', text: trimmed }];
     renderMessages(messages);
@@ -288,7 +306,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = STATE_LABELS.idle;
       }
-      await speakReply(reply.audioFile, reply.mood);
+      await speakReply(reply);
     } catch {
       const fallback =
         'Сейчас не удаётся связаться с сервером. Нажмите «Оставить контакт» ниже или позвоните +7 (423) 279-97-59.';
@@ -298,7 +316,12 @@ export function initAssistantWidget(root: HTMLElement): () => void {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = 'Офлайн';
       }
-      await speakReply(FALLBACK_AUDIO, 'thinking');
+      await speakReply({
+        id: 'fallback',
+        answer: fallback,
+        audioFile: FALLBACK_AUDIO,
+        mood: 'thinking',
+      });
     } finally {
       busy = false;
       form.removeAttribute('aria-busy');

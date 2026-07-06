@@ -260,6 +260,12 @@ export class AssistantAvatar {
     }
   }
 
+  prepareSpeechData(lipsync: LipSyncData): void {
+    this.lipsyncSource = lipsync;
+    this.lipsync = lipsync;
+    this.lipsyncDuration = lipsync.metadata.duration;
+  }
+
   private syncLipsyncToAudio(activeAudio: HTMLAudioElement): void {
     if (!this.lipsyncSource) return;
 

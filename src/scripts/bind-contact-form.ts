@@ -17,10 +17,72 @@ const FIELD_ORDER: ValidatedField[] = ['name', 'phone', 'email', 'message', 'con
 
 const FIELD_LIMITS = {
   name: 120,
-  phone: 24,
+  phone: 18,
   email: 254,
   message: 2000,
 } as const;
+
+const PHONE_MASK_EMPTY = '+7(';
+const PHONE_MASK_FULL = '+7(999)-999-99-99';
+const PHONE_NATIONAL_DIGITS = 10;
+const PHONE_PREFIX_LEN = PHONE_MASK_EMPTY.length;
+
+function extractNationalDigits(value: string): string {
+  const digits = value.replace(/\D/g, '');
+  if (digits.startsWith('7') || digits.startsWith('8')) {
+    return digits.slice(1, 1 + PHONE_NATIONAL_DIGITS);
+  }
+  return digits.slice(0, PHONE_NATIONAL_DIGITS);
+}
+
+function formatPhoneMask(nationalDigits: string): string {
+  if (!nationalDigits) return PHONE_MASK_EMPTY;
+
+  const d = nationalDigits;
+  let result = '+7(';
+  result += d.slice(0, 3);
+  if (d.length > 3) result += `)-${d.slice(3, 6)}`;
+  if (d.length > 6) result += `-${d.slice(6, 8)}`;
+  if (d.length > 8) result += `-${d.slice(8, 10)}`;
+  return result;
+}
+
+function bindPhoneInput(input: HTMLInputElement) {
+  const applyMask = () => {
+    const national = extractNationalDigits(input.value);
+    input.value = formatPhoneMask(national);
+  };
+
+  if (!input.value.trim() || input.value === '+7') {
+    input.value = PHONE_MASK_EMPTY;
+  } else {
+    applyMask();
+  }
+
+  input.addEventListener('focus', () => {
+    if (!extractNationalDigits(input.value)) {
+      input.value = PHONE_MASK_EMPTY;
+    }
+  });
+
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+
+    const start = input.selectionStart ?? 0;
+    const end = input.selectionEnd ?? 0;
+    if (start < PHONE_PREFIX_LEN || (start === end && start <= PHONE_PREFIX_LEN)) {
+      event.preventDefault();
+    }
+  });
+
+  input.addEventListener('input', applyMask);
+
+  input.addEventListener('blur', () => {
+    if (!extractNationalDigits(input.value)) {
+      input.value = PHONE_MASK_EMPTY;
+    }
+  });
+}
 
 function getFieldControl(form: HTMLFormElement, field: ValidatedField): HTMLElement | null {
   const item = form.elements.namedItem(field);
@@ -66,6 +128,11 @@ export function bindContactForm(options: BindContactFormOptions) {
     if (getFieldControl(form, field)) ensureFieldA11y(field);
   }
 
+  const phoneInput = form.elements.namedItem('phone');
+  if (phoneInput instanceof HTMLInputElement) {
+    bindPhoneInput(phoneInput);
+  }
+
   function setFieldInvalid(field: ValidatedField, invalid: boolean) {
     const control = getFieldControl(form, field);
     if (!control) return;
@@ -102,7 +169,9 @@ export function bindContactForm(options: BindContactFormOptions) {
     success?.classList.add('hidden');
 
     const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
-    const phone = (form.elements.namedItem('phone') as HTMLInputElement).value.trim();
+    const phoneRaw = (form.elements.namedItem('phone') as HTMLInputElement).value.trim();
+    const phoneDigits = extractNationalDigits(phoneRaw);
+    const phone = formatPhoneMask(phoneDigits);
     const emailEl = form.elements.namedItem('email') as HTMLInputElement | null;
     const messageEl = form.elements.namedItem('message') as HTMLTextAreaElement | null;
     const consentEl = form.elements.namedItem('consent') as HTMLInputElement | null;
@@ -125,8 +194,8 @@ export function bindContactForm(options: BindContactFormOptions) {
       invalidFields.push('name');
     }
 
-    if (!phone || phone.length < 6) {
-      showError('phone', 'Укажите корректный телефон');
+    if (phoneDigits.length < PHONE_NATIONAL_DIGITS) {
+      showError('phone', `Укажите номер полностью: ${PHONE_MASK_FULL}`);
       invalidFields.push('phone');
     } else if (phone.length > FIELD_LIMITS.phone) {
       showError('phone', `Телефон — не более ${FIELD_LIMITS.phone} символов`);
@@ -179,6 +248,10 @@ export function bindContactForm(options: BindContactFormOptions) {
         website: website || undefined,
       });
       form.reset();
+      const phoneInput = form.elements.namedItem('phone');
+      if (phoneInput instanceof HTMLInputElement) {
+        phoneInput.value = PHONE_MASK_EMPTY;
+      }
       success?.classList.remove('hidden');
       success?.focus();
     } catch (error) {

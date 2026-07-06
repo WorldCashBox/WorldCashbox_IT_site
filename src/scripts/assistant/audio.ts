@@ -75,6 +75,44 @@ export class AssistantAudio {
       callbacks.onEnd?.();
     });
   }
+
+  playBase64(
+    base64: string,
+    callbacks: { onStart?: () => void; onEnd?: () => void } = {},
+  ): void {
+    this.stop();
+
+    if (!this.enabled || !this.isSupported() || !base64) {
+      callbacks.onEnd?.();
+      return;
+    }
+
+    const audio = new Audio(`data:audio/mp3;base64,${base64}`);
+    audio.preload = 'auto';
+    this.audio = audio;
+
+    const cleanup = () => {
+      audio.removeEventListener('play', handlePlay);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleEnded);
+      if (this.audio === audio) this.audio = null;
+    };
+
+    const handlePlay = () => callbacks.onStart?.();
+    const handleEnded = () => {
+      cleanup();
+      callbacks.onEnd?.();
+    };
+
+    audio.addEventListener('play', handlePlay);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleEnded);
+
+    audio.play().catch(() => {
+      cleanup();
+      callbacks.onEnd?.();
+    });
+  }
 }
 
 export type { Mood };

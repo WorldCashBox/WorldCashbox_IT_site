@@ -52,7 +52,7 @@ import { ASSISTANT } from '@/data/site';
     </header>
 
     <p id="assistant-panel-desc" class="sr-only">
-      Чат с {ASSISTANT.nameInstrumental}. Задайте вопрос о CRM, сроках и услугах.
+      Чат с {ASSISTANT.nameInstrumental}. {ASSISTANT.chatIntro}
     </p>
 
     <div class="assistant-avatar-wrap" title="Потяните, чтобы повернуть">
@@ -66,6 +66,7 @@ import { ASSISTANT } from '@/data/site';
     </div>
 
     <div class="assistant-body">
+      <p class="assistant-intro">{ASSISTANT.chatIntro}</p>
       <div id="assistant-messages" class="assistant-messages" role="log" aria-relevant="additions"></div>
 
       <div class="assistant-suggestions-wrap">
@@ -79,7 +80,7 @@ import { ASSISTANT } from '@/data/site';
         {ASSISTANT.contactCtaLabel}
         <ArrowUpRight size={16} aria-hidden="true" />
       </a>
-      <p class="assistant-lead-cta-note">Менеджер перезвонит — первая консультация бесплатно</p>
+      <p class="assistant-lead-cta-note">{ASSISTANT.leadCtaNote}</p>
     </div>
 
     <form id="assistant-form" class="assistant-form">
@@ -90,9 +91,9 @@ import { ASSISTANT } from '@/data/site';
           type="text"
           name="message"
           maxlength="500"
-          placeholder="Спросите о CRM, Bitrix24, сроках…"
+          placeholder={ASSISTANT.inputPlaceholder}
           autocomplete="off"
-          aria-label="Ваш вопрос"
+          aria-label="Опишите ваш бизнес или задайте вопрос"
         />
         <button type="submit" id="assistant-send" class="assistant-send" aria-label="Отправить вопрос">
           <Send size={18} stroke-width={2} aria-hidden="true" />
@@ -568,6 +569,18 @@ import { ASSISTANT } from '@/data/site';
     min-width: 0;
     padding: 0.75rem 1rem 0;
     overflow: hidden;
+  }
+
+  .assistant-intro {
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+    background: rgb(var(--accent-rgb) / 0.06);
+    border: 1px solid rgb(var(--accent-rgb) / 0.12);
+    flex-shrink: 0;
   }
 
   .assistant-messages {

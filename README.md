@@ -61,46 +61,59 @@ npm run preview
 
 ## Форма заявки
 
-Клиентская валидация + POST на `/api/contact` (backend `assistant-server`). Webhook Bitrix24 хранится в `BITRIX24_WEBHOOK_URL` на сервере, не в фронтенде.
+Форма на всех страницах («Контакты» / «Оставить заявку») отправляет заявку на почту одним из способов:
 
-```bash
-npm run assistant:dev   # API на :3100
-npm run dev             # прокси /api/contact и /api/assistant
-```
+1. **Web3Forms** (рекомендуется, если корпоративная почта без SMTP) — ключ в `.env`:
+   ```env
+   PUBLIC_WEB3FORMS_ACCESS_KEY=ваш_ключ_с_web3forms.com
+   ```
+   Получатель настраивается в [личном кабинете Web3Forms](https://web3forms.com) (укажите почту, подключённую к СБИС).
 
-На VPS: nginx проксирует `/api/contact` → порт 3100 (см. `nginx.conf.example`).
+2. **Свой backend** — POST `/api/contact` → SMTP (`CONTACT_TO` в `.env`). См. [`assistant-server/README.md`](assistant-server/README.md).
+
+При наличии `PUBLIC_WEB3FORMS_ACCESS_KEY` используется Web3Forms; иначе — backend.
 
 ## AI-консультант
 
-Виджет на всех страницах: FAQ + 3D-аватар Елена + предзаписанная озвучка (Edge TTS) + lip-sync.
+Виджет «Задать вопрос»: 3D-аватар + **Ollama qwen2.5:3b** (или FAQ, если Ollama недоступна) + Edge TTS.
 
-| Часть | Где |
-|-------|-----|
-| Виджет UI | `src/components/assistant/AssistantWidget.astro` |
-| 3D + lip-sync | `src/scripts/assistant/avatar.ts` (из `test_3d_avatar`) |
-| Голос | `public/audio/*.mp3` + `*.json` |
-| FAQ API | `assistant-server/` |
-| Модель | `public/models/avatar.glb` |
-| Idle | `public/animations/Idle.fbx` |
-
-Прототип-источник: `../test_3d_avatar`
-
-Локально запустите API в отдельном терминале:
+1. Ollama запущена: `ollama list` (нужна `qwen2.5:3b`)
+2. При ошибке CUDA: `.\scripts\start-ollama-cpu.ps1`
 
 ```bash
 npm run assistant:dev
 npm run dev
 ```
 
-На VPS: nginx проксирует `/api/assistant/` → порт 3100 (см. `nginx.conf.example` и `assistant-server/README.md`).
+**Если чат пишет «нет связи с сервером»:** не запущен `npm run assistant:dev`, или Ollama упала (CUDA). Запустите backend и Ollama в CPU-режиме.
+
+### Деплой на Beget
+
+| Что | Рекомендация |
+|-----|--------------|
+| **Статика сайта** (`npm run build` → `dist/`) | Обычный хостинг Beget — достаточно |
+| **Форма → email** | Node.js на VPS Beget **или** PHP-скрипт на shared-хостинге |
+| **AI-чат (Ollama)** | **Не на shared-хостинге.** Нужен VPS (от 4 GB RAM) или чат только локально / без AI на проде |
+
+Оптимально для Beget: **VPS Cloud 4 GB** — сайт + Node API + почта; Ollama `qwen2.5:3b` (~2 GB) потянет на CPU.
+
+После правок контента сайта: `npm run assistant:knowledge`
+
+На VPS: nginx проксирует `/api/assistant/` → порт 3100 (см. `nginx.conf.example` и `assistant-server/README.md`). Для production нужна Ollama на сервере.
 
 ## Переменные окружения
 
 Скопируйте `.env.example` в `.env`:
 
 ```env
-PUBLIC_YANDEX_METRIKA_ID=105653350
-# PUBLIC_ASSISTANT_API_URL=/api/assistant
-# PUBLIC_ASSISTANT_MODEL_URL=/models/avatar.glb
-# PUBLIC_ASSISTANT_AUDIO_URL=/audio
+# --- Форма заявки (Web3Forms — письмо на почту без SMTP) ---
+# PUBLIC_WEB3FORMS_ACCESS_KEY=
+
+# --- Backend (assistant-server/server.mjs) ---
+# BITRIX24_WEBHOOK_URL=
+# CONTACT_WEBHOOK_URL=
+# OLLAMA_URL=http://127.0.0.1:11434
+# OLLAMA_MODEL=gemma4-ru:latest
+# TTS_ENABLED=true
+# TTS_VOICE=ru-RU-SvetlanaNeural
 ```

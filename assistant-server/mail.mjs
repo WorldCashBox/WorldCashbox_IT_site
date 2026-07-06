@@ -1,0 +1,83 @@
+import nodemailer from 'nodemailer';
+
+let transporter;
+let transporterKey = '';
+
+function getMailConfig() {
+  const smtpUser = (process.env.SMTP_USER ?? '').trim();
+  return {
+    smtpHost: (process.env.SMTP_HOST ?? '').trim(),
+    smtpPort: Number(process.env.SMTP_PORT ?? 465),
+    smtpSecure: (process.env.SMTP_SECURE ?? 'true').toLowerCase() !== 'false',
+    smtpUser,
+    smtpPass: (process.env.SMTP_PASS ?? '').trim(),
+    contactTo: (process.env.CONTACT_TO ?? smtpUser).trim(),
+    contactFrom: (process.env.CONTACT_FROM ?? smtpUser).trim(),
+    contactSubject: (process.env.CONTACT_SUBJECT ?? 'Заявка с сайта WorldCashbox24').trim(),
+  };
+}
+
+function isMailConfigured() {
+  const { smtpHost, smtpUser, smtpPass, contactTo } = getMailConfig();
+  return Boolean(smtpHost && smtpUser && smtpPass && contactTo);
+}
+
+function getTransporter() {
+  const { smtpHost, smtpPort, smtpSecure, smtpUser, smtpPass } = getMailConfig();
+  const key = `${smtpHost}:${smtpPort}:${smtpUser}:${smtpPass}`;
+
+  if (!transporter || transporterKey !== key) {
+    transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpSecure,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+    transporterKey = key;
+  }
+
+  return transporter;
+}
+
+function buildPlainText(payload) {
+  const lines = [
+    'Новая заявка с сайта worldcashbox24.ru',
+    '',
+    `Имя: ${payload.name}`,
+    `Телефон: ${payload.phone}`,
+  ];
+
+  if (payload.email) lines.push(`Email: ${payload.email}`);
+  if (payload.source) lines.push(`Страница: ${payload.source}`);
+  if (payload.message) lines.push('', 'Комментарий:', payload.message);
+
+  lines.push('', `Время: ${new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Vladivostok' })}`);
+  return lines.join('\n');
+}
+
+export async function sendContactEmail(payload) {
+  if (!isMailConfigured()) return false;
+
+  const { contactTo, contactFrom, contactSubject } = getMailConfig();
+  const text = buildPlainText(payload);
+  const html = text
+    .split('\n')
+    .map((line) => (line ? `<p>${line.replace(/</g, '&lt;')}</p>` : '<br>'))
+    .join('');
+
+  await getTransporter().sendMail({
+    from: contactFrom,
+    to: contactTo,
+    replyTo: payload.email || undefined,
+    subject: payload.source ? `${contactSubject} — ${payload.source}` : contactSubject,
+    text,
+    html,
+  });
+
+  return true;
+}
+
+export { isMailConfigured };
