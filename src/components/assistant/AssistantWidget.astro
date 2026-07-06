@@ -325,6 +325,11 @@ import { ASSISTANT } from '@/data/site';
       height: 8.5rem;
       margin-top: 0.5rem;
     }
+
+    .assistant-shell[data-state='opening'] .assistant-suggestions,
+    .assistant-shell[data-state='open'] .assistant-suggestions {
+      max-height: 7rem;
+    }
   }
 
   .assistant-header {
@@ -674,23 +679,18 @@ import { ASSISTANT } from '@/data/site';
 
   .assistant-suggestions {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.5rem;
+    max-height: 4.75rem;
     min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding-bottom: 0.125rem;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .assistant-suggestions::-webkit-scrollbar {
-    display: none;
   }
 
   .assistant-chip {
     flex-shrink: 0;
-    max-width: none;
+    max-width: 100%;
     min-width: 0;
     min-height: 2.25rem;
     padding: 0.4375rem 0.75rem;
@@ -1021,7 +1021,20 @@ import { ASSISTANT } from '@/data/site';
     }
 
     .assistant-root.assistant-root--open .assistant-suggestions {
+      flex-wrap: nowrap;
       max-height: none;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .assistant-root.assistant-root--open .assistant-suggestions::-webkit-scrollbar {
+      display: none;
+    }
+
+    .assistant-root.assistant-root--open .assistant-chip {
+      max-width: none;
     }
 
     .assistant-root.assistant-root--open .assistant-form {
