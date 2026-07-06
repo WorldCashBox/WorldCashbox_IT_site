@@ -11,7 +11,6 @@ import FaqBlock from '@/components/ui/FaqBlock.astro';
 import ProofStats from '@/components/ui/ProofStats.astro';
 import LandingPlatformTags from '@/components/landing/LandingPlatformTags.astro';
 import ServiceScope from '@/components/landing/ServiceScope.astro';
-import ServiceOutcomes from '@/components/landing/ServiceOutcomes.astro';
 import ServicePeers from '@/components/landing/ServicePeers.astro';
 import { Phone } from '@lucide/astro';
 
@@ -93,16 +92,6 @@ const scopeStackLabel =
     : section === 'industries'
       ? 'Задачи по отрасли'
       : 'Формат работы в регионе';
-
-const outcomesSubtitle =
-  section === 'industries'
-    ? 'Типовой набор работ — уточняем на созвоне под вашу модель продаж.'
-    : section === 'regions'
-      ? 'Очно во Владивостоке или удалённо по России — состав фиксируем до старта.'
-      : 'Фиксируем состав работ в ТЗ до старта — вы знаете, что получите на каждом этапе.';
-
-const panelLabel =
-  section === 'industries' ? 'Обычно входит' : section === 'regions' ? 'Что получаете' : 'Входит в типовой проект';
 ---
 
 <section class="landing-hero relative overflow-hidden text-center">
@@ -151,13 +140,6 @@ const panelLabel =
   intro={landing.intro}
   features={landing.features}
   stackLabel={scopeStackLabel}
-/>
-
-<ServiceOutcomes
-  deliverables={landing.deliverables}
-  contactHref={contactHref}
-  subtitle={outcomesSubtitle}
-  panelLabel={panelLabel}
 />
 
 <StepsTimeline title="Этапы работы" alt contactHref={contactHref} />
