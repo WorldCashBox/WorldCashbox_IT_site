@@ -1,11 +1,12 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { SITE } from '@/data/site';
 ---
 
 <Layout
   title="Политика использования cookie — WorldCashbox"
   description="Информация об использовании cookie-файлов и Яндекс.Метрики на сайте WorldCashbox."
-  canonical="https://worldcashbox24.ru/privacy"
+  canonical={`${SITE.url}/privacy`}
   noindex={true}
 >
   <section class="section-padding">

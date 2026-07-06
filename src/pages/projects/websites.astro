@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
 import { ArrowUpRight } from '@lucide/astro';
+import { SITE } from '@/data/site';
 
 const projects = await getCollection('projects-websites');
 ---
@@ -10,7 +11,7 @@ const projects = await getCollection('projects-websites');
 <Layout
   title="Наши проекты: сайты под ключ — WorldCashbox"
   description="Примеры сайтов, созданных WorldCashbox: агентства, школы, авто и архитектурные студии."
-  canonical="https://worldcashbox24.ru/projects/websites"
+  canonical={`${SITE.url}/projects/websites`}
 >
   <section class="section-padding">
     <div class="container-page">

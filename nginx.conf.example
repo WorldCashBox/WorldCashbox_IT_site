@@ -1,19 +1,19 @@
+# digital.worldcashbox.ru — bootstrap (HTTP). После certbot добавится SSL.
+# Редирект worldcashbox24.ru → digital.worldcashbox.ru
+# Не трогает конфиг worldcashbox.ru
+
 server {
     listen 80;
     server_name worldcashbox24.ru www.worldcashbox24.ru;
-    return 301 https://worldcashbox24.ru$request_uri;
+    return 301 http://digital.worldcashbox.ru$request_uri;
 }
 
 server {
-    listen 443 ssl http2;
-    server_name worldcashbox24.ru;
+    listen 80;
+    server_name digital.worldcashbox.ru;
 
-    root /var/www/worldcashbox24/dist;
+    root /var/www/digital.worldcashbox.ru/dist;
     index index.html;
-
-    # SSL certificates (Let's Encrypt example)
-    # ssl_certificate /etc/letsencrypt/live/worldcashbox24.ru/fullchain.pem;
-    # ssl_certificate_key /etc/letsencrypt/live/worldcashbox24.ru/privkey.pem;
 
     gzip on;
     gzip_types text/plain text/css application/javascript application/json image/svg+xml;
@@ -21,9 +21,6 @@ server {
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
-    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://yandex.ru; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://mc.yandex.ru; media-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" always;
 
     location / {
         try_files $uri $uri/ /index.html;
@@ -35,7 +32,6 @@ server {
         try_files $uri =404;
     }
 
-    # AI-консультант и форма заявок (Node.js API, порт 3100)
     location /api/assistant/ {
         proxy_pass http://127.0.0.1:3100/api/assistant/;
         proxy_http_version 1.1;
@@ -43,6 +39,9 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 180s;
+        proxy_connect_timeout 15s;
+        proxy_send_timeout 180s;
     }
 
     location = /api/contact {
@@ -52,9 +51,11 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 15s;
+        proxy_send_timeout 60s;
     }
 
-    # 301 redirects from old Bitrix URLs
     location = /pustayastranitsa_xduk { return 301 /projects/websites; }
     location = /pustayastranitsa_xduk/ { return 301 /projects/websites; }
     location = /pustayastranitsa_dvjh { return 301 /projects/crm; }
@@ -68,3 +69,7 @@ server {
     location = /pustayastranitsa_ujfg { return 301 /cases/online-school; }
     location = /pustayastranitsa_ujfg/ { return 301 /cases/online-school; }
 }
+
+# После SSL (certbot --nginx):
+# server { listen 443 ssl http2; server_name digital.worldcashbox.ru; ... }
+# server { listen 443 ssl; server_name worldcashbox24.ru www.worldcashbox24.ru; return 301 https://digital.worldcashbox.ru$request_uri; }

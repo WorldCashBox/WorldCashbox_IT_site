@@ -402,10 +402,7 @@ html.theme-transitioning *::-webkit-scrollbar-corner {
     touch-action: none;
   }
 
-  body.assistant-open {
-    overflow: hidden;
-    touch-action: none;
-  }
+  /* Page scroll stays available while the assistant panel is open */
 
   body.assistant-open .assistant-root {
     z-index: calc(var(--z-site-header) + 1);

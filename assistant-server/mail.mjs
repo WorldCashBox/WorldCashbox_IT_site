@@ -13,7 +13,7 @@ function getMailConfig() {
     smtpPass: (process.env.SMTP_PASS ?? '').trim(),
     contactTo: (process.env.CONTACT_TO ?? smtpUser).trim(),
     contactFrom: (process.env.CONTACT_FROM ?? smtpUser).trim(),
-    contactSubject: (process.env.CONTACT_SUBJECT ?? 'Заявка с сайта WorldCashbox24').trim(),
+    contactSubject: (process.env.CONTACT_SUBJECT ?? 'Заявка с digital.worldcashbox.ru').trim(),
   };
 }
 
@@ -44,7 +44,7 @@ function getTransporter() {
 
 function buildPlainText(payload) {
   const lines = [
-    'Новая заявка с сайта worldcashbox24.ru',
+    'Новая заявка с сайта digital.worldcashbox.ru',
     '',
     `Имя: ${payload.name}`,
     `Телефон: ${payload.phone}`,

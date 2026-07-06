@@ -3,12 +3,13 @@ import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
 import crmProjects from '@/data/crm-projects.json';
+import { SITE } from '@/data/site';
 ---
 
 <Layout
   title="Кейсы внедрения CRM — WorldCashbox"
   description="Примеры внедрения CRM и автоматизации: Bitrix24, e-commerce, EdTech, строительство, салоны красоты. Интеграции и разработка."
-  canonical="https://worldcashbox24.ru/projects/crm"
+  canonical={`${SITE.url}/projects/crm`}
 >
   <section class="section-padding">
     <div class="container-page">

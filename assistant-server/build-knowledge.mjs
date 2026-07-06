@@ -90,7 +90,7 @@ function build() {
   const landings = extractLandings(read('src/data/landings.ts'));
 
   const lines = [
-    '# База знаний WorldCashbox24 (IT)',
+    '# База знаний WorldCashbox (digital.worldcashbox.ru)',
     '',
     `_Сгенерировано: ${new Date().toISOString()}_`,
     '',

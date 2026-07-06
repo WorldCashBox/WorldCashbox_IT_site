@@ -105,26 +105,22 @@ SMTP_PASS=пароль_приложения
 
 ### На VPS с Ollama (`155.212.132.213`)
 
-1. Слушать сеть (не только localhost):
+**Быстрая настройка** (на Ollama-VPS, подставьте IP VPS с сайтом):
 
 ```bash
-cat > /etc/systemd/system/ollama.service.d/override.conf << 'EOF'
-[Service]
-Environment="OLLAMA_NUM_GPU=0"
-Environment="OLLAMA_HOST=0.0.0.0:11434"
-EOF
-systemctl daemon-reload
-systemctl restart ollama
+git pull
+sudo bash scripts/ollama-vps-setup.sh IP_VPS_С_САЙТОМ
 ```
 
-2. **Firewall** — порт 11434 только для IP VPS с сайтом (замените `IP_САЙТ_VPS`):
+Скрипт: `OLLAMA_HOST=0.0.0.0:11434`, ufw для порта 11434 только с IP сайта.
 
-```bash
-ufw allow from IP_САЙТ_VPS to any port 11434
-ufw enable
-```
+**Чеклист вручную:**
 
-3. Проверка с VPS сайта: `curl http://155.212.132.213:11434/api/tags`
+1. Ollama слушает все интерфейсы (`ss -tlnp | grep 11434` → `0.0.0.0:11434`, не `127.0.0.1`)
+2. `curl http://127.0.0.1:11434/api/tags` на Ollama-VPS — JSON со списком моделей
+3. **Firewall ufw** — порт 11434 только для IP VPS с сайтом
+4. **Firewall Beget** (панель → VPS → Сеть) — если ufw настроен, а с сайта всё равно `ECONNREFUSED`, открыть TCP 11434 там
+5. Проверка **с VPS сайта** (не с ПК): `curl http://155.212.132.213:11434/api/tags`
 
 **Лучше:** в Beget подключить **приватную сеть** между двумя VPS → в `.env` использовать `OLLAMA_URL=http://10.x.x.x:11434` (приватный IP Ollama-VPS). Порт 11434 в интернет не открывать.
 
@@ -136,7 +132,7 @@ ufw enable
 ```env
 OLLAMA_URL=http://155.212.132.213:11434
 OLLAMA_MODEL=qwen2.5:3b
-ASSISTANT_ORIGINS=https://worldcashbox24.ru
+ASSISTANT_ORIGINS=https://digital.worldcashbox.ru
 SMTP_USER=worldcashbox24@mail.ru
 SMTP_PASS=пароль_приложения
 CONTACT_TO=worldcashbox24@mail.ru
@@ -167,8 +163,8 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/var/www/worldcashbox24
-EnvironmentFile=/var/www/worldcashbox24/.env
+WorkingDirectory=/var/www/digital.worldcashbox.ru
+EnvironmentFile=/var/www/digital.worldcashbox.ru/.env
 ExecStart=/usr/bin/node assistant-server/server.mjs
 Restart=on-failure
 User=www-data

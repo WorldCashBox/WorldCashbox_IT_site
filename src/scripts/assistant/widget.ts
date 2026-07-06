@@ -39,6 +39,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   const form = root.querySelector<HTMLFormElement>('#assistant-form');
   const input = root.querySelector<HTMLInputElement>('#assistant-input');
   const sendBtn = root.querySelector<HTMLButtonElement>('#assistant-send');
+  const stopBtn = root.querySelector<HTMLButtonElement>('#assistant-stop');
   const voiceBtn = root.querySelector<HTMLButtonElement>('#assistant-voice-toggle');
   const statusPill = root.querySelector<HTMLElement>('#assistant-status-pill');
   const avatarWrap = root.querySelector<HTMLElement>('.assistant-avatar-wrap');
@@ -57,6 +58,8 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   let suggestions: AssistantSuggestion[] = [];
   let messages: ChatMessage[] = [];
   let busy = false;
+  let speaking = false;
+  let speakEnd: (() => void) | null = null;
   let opened = false;
   let thinkingTimer: number | null = null;
   let previouslyFocused: HTMLElement | null = null;
@@ -114,6 +117,34 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     });
   };
 
+  const updateChatLayout = () => {
+    const hasUserMessage = messages.some((message) => message.role === 'user');
+    panel.classList.toggle('assistant-panel--chatting', hasUserMessage);
+  };
+
+  const setSpeakingUi = (active: boolean) => {
+    speaking = active;
+    if (!stopBtn) return;
+    stopBtn.classList.toggle('hidden', !active);
+    stopBtn.hidden = !active;
+  };
+
+  const finishSpeaking = () => {
+    if (!speakEnd) return;
+    const resolve = speakEnd;
+    speakEnd = null;
+    setSpeakingUi(false);
+    avatar?.setState('idle');
+    setUiState('idle');
+    resolve();
+  };
+
+  const stopSpeaking = () => {
+    if (!speaking) return;
+    audio.stop();
+    finishSpeaking();
+  };
+
   const updateVoiceButton = () => {
     if (!voiceBtn) return;
     const enabled = audio.isEnabled();
@@ -139,6 +170,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       messagesEl.appendChild(item);
     }
     messagesEl.scrollTop = messagesEl.scrollHeight;
+    updateChatLayout();
   };
 
   const renderSuggestions = () => {
@@ -213,10 +245,16 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     });
 
     setUiState('speaking');
+    setSpeakingUi(true);
     const mood = reply.mood ?? 'neutral';
 
     await new Promise<void>((resolve) => {
+      speakEnd = resolve;
+
       const onEnd = () => {
+        if (!speakEnd) return;
+        speakEnd = null;
+        setSpeakingUi(false);
         activeAvatar?.setState('idle');
         setUiState('idle');
         resolve();
@@ -233,16 +271,12 @@ export function initAssistantWidget(root: HTMLElement): () => void {
           onEnd,
         });
       } else {
-        activeAvatar?.setState('idle');
-        setUiState('idle');
-        resolve();
+        onEnd();
         return;
       }
 
       if (!audio.isEnabled()) {
-        activeAvatar?.setState('idle');
-        setUiState('idle');
-        resolve();
+        onEnd();
       }
     });
   };
@@ -273,6 +307,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     opened = false;
     document.body.classList.remove('assistant-open');
     clearThinkingTimer();
+    stopSpeaking();
     audio.stop();
     avatar?.setRenderSource('panel', false);
     avatar?.setState('idle');
@@ -288,6 +323,8 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   const handleUserMessage = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || busy) return;
+
+    if (speaking) stopSpeaking();
 
     busy = true;
     input.value = '';
@@ -306,7 +343,12 @@ export function initAssistantWidget(root: HTMLElement): () => void {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = STATE_LABELS.idle;
       }
-      await speakReply(reply);
+
+      busy = false;
+      form.removeAttribute('aria-busy');
+      setControlsDisabled(false);
+      renderSuggestions();
+      void speakReply(reply);
     } catch {
       const fallback =
         'Сейчас не удаётся связаться с сервером. Нажмите «Оставить контакт» ниже или позвоните +7 (423) 279-97-59.';
@@ -316,17 +358,24 @@ export function initAssistantWidget(root: HTMLElement): () => void {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = 'Офлайн';
       }
-      await speakReply({
+
+      busy = false;
+      form.removeAttribute('aria-busy');
+      setControlsDisabled(false);
+      renderSuggestions();
+      void speakReply({
         id: 'fallback',
         answer: fallback,
         audioFile: FALLBACK_AUDIO,
         mood: 'thinking',
       });
     } finally {
-      busy = false;
-      form.removeAttribute('aria-busy');
-      setControlsDisabled(false);
-      renderSuggestions();
+      if (busy) {
+        busy = false;
+        form.removeAttribute('aria-busy');
+        setControlsDisabled(false);
+        renderSuggestions();
+      }
       input.focus();
     }
   };
@@ -338,6 +387,10 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   });
 
   closeBtn?.addEventListener('click', closePanel);
+
+  stopBtn?.addEventListener('click', () => {
+    stopSpeaking();
+  });
 
   const contactCta = root.querySelector<HTMLAnchorElement>('#assistant-contact-cta');
   if (contactCta) {
@@ -385,6 +438,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
 
   return () => {
     clearThinkingTimer();
+    stopSpeaking();
     audio.stop();
     document.removeEventListener('keydown', onPanelKeyDown);
     avatar?.dispose();

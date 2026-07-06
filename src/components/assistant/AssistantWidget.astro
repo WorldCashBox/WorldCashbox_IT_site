@@ -1,5 +1,5 @@
 ---
-import { MessageCircle, Send, Volume2, VolumeX, X, ArrowUpRight } from '@lucide/astro';
+import { MessageCircle, Send, Square, Volume2, VolumeX, X, ArrowUpRight } from '@lucide/astro';
 import { ASSISTANT } from '@/data/site';
 ---
 
@@ -97,6 +97,15 @@ import { ASSISTANT } from '@/data/site';
         />
         <button type="submit" id="assistant-send" class="assistant-send" aria-label="Отправить вопрос">
           <Send size={18} stroke-width={2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          id="assistant-stop"
+          class="assistant-stop hidden"
+          aria-label="Остановить ответ"
+          hidden
+        >
+          <Square size={16} stroke-width={2} fill="currentColor" aria-hidden="true" />
         </button>
       </div>
     </form>
@@ -292,9 +301,22 @@ import { ASSISTANT } from '@/data/site';
   }
 
   .assistant-shell[data-state='open'] .assistant-messages {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     max-height: none;
+  }
+
+  .assistant-panel--chatting .assistant-intro,
+  .assistant-panel--chatting .assistant-suggestions-wrap {
+    display: none;
+  }
+
+  .assistant-panel--chatting .assistant-lead-cta-note {
+    display: none;
+  }
+
+  .assistant-panel--chatting .assistant-lead-cta-wrap {
+    padding-bottom: 0.5rem;
   }
 
   @media (min-width: 641px) {
@@ -302,11 +324,6 @@ import { ASSISTANT } from '@/data/site';
     .assistant-shell[data-state='open'] .assistant-avatar-wrap {
       height: 8.5rem;
       margin-top: 0.5rem;
-    }
-
-    .assistant-shell[data-state='opening'] .assistant-suggestions,
-    .assistant-shell[data-state='open'] .assistant-suggestions {
-      max-height: 7rem;
     }
   }
 
@@ -431,8 +448,8 @@ import { ASSISTANT } from '@/data/site';
 
   .assistant-avatar-wrap {
     position: relative;
-    height: 12.5rem;
-    margin: 0.75rem 0.75rem 0;
+    height: 8.5rem;
+    margin: 0.5rem 0.75rem 0;
     overflow: hidden;
     border-radius: 1rem;
     border: 1px solid rgb(var(--accent-rgb) / 0.18);
@@ -587,8 +604,8 @@ import { ASSISTANT } from '@/data/site';
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    min-height: 7rem;
-    max-height: 11.5rem;
+    flex: 1 1 auto;
+    min-height: 5rem;
     min-width: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -657,20 +674,26 @@ import { ASSISTANT } from '@/data/site';
 
   .assistant-suggestions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
-    max-height: 4.5rem;
     min-width: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
     padding-bottom: 0.125rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .assistant-suggestions::-webkit-scrollbar {
+    display: none;
   }
 
   .assistant-chip {
-    max-width: 100%;
+    flex-shrink: 0;
+    max-width: none;
     min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.875rem;
+    min-height: 2.25rem;
+    padding: 0.4375rem 0.75rem;
     border: 1px solid var(--input-border);
     border-radius: 999px;
     background: var(--assistant-raised);
@@ -846,6 +869,41 @@ import { ASSISTANT } from '@/data/site';
     transform: none;
   }
 
+  .assistant-stop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--color-text-primary);
+    color: var(--card-bg);
+    cursor: pointer;
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .assistant-stop:hover {
+    transform: scale(1.03);
+  }
+
+  .assistant-stop:active {
+    transform: scale(0.96);
+  }
+
+  .assistant-stop:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .assistant-stop.hidden {
+    display: none;
+  }
+
+  .assistant-form-row:has(.assistant-stop:not(.hidden)) .assistant-send {
+    display: none;
+  }
+
   .assistant-voice {
     display: inline-flex;
     align-items: center;
@@ -939,23 +997,31 @@ import { ASSISTANT } from '@/data/site';
     }
 
     .assistant-root.assistant-root--open .assistant-avatar-wrap {
-      height: min(36vh, 16rem);
+      height: min(18vh, 7rem);
       margin-inline: 1rem;
     }
 
+    .assistant-panel--chatting .assistant-avatar-wrap {
+      height: min(14vh, 5.5rem);
+    }
+
     .assistant-root.assistant-root--open .assistant-messages {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
       max-height: none;
     }
 
     .assistant-root.assistant-root--open .assistant-body {
-      flex: 1;
+      flex: 1 1 auto;
       min-height: 0;
     }
 
+    .assistant-root.assistant-root--open .assistant-intro {
+      display: none;
+    }
+
     .assistant-root.assistant-root--open .assistant-suggestions {
-      max-height: 5.5rem;
+      max-height: none;
     }
 
     .assistant-root.assistant-root--open .assistant-form {

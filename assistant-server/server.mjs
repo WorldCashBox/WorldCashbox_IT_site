@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.ASSISTANT_PORT ?? 3100);
 const MAX_BODY_BYTES = Number(process.env.API_MAX_BODY_BYTES ?? 65536);
-const ALLOWED_ORIGINS = (process.env.ASSISTANT_ORIGINS ?? 'https://worldcashbox24.ru,http://localhost:4321,http://127.0.0.1:4321')
+const ALLOWED_ORIGINS = (process.env.ASSISTANT_ORIGINS ?? 'https://digital.worldcashbox.ru,http://localhost:4321,http://127.0.0.1:4321')
   .split(',')
   .map((value) => value.trim())
   .filter(Boolean);
@@ -213,7 +213,7 @@ async function forwardToBitrix(payload) {
       .filter(Boolean)
       .join('\n'),
     SOURCE_ID: 'WEB',
-    SOURCE_DESCRIPTION: 'worldcashbox24.ru',
+    SOURCE_DESCRIPTION: 'digital.worldcashbox.ru',
   };
 
   if (payload.email) {
@@ -245,7 +245,7 @@ async function forwardToGenericWebhook(payload) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      source: payload.source ?? 'worldcashbox24.ru',
+      source: payload.source ?? 'digital.worldcashbox.ru',
       page: payload.source,
       name: payload.name,
       phone: payload.phone,

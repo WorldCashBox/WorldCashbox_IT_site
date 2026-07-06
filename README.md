@@ -1,6 +1,6 @@
-# WorldCashBox24
+# WorldCashbox Digital
 
-Статический сайт компании WorldCashBox24 на Astro + Tailwind CSS. Миграция с Bitrix Landing на самостоятельный хостинг.
+Сайт IT-направления WorldCashbox на **digital.worldcashbox.ru** — Astro + Tailwind CSS. CRM, разработка, боты, ИИ-ассистент.
 
 ## Стек
 
@@ -44,13 +44,15 @@ npm run preview
 - `robots.txt`, sitemap через `@astrojs/sitemap`
 - Яндекс.Метрика: `PUBLIC_YANDEX_METRIKA_ID` в `.env`
 
-## Деплой на VPS (nginx)
+## Деплой на VPS (digital.worldcashbox.ru)
 
-1. Соберите проект: `npm run build`
-2. Скопируйте `dist/` на сервер
-3. Используйте [`nginx.conf.example`](nginx.conf.example) как основу
-4. Настройте SSL (Let's Encrypt)
-5. Добавьте 301-редиректы со старых Bitrix URL (см. `public/_redirects`)
+1. DNS: A-запись `digital.worldcashbox.ru` → IP VPS с сайтом
+2. На сервере: `git clone` → `npm install` → `cp .env.example .env` → заполнить SMTP и Ollama
+3. `npm run build` — статика в `dist/`
+4. [`nginx.conf.example`](nginx.conf.example) — root `/var/www/digital.worldcashbox.ru/dist`, прокси `/api/*` → `:3100`
+5. SSL: `certbot --nginx -d digital.worldcashbox.ru`
+6. systemd: `worldcashbox-assistant` (см. [`assistant-server/README.md`](assistant-server/README.md))
+7. Ollama на отдельном VPS: `sudo bash scripts/ollama-vps-setup.sh IP_ЭТОГО_VPS`
 
 ## Контент
 

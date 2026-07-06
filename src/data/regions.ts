@@ -14,7 +14,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       'Офис в городе — очные встречи, выезд на объект и локальная поддержка. Параллельно ведём проекты по всей России: CRM, сайты, боты, 1С и разработка.',
     platforms: ['Офис', 'Выезд', 'CRM', 'iiko', '1С', 'Кассы'],
     intro:
-      'Штаб-квартира WorldCashbox — Владивосток, ул. Толстого, 32А. Здесь же работает направление касс, оборудования и маркировки (worldcashboxvl.ru). На worldcashbox24.ru — разработка, CRM, интеграции и цифровые сервисы для бизнеса в регионе и по всей стране.',
+      'Штаб-квартира WorldCashbox — Владивосток, ул. Толстого, 32А. Здесь же работает направление касс, оборудования и маркировки (worldcashboxvl.ru). На digital.worldcashbox.ru — разработка, CRM, интеграции и цифровые сервисы для бизнеса в регионе и по всей стране.',
     features: [
       {
         title: 'Офис и очные встречи',
@@ -52,9 +52,9 @@ export const REGION_PAGES: Record<string, LandingPage> = {
           'Владивосток, ул. Толстого, 32А, офис 308. Телефон +7 (423) 279-97-59, почта worldcashbox24@mail.ru. Для касс и каталога — vl@worldcashbox.ru.',
       },
       {
-        question: 'Чем отличается worldcashbox24 от worldcashboxvl.ru?',
+        question: 'Чем отличается digital.worldcashbox.ru от worldcashboxvl.ru?',
         answer:
-          'worldcashbox24.ru — разработка, CRM, боты, ИИ, интеграции. worldcashboxvl.ru — кассы, оборудование, маркировка и каталог для точек во Владивостоке. Одна команда, разные витрины.',
+          'digital.worldcashbox.ru — разработка, CRM, боты, ИИ, интеграции. worldcashboxvl.ru — кассы, оборудование, маркировка и каталог для точек во Владивостоке. Одна команда, разные витрины.',
       },
     ],
     relatedSlugs: [],

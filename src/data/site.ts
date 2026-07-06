@@ -3,7 +3,7 @@ export const SITE = {
   title: 'Разработка, CRM и автоматизация бизнеса — WorldCashbox',
   description:
     'Разрабатываем ПО, внедряем CRM (Bitrix24, amoCRM и др.), делаем сайты, ботов и ИИ-ассистентов по всей России. Интеграции, доработки и поддержка после запуска.',
-  url: 'https://worldcashbox24.ru',
+  url: 'https://digital.worldcashbox.ru',
   locale: 'ru_RU',
   phone: '+74232799759',
   phoneDisplay: '+7 (423) 279-97-59',

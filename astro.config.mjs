@@ -6,7 +6,7 @@ import { NOINDEX_PATHS } from './src/data/site.ts';
 const noindexSet = new Set(NOINDEX_PATHS);
 
 export default defineConfig({
-  site: 'https://worldcashbox24.ru',
+  site: 'https://digital.worldcashbox.ru',
   integrations: [
     sitemap({
       filter: (page) => {

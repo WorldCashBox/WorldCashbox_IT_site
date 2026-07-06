@@ -185,7 +185,9 @@ export function initHeroDirectionsGuide(deps: GuideDeps): () => void {
     finishGuide();
   };
 
-  if (!guideAlreadySeen) {
+  const shouldAutoStart = forceReplay || (!guideAlreadySeen && HERO_GUIDE.autoStartOnFirstVisit);
+
+  if (shouldAutoStart) {
     schedule(() => {
       void runGuide();
     }, HERO_GUIDE.startDelayMs);

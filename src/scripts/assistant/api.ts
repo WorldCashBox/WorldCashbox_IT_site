@@ -1,5 +1,5 @@
 const API_BASE = import.meta.env.PUBLIC_ASSISTANT_API_URL ?? '/api/assistant';
-const REQUEST_TIMEOUT_MS = 90_000;
+const REQUEST_TIMEOUT_MS = 120_000;
 
 export type Mood = 'happy' | 'neutral' | 'thinking';
 

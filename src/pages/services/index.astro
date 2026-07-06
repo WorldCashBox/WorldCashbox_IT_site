@@ -3,12 +3,13 @@ import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Contact from '@/components/sections/Contact.astro';
 import ServicesHub from '@/components/landing/ServicesHub.astro';
+import { SITE } from '@/data/site';
 ---
 
 <Layout
   title="Услуги — разработка, CRM и автоматизация | WorldCashbox"
   description="Разработка ПО, внедрение CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ и интеграции по всей России. WorldCashbox — делаем и внедряем сами."
-  canonical="https://worldcashbox24.ru/services"
+  canonical={`${SITE.url}/services`}
 >
   <section class="landing-hero relative overflow-hidden">
     <div class="container-page relative z-[1]">
