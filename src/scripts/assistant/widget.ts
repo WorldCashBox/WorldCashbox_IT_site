@@ -1,4 +1,10 @@
-import { fetchSuggestions, sendMessage, type AssistantReply, type AssistantSuggestion } from '@/scripts/assistant/api';
+import {
+  fetchSuggestions,
+  sendMessage,
+  type AssistantReply,
+  type AssistantSuggestion,
+  type ChatHistoryTurn,
+} from '@/scripts/assistant/api';
 import { AssistantAudio } from '@/scripts/assistant/audio';
 import type { AssistantAvatar } from '@/scripts/assistant/avatar';
 import { initAssistantShell } from '@/scripts/assistant/shell-animation';
@@ -16,11 +22,47 @@ type ChatMessage = {
 const THINKING_DELAY_MS = 600;
 const FALLBACK_AUDIO = 'fallback';
 const ASSISTANT_MOBILE_QUERY = '(max-width: 640px)';
+const CHAT_STORAGE_KEY = 'wcb-assistant-chat';
+const MAX_HISTORY_TURNS = 6;
 
 function resolveAssistantContactHref(): string {
   if (document.getElementById('contact')) return '#contact';
   if (document.getElementById('lead')) return '#lead';
   return '/#contact';
+}
+
+function loadPersistedMessages(): ChatMessage[] | null {
+  try {
+    const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ChatMessage[];
+    if (!Array.isArray(parsed) || !parsed.length) return null;
+    return parsed.filter(
+      (message) =>
+        (message.role === 'assistant' || message.role === 'user') && typeof message.text === 'string',
+    );
+  } catch {
+    return null;
+  }
+}
+
+function persistMessages(items: ChatMessage[]) {
+  try {
+    sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // sessionStorage quota or private mode
+  }
+}
+
+function buildHistoryForApi(items: ChatMessage[]): ChatHistoryTurn[] {
+  return items
+    .filter((message) => !message.isError)
+    .map((message) => ({ role: message.role, content: message.text }))
+    .slice(-MAX_HISTORY_TURNS);
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError';
 }
 
 const STATE_LABELS: Record<AssistantUiState, string> = {
@@ -60,6 +102,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   let messages: ChatMessage[] = [];
   let busy = false;
   let speaking = false;
+  let chatAbort: AbortController | null = null;
   let speakEnd: (() => void) | null = null;
   let opened = false;
   let thinkingTimer: number | null = null;
@@ -135,11 +178,35 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     panel.classList.toggle('assistant-panel--chatting', hasUserMessage);
   };
 
+  const updateStopVisibility = () => {
+    if (!stopBtn) return;
+    const visible = busy || speaking;
+    stopBtn.classList.toggle('hidden', !visible);
+    stopBtn.hidden = !visible;
+  };
+
   const setSpeakingUi = (active: boolean) => {
     speaking = active;
-    if (!stopBtn) return;
-    stopBtn.classList.toggle('hidden', !active);
-    stopBtn.hidden = !active;
+    updateStopVisibility();
+  };
+
+  const endBusyState = () => {
+    busy = false;
+    chatAbort = null;
+    form.removeAttribute('aria-busy');
+    setControlsDisabled(false);
+    renderSuggestions();
+    updateStopVisibility();
+  };
+
+  const abortActiveRequest = () => {
+    if (!chatAbort) return;
+    chatAbort.abort();
+    chatAbort = null;
+    clearThinkingTimer();
+    endBusyState();
+    setUiState('idle');
+    avatar?.setState('idle');
   };
 
   const finishSpeaking = () => {
@@ -326,6 +393,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     opened = false;
     document.body.classList.remove('assistant-open');
     clearThinkingTimer();
+    abortActiveRequest();
     stopSpeaking();
     audio.stop();
     avatar?.setRenderSource('panel', false);
@@ -346,42 +414,48 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     if (speaking) stopSpeaking();
 
     busy = true;
+    chatAbort = new AbortController();
     input.value = '';
     setControlsDisabled(true);
     form.setAttribute('aria-busy', 'true');
     setUiState('thinking');
+    updateStopVisibility();
 
     messages = [...messages, { role: 'user', text: trimmed }];
     renderMessages(messages);
+    persistMessages(messages);
+
+    const historyForApi = buildHistoryForApi(messages.slice(0, -1));
 
     try {
-      const reply = await sendMessage(trimmed);
+      const reply = await sendMessage(trimmed, historyForApi, chatAbort.signal);
       messages = [...messages, { role: 'assistant', text: reply.answer }];
       renderMessages(messages);
+      persistMessages(messages);
       if (statusPill) {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = STATE_LABELS.idle;
       }
 
-      busy = false;
-      form.removeAttribute('aria-busy');
-      setControlsDisabled(false);
-      renderSuggestions();
+      endBusyState();
       void speakReply(reply);
-    } catch {
+    } catch (error) {
+      if (chatAbort?.signal.aborted || isAbortError(error)) {
+        endBusyState();
+        return;
+      }
+
       const fallback =
         'Сейчас не удаётся связаться с сервером. Нажмите «Оставить контакт» ниже или позвоните +7 (423) 279-97-59.';
       messages = [...messages, { role: 'assistant', text: fallback, isError: true }];
       renderMessages(messages);
+      persistMessages(messages);
       if (statusPill) {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = 'Офлайн';
       }
 
-      busy = false;
-      form.removeAttribute('aria-busy');
-      setControlsDisabled(false);
-      renderSuggestions();
+      endBusyState();
       void speakReply({
         id: 'fallback',
         answer: fallback,
@@ -389,12 +463,6 @@ export function initAssistantWidget(root: HTMLElement): () => void {
         mood: 'thinking',
       });
     } finally {
-      if (busy) {
-        busy = false;
-        form.removeAttribute('aria-busy');
-        setControlsDisabled(false);
-        renderSuggestions();
-      }
       input.focus();
     }
   };
@@ -408,6 +476,11 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   closeBtn?.addEventListener('click', closePanel);
 
   stopBtn?.addEventListener('click', () => {
+    if (busy) {
+      abortActiveRequest();
+      input.focus();
+      return;
+    }
     stopSpeaking();
   });
 
@@ -440,10 +513,16 @@ export function initAssistantWidget(root: HTMLElement): () => void {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = STATE_LABELS.idle;
       }
-      if (payload.welcome) {
+
+      const persisted = loadPersistedMessages();
+      if (persisted?.length) {
+        messages = persisted;
+        renderMessages(messages);
+      } else if (payload.welcome) {
         messages = [{ role: 'assistant', text: payload.welcome }];
         renderMessages(messages);
       }
+
       suggestions = payload.suggestions;
       renderSuggestions();
     })
@@ -460,6 +539,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
 
   return () => {
     clearThinkingTimer();
+    abortActiveRequest();
     stopSpeaking();
     audio.stop();
     document.removeEventListener('keydown', onPanelKeyDown);

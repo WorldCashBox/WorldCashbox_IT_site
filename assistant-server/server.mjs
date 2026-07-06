@@ -62,6 +62,26 @@ function trimAssistantAnswer(text) {
   return `${slice.trim()}…`;
 }
 
+function sanitizeHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+
+  const maxTurns = Number(process.env.CHAT_HISTORY_TURNS ?? 6);
+
+  return raw
+    .filter(
+      (turn) =>
+        turn &&
+        (turn.role === 'user' || turn.role === 'assistant') &&
+        typeof turn.content === 'string',
+    )
+    .slice(-maxTurns)
+    .map((turn) => ({
+      role: turn.role,
+      content: turn.content.trim().slice(0, 500),
+    }))
+    .filter((turn) => turn.content);
+}
+
 function normalize(text) {
   return text
     .toLowerCase()
@@ -99,12 +119,13 @@ function matchFaqMessage(message) {
   return best ?? fallback;
 }
 
-async function generateAssistantReply(message) {
+async function generateAssistantReply(message, history = []) {
   try {
     const answer = trimAssistantAnswer(
       await chatWithOllama({
         system: SYSTEM_PROMPT,
         user: buildUserMessage(knowledgeBase, message),
+        history,
       }),
     );
 
@@ -456,13 +477,14 @@ const server = http.createServer(async (req, res) => {
       const raw = await readBody(req);
       const data = raw ? JSON.parse(raw) : {};
       const message = typeof data.message === 'string' ? data.message.slice(0, 500) : '';
+      const history = sanitizeHistory(data.history);
 
       if (!message.trim()) {
         json(res, 400, { error: 'Пустое сообщение' }, origin);
         return;
       }
 
-      const reply = await generateAssistantReply(message);
+      const reply = await generateAssistantReply(message, history);
       json(res, 200, reply, origin);
     } catch (error) {
       if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {

@@ -87,9 +87,17 @@ async function requestChat(model, messages) {
   }
 }
 
-export async function chatWithOllama({ system, user }) {
+export async function chatWithOllama({ system, user, history = [] }) {
+  const prior = Array.isArray(history)
+    ? history
+        .filter((turn) => (turn.role === 'user' || turn.role === 'assistant') && typeof turn.content === 'string')
+        .map((turn) => ({ role: turn.role, content: turn.content.trim() }))
+        .filter((turn) => turn.content)
+    : [];
+
   const messages = [
     { role: 'system', content: system },
+    ...prior,
     { role: 'user', content: user },
   ];
 

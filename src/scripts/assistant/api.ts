@@ -27,10 +27,24 @@ export type AssistantSuggestionsResponse = {
   suggestions: AssistantSuggestion[];
 };
 
+export type ChatHistoryTurn = {
+  role: 'user' | 'assistant';
+  content: string;
+};
+
+function mergeSignals(external?: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (!external) return timeoutSignal;
+  if (typeof AbortSignal.any === 'function') {
+    return AbortSignal.any([external, timeoutSignal]);
+  }
+  return external;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: mergeSignals(init?.signal ?? undefined),
     ...init,
   });
 
@@ -45,9 +59,14 @@ export function fetchSuggestions(): Promise<AssistantSuggestionsResponse> {
   return request<AssistantSuggestionsResponse>('/suggestions');
 }
 
-export function sendMessage(message: string): Promise<AssistantReply> {
+export function sendMessage(
+  message: string,
+  history: ChatHistoryTurn[] = [],
+  signal?: AbortSignal,
+): Promise<AssistantReply> {
   return request<AssistantReply>('/chat', {
     method: 'POST',
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
+    signal,
   });
 }
