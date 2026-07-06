@@ -19,187 +19,155 @@ const {
 
 <SectionShell class="section-alt">
   <div class="container-page service-scope relative z-[1]">
-    <div class="service-scope__layout">
-      <header class="service-scope__header" data-reveal>
-        <h2 class="section-title-display">{title}</h2>
-        <p class="service-scope__intro">{intro}</p>
-      </header>
+    <header class="service-scope__header" data-reveal>
+      <h2 class="section-title-display">{title}</h2>
+      <p class="service-scope__intro">{intro}</p>
+    </header>
 
-      <ol class="service-scope__stack" data-timeline aria-label={stackLabel}>
-        {
-          features.map((feature, index) => (
-            <li
-              class="service-scope__item list-none"
-              style={`--scope-i: ${index}; --reveal-delay: ${index * 70}ms`}
-              data-reveal
-            >
-              <div class="service-scope__rail" aria-hidden="true">
-                <span class="service-scope__node">
-                  <span class="service-scope__num tabular-nums">{index + 1}</span>
-                </span>
-                {index < features.length - 1 && <span class="service-scope__connector" />}
-              </div>
-              <div class="service-scope__body">
-                <h3 class="service-scope__title">{feature.title}</h3>
-                <p class="service-scope__desc">{feature.description}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
+    <ul class="service-scope__grid" role="list" aria-label={stackLabel}>
+      {
+        features.map((feature, index) => (
+          <li
+            class="service-scope__card list-none"
+            data-reveal
+            style={`--reveal-delay: ${index * 60}ms`}
+          >
+            <h3 class="service-scope__title">{feature.title}</h3>
+            <p class="service-scope__desc">{feature.description}</p>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </SectionShell>
 
 <style>
-  .service-scope__layout {
-    display: grid;
-    gap: 2rem;
+  .service-scope__header {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
   }
 
   @media (min-width: 1024px) {
-    .service-scope__layout {
-      grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-      gap: 3.5rem 4rem;
-      align-items: start;
-    }
-
     .service-scope__header {
-      position: sticky;
-      top: 6rem;
+      margin-inline: 0;
+      text-align: left;
     }
   }
 
   .service-scope__intro {
-    margin-top: 1.25rem;
-    font-size: 1.0625rem;
+    margin-top: 1.125rem;
+    font-size: 1rem;
     line-height: 1.65;
     color: var(--color-text-secondary);
     text-wrap: pretty;
-    padding-inline-start: 1rem;
-    border-inline-start: 3px solid rgb(var(--accent-rgb) / 0.45);
   }
 
-  .service-scope__stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
+  @media (min-width: 768px) {
+    .service-scope__intro {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .service-scope__intro {
+      margin-top: 1.25rem;
+      padding-inline-start: 1rem;
+      border-inline-start: 3px solid rgb(var(--accent-rgb) / 0.45);
+    }
+  }
+
+  .service-scope__grid {
+    display: grid;
+    gap: 0.875rem;
+    margin: 2rem 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .service-scope__item {
-    display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    grid-template-areas: 'rail body';
-    column-gap: 1rem;
-    align-items: start;
-  }
-
-  .service-scope__item + .service-scope__item {
-    margin-top: 0.25rem;
-  }
-
   @media (min-width: 640px) {
-    .service-scope__item {
-      column-gap: 1.25rem;
+    .service-scope__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
     }
   }
 
-  .service-scope__rail {
-    grid-area: rail;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100%;
+  @media (min-width: 1024px) {
+    .service-scope__grid {
+      margin-top: 2.5rem;
+      gap: 1.125rem;
+    }
   }
 
-  .service-scope__node {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    flex-shrink: 0;
-    border-radius: 50%;
+  .service-scope__card {
+    position: relative;
+    padding: 1.125rem 1.25rem 1.125rem calc(1.25rem + 3px);
+    border-radius: 1rem;
     border: 1px solid var(--card-border);
-    background: var(--color-surface-800);
+    background: var(--card-bg);
     box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
-  .service-scope__num {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--color-text-muted);
+  .service-scope__card::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.875rem;
+    inset-inline-start: 0;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: rgb(var(--accent-rgb) / 0.55);
   }
 
-  .service-scope__connector {
-    flex: 1;
-    width: 1px;
-    min-height: 1.5rem;
-    margin-block: 0.375rem;
-    background: var(--card-border);
-    transform: scaleY(0);
-    transform-origin: top center;
-    transition: transform 0.55s cubic-bezier(0.2, 0, 0, 1);
-    transition-delay: calc(var(--scope-i, 0) * 75ms + 120ms);
-  }
-
-  .service-scope__stack.is-animated .service-scope__connector {
-    transform: scaleY(1);
-  }
-
-  .service-scope__body {
-    grid-area: body;
-    padding-block: 0.25rem 1.25rem;
-  }
-
-  .service-scope__item:last-child .service-scope__body {
-    padding-bottom: 0;
+  @media (min-width: 640px) {
+    .service-scope__card {
+      padding: 1.25rem 1.375rem 1.25rem calc(1.375rem + 3px);
+    }
   }
 
   .service-scope__title {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: -0.02em;
+    line-height: 1.35;
     color: var(--color-text-primary);
     text-wrap: balance;
   }
 
   @media (min-width: 768px) {
     .service-scope__title {
-      font-size: 1.25rem;
+      font-size: 1.0625rem;
     }
   }
 
   .service-scope__desc {
     margin: 0.5rem 0 0;
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    font-size: 0.875rem;
+    line-height: 1.55;
     color: var(--color-text-secondary);
     text-wrap: pretty;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .service-scope__item:hover .service-scope__node {
-      border-color: rgb(var(--accent-rgb) / 0.28);
-      box-shadow:
-        var(--shadow-card),
-        0 0 0 3px rgb(var(--accent-rgb) / 0.06);
-    }
-
-    .service-scope__item:hover .service-scope__num {
-      color: var(--color-text-primary);
+  @media (min-width: 768px) {
+    .service-scope__desc {
+      font-size: 0.9375rem;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .service-scope__connector {
-      transform: scaleY(1);
-      transition: none;
+  @media (hover: hover) and (pointer: fine) {
+    .service-scope__card:hover {
+      border-color: rgb(var(--accent-rgb) / 0.28);
+      box-shadow:
+        var(--shadow-card),
+        0 8px 24px rgb(var(--accent-rgb) / 0.06);
+    }
+
+    .service-scope__card:hover::before {
+      background: rgb(var(--accent-rgb) / 0.85);
     }
   }
 </style>
