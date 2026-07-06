@@ -402,7 +402,20 @@ html.theme-transitioning *::-webkit-scrollbar-corner {
     touch-action: none;
   }
 
-  /* Page scroll stays available while the assistant panel is open */
+  /* Блокировка скролла страницы — только на мобилке при открытом чате */
+  @media (max-width: 640px) {
+    body.assistant-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+  }
+
+  @media (min-width: 641px) {
+    body.assistant-open {
+      overflow: auto;
+      touch-action: auto;
+    }
+  }
 
   body.assistant-open .assistant-root {
     z-index: calc(var(--z-site-header) + 1);

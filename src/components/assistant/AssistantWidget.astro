@@ -76,7 +76,12 @@ import { ASSISTANT } from '@/data/site';
     </div>
 
     <div class="assistant-lead-cta-wrap">
-      <a id="assistant-contact-cta" class="assistant-contact-cta" href="#contact">
+      <a
+        id="assistant-contact-cta"
+        class="assistant-contact-cta"
+        href="#contact"
+        title={ASSISTANT.leadCtaNote}
+      >
         {ASSISTANT.contactCtaLabel}
         <ArrowUpRight size={16} aria-hidden="true" />
       </a>
@@ -326,9 +331,57 @@ import { ASSISTANT } from '@/data/site';
       margin-top: 0.5rem;
     }
 
-    .assistant-shell[data-state='opening'] .assistant-suggestions,
+    .assistant-shell[data-state='open'] .assistant-intro,
+    .assistant-shell[data-state='open'] .assistant-lead-cta-note {
+      display: none;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-messages {
+      flex: 1 1 auto;
+      min-height: 7rem;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-suggestions-wrap {
+      gap: 0.375rem;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-suggestions-label {
+      font-size: 0.625rem;
+    }
+
     .assistant-shell[data-state='open'] .assistant-suggestions {
-      max-height: 7rem;
+      flex-wrap: nowrap;
+      max-height: none;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      padding-bottom: 0.25rem;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-chip {
+      max-width: none;
+      min-height: 2rem;
+      padding: 0.375rem 0.6875rem;
+      font-size: 0.75rem;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-lead-cta-wrap {
+      padding: 0.25rem 1rem 0.5rem;
+      border-top: 0;
+      background: none;
+    }
+
+    .assistant-shell[data-state='open'] .assistant-contact-cta {
+      min-height: 2.125rem;
+      padding: 0.4375rem 0.75rem;
+      font-size: 0.8125rem;
     }
   }
 

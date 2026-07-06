@@ -15,6 +15,7 @@ type ChatMessage = {
 
 const THINKING_DELAY_MS = 600;
 const FALLBACK_AUDIO = 'fallback';
+const ASSISTANT_MOBILE_QUERY = '(max-width: 640px)';
 
 function resolveAssistantContactHref(): string {
   if (document.getElementById('contact')) return '#contact';
@@ -95,6 +96,18 @@ export function initAssistantWidget(root: HTMLElement): () => void {
       event.preventDefault();
       first.focus();
     }
+  };
+
+  const syncPanelModal = () => {
+    const isMobile = window.matchMedia(ASSISTANT_MOBILE_QUERY).matches;
+    panel.setAttribute('aria-modal', isMobile ? 'true' : 'false');
+  };
+
+  const onSuggestionsWheel = (event: WheelEvent) => {
+    if (window.matchMedia(ASSISTANT_MOBILE_QUERY).matches) return;
+    if (suggestionsEl.scrollWidth <= suggestionsEl.clientWidth + 1) return;
+    event.preventDefault();
+    suggestionsEl.scrollLeft += event.deltaY;
   };
 
   const setUiState = (state: AssistantUiState) => {
@@ -281,10 +294,16 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     });
   };
 
+  const onPanelResize = () => {
+    if (!opened) return;
+    syncPanelModal();
+  };
+
   const openPanel = () => {
     if (opened || shellController.isAnimating()) return;
     opened = true;
     previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    syncPanelModal();
     document.body.classList.add('assistant-open');
     document.addEventListener('keydown', onPanelKeyDown);
     setUiState('idle');
@@ -410,6 +429,9 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     void handleUserMessage(input.value);
   });
 
+  suggestionsEl.addEventListener('wheel', onSuggestionsWheel, { passive: false });
+  window.addEventListener('resize', onPanelResize);
+
   updateVoiceButton();
 
   void fetchSuggestions()
@@ -441,6 +463,8 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     stopSpeaking();
     audio.stop();
     document.removeEventListener('keydown', onPanelKeyDown);
+    suggestionsEl.removeEventListener('wheel', onSuggestionsWheel);
+    window.removeEventListener('resize', onPanelResize);
     avatar?.dispose();
     avatar = null;
     avatarPromise = null;
