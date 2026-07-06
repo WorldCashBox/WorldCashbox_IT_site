@@ -1,12 +1,10 @@
 ---
 import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { FAQ_ITEMS } from '@/data/faq';
-
-const previewItems = FAQ_ITEMS.slice(0, 3);
 ---
 
 <FaqBlock
-  items={previewItems}
+  items={FAQ_ITEMS}
   subtitle="Коротко о сроках, формате работы и старте проекта"
   contactLabel="Оставить контакт"
 />

@@ -56,6 +56,11 @@ server {
         proxy_send_timeout 60s;
     }
 
+    location = /regions { return 301 /regions/vladivostok; }
+    location = /regions/ { return 301 /regions/vladivostok; }
+    location = /vladivostok { return 301 /regions/vladivostok; }
+    location = /vladivostok/ { return 301 /regions/vladivostok; }
+
     location = /pustayastranitsa_xduk { return 301 /projects/websites; }
     location = /pustayastranitsa_xduk/ { return 301 /projects/websites; }
     location = /pustayastranitsa_dvjh { return 301 /projects/crm; }

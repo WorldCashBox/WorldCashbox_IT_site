@@ -313,8 +313,12 @@ export function resolveContactHref(pathname: string): string {
   return '/#lead';
 }
 
-/** Страницы с noindex — не попадают в sitemap */
+/** Страницы с noindex / редирект-заглушки — не попадают в sitemap */
 export const NOINDEX_PATHS = [
+  '/regions',
+  '/regions/',
+  '/vladivostok',
+  '/vladivostok/',
   '/privacy',
   '/privacy/',
   '/prototypes',
