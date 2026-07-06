@@ -1,0 +1,76 @@
+name: Deploy to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install and build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pack release
+        run: |
+          tar czf deploy.tar.gz \
+            dist \
+            assistant-server \
+            package.json \
+            package-lock.json \
+            scripts/ci-deploy.sh
+
+      - name: Upload bundle
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: deploy.tar.gz
+          target: /tmp
+
+      - name: Deploy on server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            APP=/var/www/digital.worldcashbox.ru
+            mkdir -p "$APP"
+            cd "$APP"
+            tar xzf /tmp/deploy.tar.gz
+            sed -i 's/\r$//' scripts/ci-deploy.sh
+            chmod +x scripts/ci-deploy.sh
+            bash scripts/ci-deploy.sh
+            rm -f /tmp/deploy.tar.gz
+
+      - name: Smoke test
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            curl -sf http://127.0.0.1:3100/health
+            curl -sf -o /dev/null -w 'site:%{http_code}\n' https://digital.worldcashbox.ru/

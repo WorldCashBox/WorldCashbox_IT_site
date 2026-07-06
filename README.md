@@ -54,6 +54,49 @@ npm run preview
 6. systemd: `worldcashbox-assistant` (см. [`assistant-server/README.md`](assistant-server/README.md))
 7. Ollama на отдельном VPS: `sudo bash scripts/ollama-vps-setup.sh IP_ЭТОГО_VPS`
 
+## Автодеплой (GitHub Actions)
+
+При каждом `push` в `main` workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+1. Собирает сайт на Node 22 (GitHub)
+2. Заливает `dist/` + `assistant-server/` на VPS
+3. Перезапускает `worldcashbox-assistant`
+
+Ручной запуск: GitHub → Actions → **Deploy to production** → Run workflow.
+
+### Однократная настройка секретов
+
+На своём ПК:
+
+```bash
+ssh-keygen -t ed25519 -C "github-actions-deploy" -f deploy_key -N ""
+```
+
+Публичный ключ на VPS (`45.11.92.217`):
+
+```bash
+ssh root@45.11.92.217 "mkdir -p ~/.ssh && chmod 700 ~/.ssh"
+type deploy_key.pub | ssh root@45.11.92.217 "cat >> ~/.ssh/authorized_keys"
+```
+
+В репозитории GitHub → **Settings → Secrets and variables → Actions**:
+
+| Secret | Значение |
+|--------|----------|
+| `DEPLOY_HOST` | `45.11.92.217` |
+| `DEPLOY_USER` | `root` |
+| `DEPLOY_SSH_KEY` | содержимое файла `deploy_key` (приватный ключ) |
+
+Файл `.env` на сервере **не трогается** при автодеплое.
+
+### Ручной деплой (если Actions недоступен)
+
+```bash
+npm run build
+# DEPLOY_SSH_PASS в окружении
+python scripts/deploy-dist.py
+```
+
 ## Контент
 
 - Кейсы CRM: `src/content/cases/*.md`
