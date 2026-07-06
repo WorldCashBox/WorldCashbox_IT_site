@@ -61,17 +61,9 @@ npm run preview
 
 ## Форма заявки
 
-Форма на всех страницах («Контакты» / «Оставить заявку») отправляет заявку на почту одним из способов:
+Форма → POST `/api/contact` → **письмо на почту** через SMTP Mail.ru (`SMTP_*` в `.env`).
 
-1. **Web3Forms** (рекомендуется, если корпоративная почта без SMTP) — ключ в `.env`:
-   ```env
-   PUBLIC_WEB3FORMS_ACCESS_KEY=ваш_ключ_с_web3forms.com
-   ```
-   Получатель настраивается в [личном кабинете Web3Forms](https://web3forms.com) (укажите почту, подключённую к СБИС).
-
-2. **Свой backend** — POST `/api/contact` → SMTP (`CONTACT_TO` в `.env`). См. [`assistant-server/README.md`](assistant-server/README.md).
-
-При наличии `PUBLIC_WEB3FORMS_ACCESS_KEY` используется Web3Forms; иначе — backend.
+Настройка: [`assistant-server/README.md`](assistant-server/README.md).
 
 ## AI-консультант
 
@@ -106,14 +98,9 @@ npm run dev
 Скопируйте `.env.example` в `.env`:
 
 ```env
-# --- Форма заявки (Web3Forms — письмо на почту без SMTP) ---
-# PUBLIC_WEB3FORMS_ACCESS_KEY=
-
-# --- Backend (assistant-server/server.mjs) ---
-# BITRIX24_WEBHOOK_URL=
-# CONTACT_WEBHOOK_URL=
-# OLLAMA_URL=http://127.0.0.1:11434
-# OLLAMA_MODEL=gemma4-ru:latest
-# TTS_ENABLED=true
-# TTS_VOICE=ru-RU-SvetlanaNeural
+# SMTP_USER=worldcashbox24@mail.ru
+# SMTP_PASS=пароль_приложения_mail.ru
+# CONTACT_TO=worldcashbox24@mail.ru
+# OLLAMA_URL=http://155.212.132.213:11434
+# OLLAMA_MODEL=qwen2.5:3b
 ```

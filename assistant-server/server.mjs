@@ -7,7 +7,6 @@ import { chatWithOllama, checkOllamaHealth, warmupOllama } from './ollama.mjs';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
 import { sendContactEmail, isMailConfigured } from './mail.mjs';
-import { sendViaWeb3Forms, isWeb3FormsConfigured } from './web3forms.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -296,7 +295,6 @@ function validateContactPayload(data) {
 async function dispatchContactLead(payload) {
   const channels = [];
 
-  if (isWeb3FormsConfigured()) channels.push(['web3forms', () => sendViaWeb3Forms(payload)]);
   if (isMailConfigured()) channels.push(['email', () => sendContactEmail(payload)]);
   if (BITRIX24_WEBHOOK_URL) channels.push(['bitrix', () => forwardToBitrix(payload)]);
   if (CONTACT_WEBHOOK_URL) channels.push(['webhook', () => forwardToGenericWebhook(payload)]);

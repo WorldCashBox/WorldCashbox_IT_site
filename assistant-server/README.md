@@ -93,9 +93,67 @@ SMTP_PASS=пароль_приложения
 - Сборка: `npm run assistant:knowledge` → `knowledge-base.md`
 - Системный промпт: `prompt.mjs`
 
-## Деплой на VPS
+## Деплой: два VPS (сайт + Ollama отдельно)
 
-Для production без локальной Ollama чат вернёт 503. На VPS нужно отдельно установить Ollama или отключить LLM-режим.
+Схема:
+
+```
+[VPS 1 — сайт]                    [VPS 2 — Ollama]
+  nginx + dist/                     qwen2.5:3b :11434
+  assistant-server :3100  ───────►  155.212.132.213
+```
+
+### На VPS с Ollama (`155.212.132.213`)
+
+1. Слушать сеть (не только localhost):
+
+```bash
+cat > /etc/systemd/system/ollama.service.d/override.conf << 'EOF'
+[Service]
+Environment="OLLAMA_NUM_GPU=0"
+Environment="OLLAMA_HOST=0.0.0.0:11434"
+EOF
+systemctl daemon-reload
+systemctl restart ollama
+```
+
+2. **Firewall** — порт 11434 только для IP VPS с сайтом (замените `IP_САЙТ_VPS`):
+
+```bash
+ufw allow from IP_САЙТ_VPS to any port 11434
+ufw enable
+```
+
+3. Проверка с VPS сайта: `curl http://155.212.132.213:11434/api/tags`
+
+**Лучше:** в Beget подключить **приватную сеть** между двумя VPS → в `.env` использовать `OLLAMA_URL=http://10.x.x.x:11434` (приватный IP Ollama-VPS). Порт 11434 в интернет не открывать.
+
+### На VPS с сайтом
+
+1. `git clone` → `npm install` → `npm run build`
+2. Скопировать `.env.example` → `.env`, заполнить:
+
+```env
+OLLAMA_URL=http://155.212.132.213:11434
+OLLAMA_MODEL=qwen2.5:3b
+ASSISTANT_ORIGINS=https://worldcashbox24.ru
+SMTP_USER=worldcashbox24@mail.ru
+SMTP_PASS=пароль_приложения
+CONTACT_TO=worldcashbox24@mail.ru
+```
+
+3. nginx: статика из `dist/`, прокси `/api/assistant` и `/api/contact` → `127.0.0.1:3100`
+4. systemd для `assistant-server` (см. ниже)
+
+### Локальная разработка
+
+На своём ПК в `.env` тот же `OLLAMA_URL=http://155.212.132.213:11434` (если firewall на Ollama-VPS разрешает ваш IP или 0.0.0.0/0 временно для теста).
+
+---
+
+## Деплой на одном VPS
+
+Если Ollama и сайт на одной машине — `OLLAMA_URL=http://127.0.0.1:11434`, порт 11434 наружу не открывать.
 
 1. Скопируйте папку `assistant-server` и `node_modules` (или `npm install` на сервере).
 2. Настройте nginx-прокси (см. `nginx.conf.example` в корне проекта).
@@ -110,12 +168,8 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=/var/www/worldcashbox24
+EnvironmentFile=/var/www/worldcashbox24/.env
 ExecStart=/usr/bin/node assistant-server/server.mjs
-Environment=ASSISTANT_PORT=3100
-Environment=ASSISTANT_ORIGINS=https://worldcashbox24.ru
-Environment=OLLAMA_URL=http://127.0.0.1:11434
-Environment=OLLAMA_MODEL=gemma4-ru:latest
-Environment=BITRIX24_WEBHOOK_URL=https://your.bitrix24.ru/rest/1/xxxxx/
 Restart=on-failure
 User=www-data
 
