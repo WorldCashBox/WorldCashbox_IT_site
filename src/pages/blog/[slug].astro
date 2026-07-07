@@ -4,13 +4,14 @@ export const prerender = false;
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import ArticleContent from '@/components/blog/ArticleContent.astro';
+import ArticleCover from '@/components/blog/ArticleCover.astro';
+import ArticleHeader from '@/components/blog/ArticleHeader.astro';
 import BlogNotFound from '@/components/blog/BlogNotFound.astro';
 import RelatedArticles from '@/components/blog/RelatedArticles.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { getArticleBySlugServer, getArticlesServer } from '@/lib/articles-server';
 import { ARTICLE_OG_SIZE, getArticleOgImagePath, getArticleOgImageUrl } from '@/lib/article-og';
 import { getRelatedArticles } from '@/lib/blog-related';
-import { formatBlogDate, showUpdatedLabel } from '@/lib/blog-format';
 import { BLOG_COPY } from '@/data/blog-copy';
 import { SITE } from '@/data/site';
 import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
@@ -27,7 +28,6 @@ if (!article) {
 }
 
 const articleUrl = article ? new URL(`/blog/${article.slug}`, SITE.url).href : '';
-const showUpdated = article ? showUpdatedLabel(article.publishedAt, article.updatedAt) : false;
 
 const breadcrumbSchema = article
   ? {
@@ -101,7 +101,7 @@ const schemaGraph =
       schema={{ '@graph': schemaGraph }}
     >
       <section class="section-padding blog-article">
-        <div class="container-page max-w-4xl blog-article__layout">
+        <div class="container-page blog-article__container">
           <Breadcrumbs
             items={[
               { label: 'Главная', href: '/' },
@@ -110,39 +110,18 @@ const schemaGraph =
             ]}
           />
 
-          <article class="blog-article__sheet card-surface">
-            <header class="blog-article__header">
-              <div class="blog-article__meta">
-                <time class="blog-article__date" datetime={article.publishedAt}>
-                  {formatBlogDate(article.publishedAt)}
-                </time>
-                {showUpdated && (
-                  <>
-                    <span class="blog-article__meta-dot" aria-hidden="true">·</span>
-                    <span class="blog-article__updated">
-                      {BLOG_COPY.updatedPrefix}{' '}
-                      <time datetime={article.updatedAt}>{formatBlogDate(article.updatedAt)}</time>
-                    </span>
-                  </>
-                )}
-              </div>
-              <h1 class="section-title-display blog-article__title">{article.title}</h1>
-              <p class="blog-article__lead">{article.description}</p>
-              {article.keywords.length > 0 && (
-                <ul class="blog-article__tags" aria-label={BLOG_COPY.tagsAriaLabel}>
-                  {article.keywords.map((keyword) => (
-                    <li>{keyword}</li>
-                  ))}
-                </ul>
-              )}
-            </header>
+          <ArticleHeader
+            title={article.title}
+            description={article.description}
+            publishedAt={article.publishedAt}
+            updatedAt={article.updatedAt}
+            keywords={article.keywords}
+          />
 
-            <div class="blog-article__divider" aria-hidden="true"></div>
-
-            <div class="blog-article__content">
-              <ArticleContent sections={article.sections} />
-            </div>
-          </article>
+          <div class="blog-article__main">
+            <ArticleCover src={articleOgImagePath} alt={article.title} />
+            <ArticleContent sections={article.sections} />
+          </div>
 
           {article.faq && article.faq.length > 0 && (
             <div class="blog-article__faq">
@@ -183,107 +162,15 @@ const schemaGraph =
 ---
 
 <style>
-  .blog-article__layout {
+  .blog-article__container {
+    max-width: 52rem;
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 2.5rem;
   }
 
-  .blog-article__sheet {
-    padding: 1.5rem;
-    margin-top: 0.25rem;
-  }
-
-  @media (min-width: 640px) {
-    .blog-article__sheet {
-      padding: 2rem 2.25rem;
-    }
-  }
-
-  .blog-article__header {
-    margin: 0;
-  }
-
-  .blog-article__divider {
-    margin: 1.75rem 0 1.5rem;
-    border: 0;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--card-border) 12%,
-      var(--card-border) 88%,
-      transparent 100%
-    );
-  }
-
-  .blog-article__content {
-    margin: 0;
-  }
-
-  .blog-article__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
-  }
-
-  .blog-article__meta-dot {
-    color: var(--color-text-muted);
-    line-height: 1;
-  }
-
-  .blog-article__date {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-text-muted);
-  }
-
-  .blog-article__updated {
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
-  }
-
-  .blog-article__title {
-    margin-top: 0.75rem;
-    text-wrap: pretty;
-  }
-
-  .blog-article__lead {
-    margin: 1rem 0 0;
-    max-width: 40rem;
-    padding-left: 1rem;
-    border-left: 3px solid rgb(var(--accent-rgb) / 0.42);
-    font-size: clamp(1rem, 1vw + 0.75rem, 1.2rem);
-    line-height: 1.6;
-    color: var(--color-text-secondary);
-    text-wrap: pretty;
-  }
-
-  .blog-article__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1.25rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .blog-article__tags li {
-    max-width: 100%;
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--color-brand-800);
-    background: rgb(var(--accent-rgb) / 0.1);
-    border: 1px solid rgb(var(--accent-rgb) / 0.18);
-    text-wrap: pretty;
-  }
-
-  html[data-theme='dark'] .blog-article__tags li {
-    color: var(--color-brand-200);
+  .blog-article__main {
+    padding-bottom: 1rem;
   }
 
   .blog-article__faq {
@@ -294,6 +181,8 @@ const schemaGraph =
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--card-border);
   }
 
   .blog-article__back {
@@ -305,19 +194,16 @@ const schemaGraph =
     display: grid;
     gap: 1.25rem;
     margin: 0;
-    padding: 1.5rem;
-    background: linear-gradient(
-      135deg,
-      rgb(var(--accent-rgb) / 0.08) 0%,
-      rgb(var(--accent-rgb) / 0.02) 100%
-    );
+    padding: 1.5rem 1.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: rgb(var(--accent-rgb) / 0.04);
   }
 
   @media (min-width: 640px) {
     .blog-article__cta {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      padding: 1.75rem 2rem;
     }
   }
 

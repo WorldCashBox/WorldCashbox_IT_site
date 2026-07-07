@@ -13,6 +13,7 @@ export const BLOG_COPY = {
   emptySuffix: ' — ответим в рабочий день.',
 
   cardCta: 'Читать',
+  articleBadgeDefault: 'Статья',
   backToBlog: 'Все статьи',
   homeLink: 'На главную',
 
