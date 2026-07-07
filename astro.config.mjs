@@ -11,6 +11,7 @@ export default defineConfig({
   adapter: node({ mode: 'standalone' }),
   integrations: [
     sitemap({
+      customPages: ['https://digital.worldcashbox.ru/blog'],
       filter: (page) => {
         try {
           const pathname = new URL(page).pathname;

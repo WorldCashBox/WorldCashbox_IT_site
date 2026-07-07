@@ -4,3 +4,4 @@ Disallow: /prototypes/
 
 Sitemap: https://digital.worldcashbox.ru/sitemap-index.xml
 Sitemap: https://digital.worldcashbox.ru/sitemap-articles.xml
+Sitemap: https://digital.worldcashbox.ru/blog/sitemap.xml

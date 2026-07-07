@@ -8,6 +8,7 @@ import BlogNotFound from '@/components/blog/BlogNotFound.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { getArticleBySlugServer } from '@/lib/articles-server';
 import { formatBlogDate, showUpdatedLabel } from '@/lib/blog-format';
+import { BLOG_COPY } from '@/data/blog-copy';
 import { SITE } from '@/data/site';
 import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
 
@@ -71,11 +72,11 @@ const schemaGraph =
 {
   !article ? (
     <Layout
-      title="Статья не найдена | WorldCashbox"
-      description="Запрошенная статья не найдена. Перейдите в блог WorldCashbox или на главную."
+      title={BLOG_COPY.notFoundMetaTitle}
+      description={BLOG_COPY.notFoundMetaDescription}
       noindex
     >
-      <BlogNotFound slug={slug} />
+      <BlogNotFound />
     </Layout>
   ) : (
     <Layout
@@ -104,7 +105,7 @@ const schemaGraph =
                 </time>
                 {showUpdated && (
                   <span class="blog-article__updated">
-                    Обновлено{' '}
+                    {BLOG_COPY.updatedPrefix}{' '}
                     <time datetime={article.updatedAt}>{formatBlogDate(article.updatedAt)}</time>
                   </span>
                 )}
@@ -112,7 +113,7 @@ const schemaGraph =
               <h1 class="section-title-display blog-article__title">{article.title}</h1>
               <p class="blog-article__lead">{article.description}</p>
               {article.keywords.length > 0 && (
-                <ul class="blog-article__tags" aria-label="Темы статьи">
+                <ul class="blog-article__tags" aria-label={BLOG_COPY.tagsAriaLabel}>
                   {article.keywords.map((keyword) => (
                     <li>{keyword}</li>
                   ))}
@@ -128,28 +129,25 @@ const schemaGraph =
               <div class="blog-article__faq" data-reveal>
                 <FaqBlock
                   items={article.faq}
-                  title="Вопросы по теме"
-                  subtitle="Короткие ответы на частые вопросы из статьи"
+                  title={BLOG_COPY.faqTitle}
+                  subtitle={BLOG_COPY.faqSubtitle}
                   id="article-faq"
                   alt
                   contactHref="/#contact"
-                  contactLabel="Нужна консультация — напишите нам"
+                  contactLabel={BLOG_COPY.faqContact}
                 />
               </div>
             )}
 
             <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
               <ArrowLeft size={18} aria-hidden="true" />
-              Все материалы
+              {BLOG_COPY.backToBlog}
             </a>
 
             <aside class="blog-article__cta card-surface" data-reveal>
-              <p class="blog-article__cta-text">
-                Нужна помощь с CRM, разработкой или автоматизацией? Разберём задачу и предложим план —
-                первая консультация бесплатна.
-              </p>
+              <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
               <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
-                Оставить заявку
+                {BLOG_COPY.ctaButton}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>
             </aside>

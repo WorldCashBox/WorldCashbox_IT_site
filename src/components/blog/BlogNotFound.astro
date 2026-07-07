@@ -1,12 +1,7 @@
 ---
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { BLOG_COPY } from '@/data/blog-copy';
 import { ArrowLeft, FileQuestion } from '@lucide/astro';
-
-interface Props {
-  slug?: string;
-}
-
-const { slug } = Astro.props;
 ---
 
 <section class="section-padding">
@@ -14,27 +9,21 @@ const { slug } = Astro.props;
     <Breadcrumbs
       items={[
         { label: 'Главная', href: '/' },
-        { label: 'Блог', href: '/blog' },
-        { label: 'Статья не найдена' },
+        { label: BLOG_COPY.hubTitle, href: '/blog' },
+        { label: BLOG_COPY.notFoundTitle },
       ]}
     />
 
     <div class="blog-not-found card-surface">
       <FileQuestion size={32} stroke-width={1.5} aria-hidden="true" />
-      <h1 class="section-title-display blog-not-found__title">Статья не найдена</h1>
-      <p class="blog-not-found__text">
-        {
-          slug
-            ? `Материала «${slug}» нет на сайте — возможно, ссылка устарела или статья ещё не опубликована.`
-            : 'Запрошенный материал не найден — возможно, ссылка устарела.'
-        }
-      </p>
+      <h1 class="section-title-display blog-not-found__title">{BLOG_COPY.notFoundTitle}</h1>
+      <p class="blog-not-found__text">{BLOG_COPY.notFoundText}</p>
       <div class="blog-not-found__actions">
         <a href="/blog" class="btn-primary-glow inline-flex min-h-11 items-center gap-2">
           <ArrowLeft size={18} aria-hidden="true" />
-          Все материалы
+          {BLOG_COPY.backToBlog}
         </a>
-        <a href="/" class="btn-secondary inline-flex min-h-11 items-center">На главную</a>
+        <a href="/" class="btn-secondary inline-flex min-h-11 items-center">{BLOG_COPY.homeLink}</a>
       </div>
     </div>
   </div>
@@ -64,7 +53,6 @@ const { slug } = Astro.props;
     line-height: 1.6;
     color: var(--color-text-secondary);
     text-wrap: pretty;
-    overflow-wrap: anywhere;
   }
 
   .blog-not-found__actions {

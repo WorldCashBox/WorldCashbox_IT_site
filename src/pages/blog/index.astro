@@ -5,6 +5,7 @@ import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import { getArticlesServer } from '@/lib/articles-server';
 import { formatBlogDate } from '@/lib/blog-format';
+import { BLOG_COPY } from '@/data/blog-copy';
 import { SITE } from '@/data/site';
 import { ArrowUpRight, BookOpen } from '@lucide/astro';
 
@@ -22,34 +23,32 @@ const breadcrumbSchema = {
 ---
 
 <Layout
-  title="Блог — CRM, разработка и автоматизация | WorldCashbox"
-  description="Статьи о CRM, разработке ПО, сайтах, ботах, ИИ и интеграциях для бизнеса по всей России."
+  title={BLOG_COPY.hubMetaTitle}
+  description={BLOG_COPY.hubMetaDescription}
   canonical={pageUrl}
   schemaType="BreadcrumbList"
   schema={breadcrumbSchema}
 >
   <section class="section-padding blog-hub">
     <div class="container-page">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Блог' }]} />
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: BLOG_COPY.hubTitle }]} />
 
       <header class="blog-hub__header" data-reveal>
-        <h1 class="section-title-display blog-hub__title">Блог</h1>
-        <p class="section-subtitle blog-hub__subtitle">
-          Практические материалы о CRM, разработке, автоматизации и цифровых инструментах для бизнеса
-        </p>
+        <h1 class="section-title-display blog-hub__title">{BLOG_COPY.hubTitle}</h1>
+        <p class="section-subtitle blog-hub__subtitle">{BLOG_COPY.hubSubtitle}</p>
       </header>
 
       {
         articles.length === 0 ? (
           <div class="blog-empty card-surface" data-reveal>
             <BookOpen size={28} stroke-width={1.75} aria-hidden="true" />
-            <h2 class="blog-empty__title">Скоро появятся новые материалы</h2>
+            <h2 class="blog-empty__title">{BLOG_COPY.emptyTitle}</h2>
             <p class="blog-empty__text">
-              Мы готовим статьи о внедрении CRM, разработке и автоматизации. А пока —{' '}
+              {BLOG_COPY.emptyText}{' '}
               <a href="/#contact" class="blog-empty__link">
-                оставьте заявку
+                {BLOG_COPY.emptyLink}
               </a>
-              , поможем с вашей задачей.
+              {BLOG_COPY.emptySuffix}
             </p>
           </div>
         ) : (
@@ -80,7 +79,7 @@ const breadcrumbSchema = {
                     )
                   }
                   <span class="blog-card__cta">
-                    Читать статью
+                    {BLOG_COPY.cardCta}
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </span>
                 </a>
