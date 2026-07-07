@@ -126,34 +126,34 @@ const schemaGraph =
             <div class="blog-article__content">
               <ArticleContent sections={article.sections} />
             </div>
-
-            {article.faq && article.faq.length > 0 && (
-              <div class="blog-article__faq">
-                <FaqBlock
-                  items={article.faq}
-                  title={BLOG_COPY.faqTitle}
-                  subtitle={BLOG_COPY.faqSubtitle}
-                  id="article-faq"
-                  alt
-                  contactHref="/#contact"
-                  contactLabel={BLOG_COPY.faqContact}
-                />
-              </div>
-            )}
-
-            <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
-              <ArrowLeft size={18} aria-hidden="true" />
-              {BLOG_COPY.backToBlog}
-            </a>
-
-            <aside class="blog-article__cta blog-article__cta--inline">
-              <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
-              <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
-                {BLOG_COPY.ctaButton}
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </a>
-            </aside>
           </article>
+
+          {article.faq && article.faq.length > 0 && (
+            <div class="blog-article__faq">
+              <FaqBlock
+                items={article.faq}
+                title={BLOG_COPY.faqTitle}
+                subtitle={BLOG_COPY.faqSubtitle}
+                id="article-faq"
+                alt
+                contactHref="/#contact"
+                contactLabel={BLOG_COPY.faqContact}
+              />
+            </div>
+          )}
+
+          <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
+            <ArrowLeft size={18} aria-hidden="true" />
+            {BLOG_COPY.backToBlog}
+          </a>
+
+          <aside class="blog-article__cta card-surface">
+            <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
+            <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
+              {BLOG_COPY.ctaButton}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </aside>
         </div>
       </section>
     </Layout>
@@ -242,9 +242,7 @@ const schemaGraph =
   }
 
   .blog-article__faq {
-    margin-top: 2.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--card-border);
+    margin-top: 1rem;
   }
 
   .blog-article__faq :global(.section-shell) {
@@ -256,13 +254,11 @@ const schemaGraph =
     margin-top: 2rem;
   }
 
-  .blog-article__cta--inline {
+  .blog-article__cta {
     display: grid;
     gap: 1.25rem;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     padding: 1.5rem;
-    border-radius: 1rem;
-    border: 1px solid rgb(var(--accent-rgb) / 0.2);
     background: linear-gradient(
       135deg,
       rgb(var(--accent-rgb) / 0.08) 0%,
@@ -271,7 +267,7 @@ const schemaGraph =
   }
 
   @media (min-width: 640px) {
-    .blog-article__cta--inline {
+    .blog-article__cta {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       padding: 1.75rem 2rem;
