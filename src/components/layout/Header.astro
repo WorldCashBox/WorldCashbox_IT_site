@@ -31,11 +31,11 @@ const bentoIcons = {
   layers: Layers,
   building: Building2,
   folder: FolderKanban,
-  book: BookOpen,
   play: Play,
 } as const;
 
 const secondaryIcons = {
+  book: BookOpen,
   help: CircleHelp,
   steps: ListOrdered,
   contact: MessageCircle,
@@ -53,17 +53,17 @@ const mobileMenuProof = PROOF_STATS.slice(1);
 const navLinkClass = (href: string) => {
   const highlighted = isNavLinkHighlighted(pathname, href);
   return [
-    'site-header__nav-link min-h-11 py-2 text-sm font-medium uppercase tracking-wide transition-colors',
+    'site-header__nav-link min-h-11 whitespace-nowrap py-2 text-sm font-medium uppercase tracking-wide transition-colors',
     highlighted ? 'is-active' : '',
   ];
 };
 ---
 
 <header class="site-header sticky top-0">
-  <div class="container-page flex min-h-[72px] items-center justify-between gap-4">
+  <div class="site-header__bar container-page">
     <Logo />
 
-    <nav class="hidden items-center gap-8 lg:flex" aria-label="Основная навигация">
+    <nav class="site-header__nav hidden min-w-0 items-center lg:flex" aria-label="Основная навигация">
       {
         NAV_LINKS.map((link) => {
           const href = resolveNavHref(pathname, link.href);
@@ -77,15 +77,18 @@ const navLinkClass = (href: string) => {
       }
     </nav>
 
-    <div class="hidden items-center gap-3 lg:flex">
+    <div class="site-header__actions hidden shrink-0 items-center lg:flex">
       <ThemeToggle />
-      <a href={`tel:${SITE.phone}`} class="site-header__phone tabular-nums text-sm font-medium text-text-secondary">
+      <a
+        href={`tel:${SITE.phone}`}
+        class="site-header__phone hidden tabular-nums text-sm font-medium text-text-secondary xl:inline"
+      >
         {SITE.phoneDisplay}
       </a>
-      <a href={contactHref} class="btn-primary-glow text-sm">Обсудить задачу</a>
+      <a href={contactHref} class="btn-primary-glow shrink-0 text-sm">Обсудить задачу</a>
     </div>
 
-    <div class="flex items-center gap-2 lg:hidden">
+    <div class="flex shrink-0 items-center gap-2 lg:hidden">
       <ThemeToggle />
       <button
         type="button"
@@ -156,7 +159,7 @@ const navLinkClass = (href: string) => {
             }
           </ul>
 
-          <div class="mobile-menu__item mobile-menu__proof" style="--menu-index: 5">
+          <div class="mobile-menu__item mobile-menu__proof" style="--menu-index: 4">
             {
               mobileMenuProof.map((stat) => (
                 <span class="mobile-menu__proof-chip">
@@ -166,7 +169,7 @@ const navLinkClass = (href: string) => {
             }
           </div>
 
-          <div class="mobile-menu__item mobile-menu__secondary" style="--menu-index: 6">
+          <div class="mobile-menu__item mobile-menu__secondary" style="--menu-index: 5">
             <ul class="mobile-menu__secondary-list">
               {
                 MOBILE_MENU_SECONDARY.map((link) => {
@@ -199,6 +202,31 @@ const navLinkClass = (href: string) => {
 </div>
 
 <style>
+  .site-header__bar {
+    display: flex;
+    min-height: var(--site-header-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .site-header__nav {
+    flex: 1;
+    justify-content: center;
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    padding-inline: 0.5rem;
+  }
+
+  .site-header__actions {
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 1280px) {
+    .site-header__actions {
+      gap: 0.75rem;
+    }
+  }
+
   .site-header__nav-link {
     color: var(--color-text-secondary);
   }
@@ -423,7 +451,7 @@ const navLinkClass = (href: string) => {
     opacity: 0;
     transform: translateY(0.25rem);
     transition-duration: 0.22s;
-    transition-delay: calc((7 - var(--menu-index, 0)) * 22ms);
+    transition-delay: calc((5 - var(--menu-index, 0)) * 22ms);
   }
 
   .mobile-menu__bento > .mobile-menu__item {
@@ -673,7 +701,7 @@ const navLinkClass = (href: string) => {
     transition:
       opacity 0.34s cubic-bezier(0.2, 0, 0, 1),
       transform 0.34s cubic-bezier(0.2, 0, 0, 1);
-    transition-delay: calc(50ms + 7 * 40ms);
+    transition-delay: calc(50ms + 5 * 40ms);
   }
 
   .mobile-menu.is-open:not(.is-closing) .mobile-menu__dock {

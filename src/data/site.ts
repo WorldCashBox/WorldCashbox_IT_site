@@ -59,10 +59,14 @@ export const NAV_LINKS = [
   { href: '/services', label: 'Услуги' },
   { href: '/industries', label: 'Отрасли' },
   { href: '/projects/crm', label: 'Кейсы' },
-  { href: '/blog', label: 'Материалы' },
+  { href: '/blog', label: 'Блог' },
+  { href: '/try', label: 'Попробовать' },
+] as const;
+
+/** Якоря главной — только в мобильном меню и футере, не в десктопной шапке */
+export const NAV_ANCHOR_LINKS = [
   { href: '/#faq', label: 'FAQ' },
   { href: '/#steps', label: 'Этапы' },
-  { href: '/try', label: 'Попробовать' },
   { href: '/#contact', label: 'Контакты' },
 ] as const;
 
@@ -90,13 +94,6 @@ export const MOBILE_MENU_BENTO = [
     accent: 'top-left' as const,
   },
   {
-    href: '/blog',
-    label: 'Материалы',
-    hint: 'Статьи и гайды',
-    icon: 'book' as const,
-    accent: 'top-right' as const,
-  },
-  {
     href: '/try',
     label: 'Попробовать',
     hint: 'AI и кейсы CRM',
@@ -106,6 +103,7 @@ export const MOBILE_MENU_BENTO = [
 ] as const;
 
 export const MOBILE_MENU_SECONDARY = [
+  { href: '/blog', label: 'Блог', icon: 'book' as const },
   { href: '/#faq', label: 'FAQ', icon: 'help' as const },
   { href: '/#steps', label: 'Этапы', icon: 'steps' as const },
   { href: '/#contact', label: 'Контакты', icon: 'contact' as const },
@@ -119,7 +117,7 @@ export const FOOTER_SECTIONS = [
       { href: '/industries', label: 'Отрасли' },
       { href: '/projects/crm', label: 'Кейсы CRM' },
       { href: '/projects/websites', label: 'Проекты сайтов' },
-      { href: '/blog', label: 'Полезные материалы' },
+      { href: '/blog', label: 'Блог' },
       { href: '/try', label: 'Попробовать' },
       { href: '/#contact', label: 'Контакты' },
     ],
