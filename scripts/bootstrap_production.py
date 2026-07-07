@@ -121,6 +121,8 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
+    error_page 404 /404.html;
+
     location ~* \.(js|css|png|jpg|jpeg|gif|svg|ico|woff2?|glb|fbx|mp3)$ {
         expires 30d;
         add_header Cache-Control "public, immutable";

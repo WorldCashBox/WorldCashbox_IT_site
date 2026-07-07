@@ -5,6 +5,8 @@ interface Props {
   canonical?: string;
   ogImage?: string;
   ogType?: string;
+  articlePublishedAt?: string;
+  articleModifiedAt?: string;
   noindex?: boolean;
 }
 
@@ -16,6 +18,8 @@ const {
   canonical,
   ogImage = SITE.ogImage,
   ogType = 'website',
+  articlePublishedAt,
+  articleModifiedAt,
   noindex = false,
 } = Astro.props;
 
@@ -38,6 +42,8 @@ const fullOgImage = new URL(ogImage, SITE.url).href;
 <meta property="og:image" content={fullOgImage} />
 <meta property="og:locale" content="ru_RU" />
 <meta property="og:site_name" content={SITE.name} />
+{articlePublishedAt && <meta property="article:published_time" content={articlePublishedAt} />}
+{articleModifiedAt && <meta property="article:modified_time" content={articleModifiedAt} />}
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />

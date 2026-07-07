@@ -33,4 +33,9 @@ export const BLOG_COPY = {
 
   updatedPrefix: 'Обновлено',
   tagsAriaLabel: 'Темы статьи',
+
+  emptySectionsTitle: 'Текст статьи готовится',
+  emptySectionsText:
+    'Основной материал ещё не опубликован. Загляните позже или напишите нам — поможем с задачей уже сейчас.',
+  emptySectionsLink: 'Обсудить задачу',
 } as const;

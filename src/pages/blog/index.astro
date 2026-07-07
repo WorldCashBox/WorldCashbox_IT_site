@@ -33,14 +33,14 @@ const breadcrumbSchema = {
     <div class="container-page">
       <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: BLOG_COPY.hubTitle }]} />
 
-      <header class="blog-hub__header" data-reveal>
+      <header class="blog-hub__header">
         <h1 class="section-title-display blog-hub__title">{BLOG_COPY.hubTitle}</h1>
         <p class="section-subtitle blog-hub__subtitle">{BLOG_COPY.hubSubtitle}</p>
       </header>
 
       {
         articles.length === 0 ? (
-          <div class="blog-empty card-surface" data-reveal>
+          <div class="blog-empty card-surface">
             <BookOpen size={28} stroke-width={1.75} aria-hidden="true" />
             <h2 class="blog-empty__title">{BLOG_COPY.emptyTitle}</h2>
             <p class="blog-empty__text">
@@ -58,12 +58,14 @@ const breadcrumbSchema = {
                 <a
                   href={`/blog/${article.slug}`}
                   class="blog-card__link"
-                  aria-label={`${article.title}. ${article.description}`}
+                  aria-labelledby={`blog-card-title-${article.slug}`}
                 >
                   <time class="blog-card__date" datetime={article.publishedAt}>
                     {formatBlogDate(article.publishedAt)}
                   </time>
-                  <h2 class="blog-card__title">{article.title}</h2>
+                  <h2 class="blog-card__title" id={`blog-card-title-${article.slug}`}>
+                    {article.title}
+                  </h2>
                   <p class="blog-card__desc">{article.description}</p>
                   {
                     article.keywords.length > 0 && (
@@ -118,6 +120,7 @@ const breadcrumbSchema = {
 
   .blog-card {
     position: relative;
+    min-width: 0;
     min-height: 100%;
     transition:
       border-color 0.25s cubic-bezier(0.2, 0, 0, 1),
@@ -167,10 +170,15 @@ const breadcrumbSchema = {
   .blog-card__desc {
     margin: 0;
     flex: 1;
+    min-width: 0;
     font-size: 0.9375rem;
     line-height: 1.55;
     color: var(--color-text-secondary);
     text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .blog-card__tags {

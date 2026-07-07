@@ -7,9 +7,23 @@ const articlesDir = join(process.cwd(), 'data', 'articles');
 async function readArticleFile(fileName: string): Promise<Article | null> {
   try {
     const content = await readFile(join(articlesDir, fileName), 'utf-8');
-    const article = JSON.parse(content) as Article;
-    if (!article?.slug || !article?.title) return null;
-    return article;
+    const raw = JSON.parse(content) as Partial<Article>;
+    if (!raw?.slug || !raw?.title || typeof raw.description !== 'string') return null;
+
+    const sections = Array.isArray(raw.sections) ? raw.sections : [];
+    const keywords = Array.isArray(raw.keywords) ? raw.keywords.filter((k) => typeof k === 'string') : [];
+    const faq = Array.isArray(raw.faq) ? raw.faq : undefined;
+
+    return {
+      slug: raw.slug,
+      title: raw.title,
+      description: raw.description,
+      publishedAt: raw.publishedAt ?? new Date().toISOString().slice(0, 10),
+      updatedAt: raw.updatedAt ?? raw.publishedAt ?? new Date().toISOString().slice(0, 10),
+      keywords,
+      sections,
+      faq,
+    };
   } catch {
     return null;
   }

@@ -1,39 +1,59 @@
 ---
 import type { ArticleSection } from '@/lib/articles';
+import { BLOG_COPY } from '@/data/blog-copy';
 
 interface Props {
   sections: ArticleSection[];
 }
 
 const { sections } = Astro.props;
+const hasContent = sections.length > 0;
 ---
 
-<div class="article-prose">
-  {
-    sections.map((section, index) => {
-      if (section.type === 'h2') {
-        return <h2 class="article-prose__h2">{section.content as string}</h2>;
+{
+  !hasContent ? (
+    <div class="article-prose article-prose--empty">
+      <p class="article-prose__empty-title">{BLOG_COPY.emptySectionsTitle}</p>
+      <p class="article-prose__empty-text">
+        {BLOG_COPY.emptySectionsText}{' '}
+        <a href="/#contact" class="article-prose__empty-link">
+          {BLOG_COPY.emptySectionsLink}
+        </a>
+      </p>
+    </div>
+  ) : (
+    <div class="article-prose">
+      {
+        sections.map((section, index) => {
+          if (section.type === 'h2') {
+            return <h2 class="article-prose__h2">{section.content as string}</h2>;
+          }
+          if (section.type === 'h3') {
+            return <h3 class="article-prose__h3">{section.content as string}</h3>;
+          }
+          if (section.type === 'ul') {
+            const items = Array.isArray(section.content) ? section.content : [];
+            if (items.length === 0) return null;
+            return (
+              <ul class="article-prose__ul">
+                {items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            );
+          }
+          const text = typeof section.content === 'string' ? section.content.trim() : '';
+          if (!text) return null;
+          return (
+            <p class:list={['article-prose__p', index === 0 && 'article-prose__p--opening']}>
+              {text}
+            </p>
+          );
+        })
       }
-      if (section.type === 'h3') {
-        return <h3 class="article-prose__h3">{section.content as string}</h3>;
-      }
-      if (section.type === 'ul') {
-        return (
-          <ul class="article-prose__ul">
-            {(section.content as string[]).map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        );
-      }
-      return (
-        <p class:list={['article-prose__p', index === 0 && 'article-prose__p--opening']}>
-          {section.content as string}
-        </p>
-      );
-    })
-  }
-</div>
+    </div>
+  )
+}
 
 <style>
   .article-prose {
@@ -116,5 +136,34 @@ const { sections } = Astro.props;
 
   .article-prose__ul li:last-child {
     margin-bottom: 0;
+  }
+
+  .article-prose--empty {
+    padding: 0.5rem 0;
+  }
+
+  .article-prose__empty-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .article-prose__empty-text {
+    margin: 0;
+    font-size: 0.975rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+
+  .article-prose__empty-link {
+    font-weight: 600;
+    color: var(--color-brand-700);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  html[data-theme='dark'] .article-prose__empty-link {
+    color: var(--color-brand-300);
   }
 </style>

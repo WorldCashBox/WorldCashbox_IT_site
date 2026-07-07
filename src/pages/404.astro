@@ -1,0 +1,74 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { ERROR_COPY } from '@/data/error-copy';
+import { ArrowLeft, FileQuestion } from '@lucide/astro';
+
+Astro.response.status = 404;
+---
+
+<Layout
+  title={ERROR_COPY.notFoundMetaTitle}
+  description={ERROR_COPY.notFoundMetaDescription}
+  noindex
+>
+  <section class="section-padding">
+    <div class="container-page max-w-2xl">
+      <Breadcrumbs
+        items={[
+          { label: 'Главная', href: '/' },
+          { label: ERROR_COPY.notFoundTitle },
+        ]}
+      />
+
+      <div class="site-not-found card-surface">
+        <FileQuestion size={32} stroke-width={1.5} aria-hidden="true" />
+        <h1 class="section-title-display site-not-found__title">{ERROR_COPY.notFoundTitle}</h1>
+        <p class="site-not-found__text">{ERROR_COPY.notFoundText}</p>
+        <div class="site-not-found__actions">
+          <a href="/" class="btn-primary-glow inline-flex min-h-11 items-center gap-2">
+            <ArrowLeft size={18} aria-hidden="true" />
+            {ERROR_COPY.homeLink}
+          </a>
+          <a href="/blog" class="btn-secondary inline-flex min-h-11 items-center">
+            {ERROR_COPY.blogLink}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .site-not-found {
+    display: grid;
+    gap: 1rem;
+    padding: 2rem 1.5rem;
+    color: var(--color-brand-700);
+  }
+
+  html[data-theme='dark'] .site-not-found {
+    color: var(--color-brand-300);
+  }
+
+  .site-not-found__title {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .site-not-found__text {
+    margin: 0;
+    max-width: 36rem;
+    font-size: 0.975rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .site-not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+</style>

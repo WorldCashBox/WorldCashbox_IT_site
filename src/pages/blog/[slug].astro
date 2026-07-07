@@ -84,6 +84,8 @@ const schemaGraph =
       description={article.description}
       canonical={articleUrl}
       ogType="article"
+      articlePublishedAt={article.publishedAt}
+      articleModifiedAt={article.updatedAt}
       schemaType="Article"
       schema={{ '@graph': schemaGraph }}
     >
@@ -138,7 +140,7 @@ const schemaGraph =
                 title={BLOG_COPY.faqTitle}
                 subtitle={BLOG_COPY.faqSubtitle}
                 id="article-faq"
-                alt
+                contained
                 reveal={false}
                 contactHref="/#contact"
                 contactLabel={BLOG_COPY.faqContact}
@@ -273,11 +275,6 @@ const schemaGraph =
 
   .blog-article__faq {
     margin: 0;
-  }
-
-  .blog-article__faq :global(.section-shell) {
-    padding-top: 2.75rem;
-    padding-bottom: 0;
   }
 
   .blog-article__tail {
