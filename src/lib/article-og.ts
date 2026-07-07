@@ -49,7 +49,7 @@ function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
 }
 
 export function getArticleOgImagePath(article: Pick<Article, 'slug' | 'ogImage'>): string {
-  return article.ogImage ?? `/blog/og/${article.slug}.svg`;
+  return article.ogImage ?? `/blog/og/${article.slug}`;
 }
 
 export function getArticleOgImageUrl(article: Pick<Article, 'slug' | 'ogImage'>): string {

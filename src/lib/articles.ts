@@ -17,6 +17,6 @@ export interface Article {
   keywords: string[];
   sections: ArticleSection[];
   faq?: FaqItem[];
-  /** Кастомная OG-картинка (URL или путь). Иначе — /blog/og/{slug}.svg */
+  /** Кастомная OG-картинка (URL или путь). Иначе — /blog/og/{slug} */
   ogImage?: string;
 }
