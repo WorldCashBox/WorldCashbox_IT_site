@@ -88,7 +88,7 @@ const schemaGraph =
       schema={{ '@graph': schemaGraph }}
     >
       <section class="section-padding blog-article">
-        <div class="container-page max-w-4xl">
+        <div class="container-page max-w-4xl blog-article__layout">
           <Breadcrumbs
             items={[
               { label: 'Главная', href: '/' },
@@ -104,10 +104,13 @@ const schemaGraph =
                   {formatBlogDate(article.publishedAt)}
                 </time>
                 {showUpdated && (
-                  <span class="blog-article__updated">
-                    {BLOG_COPY.updatedPrefix}{' '}
-                    <time datetime={article.updatedAt}>{formatBlogDate(article.updatedAt)}</time>
-                  </span>
+                  <>
+                    <span class="blog-article__meta-dot" aria-hidden="true">·</span>
+                    <span class="blog-article__updated">
+                      {BLOG_COPY.updatedPrefix}{' '}
+                      <time datetime={article.updatedAt}>{formatBlogDate(article.updatedAt)}</time>
+                    </span>
+                  </>
                 )}
               </div>
               <h1 class="section-title-display blog-article__title">{article.title}</h1>
@@ -136,24 +139,27 @@ const schemaGraph =
                 subtitle={BLOG_COPY.faqSubtitle}
                 id="article-faq"
                 alt
+                reveal={false}
                 contactHref="/#contact"
                 contactLabel={BLOG_COPY.faqContact}
               />
             </div>
           )}
 
-          <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
-            <ArrowLeft size={18} aria-hidden="true" />
-            {BLOG_COPY.backToBlog}
-          </a>
-
-          <aside class="blog-article__cta card-surface">
-            <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
-            <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
-              {BLOG_COPY.ctaButton}
-              <ArrowUpRight size={18} aria-hidden="true" />
+          <div class="blog-article__tail">
+            <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
+              <ArrowLeft size={18} aria-hidden="true" />
+              {BLOG_COPY.backToBlog}
             </a>
-          </aside>
+
+            <aside class="blog-article__cta card-surface">
+              <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
+              <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
+                {BLOG_COPY.ctaButton}
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+            </aside>
+          </div>
         </div>
       </section>
     </Layout>
@@ -162,8 +168,15 @@ const schemaGraph =
 ---
 
 <style>
+  .blog-article__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
   .blog-article__sheet {
     padding: 1.5rem;
+    margin-top: 0.25rem;
   }
 
   @media (min-width: 640px) {
@@ -179,7 +192,14 @@ const schemaGraph =
   .blog-article__divider {
     margin: 1.75rem 0 1.5rem;
     border: 0;
-    border-top: 1px solid var(--card-border);
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--card-border) 12%,
+      var(--card-border) 88%,
+      transparent 100%
+    );
   }
 
   .blog-article__content {
@@ -190,7 +210,12 @@ const schemaGraph =
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1rem;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .blog-article__meta-dot {
+    color: var(--color-text-muted);
+    line-height: 1;
   }
 
   .blog-article__date {
@@ -212,8 +237,10 @@ const schemaGraph =
   .blog-article__lead {
     margin: 1rem 0 0;
     max-width: 40rem;
-    font-size: clamp(1rem, 1vw + 0.75rem, 1.25rem);
-    line-height: 1.55;
+    padding-left: 1rem;
+    border-left: 3px solid rgb(var(--accent-rgb) / 0.42);
+    font-size: clamp(1rem, 1vw + 0.75rem, 1.2rem);
+    line-height: 1.6;
     color: var(--color-text-secondary);
     text-wrap: pretty;
   }
@@ -228,13 +255,16 @@ const schemaGraph =
   }
 
   .blog-article__tags li {
+    max-width: 100%;
     padding: 0.3rem 0.7rem;
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
+    line-height: 1.35;
     color: var(--color-brand-800);
     background: rgb(var(--accent-rgb) / 0.1);
     border: 1px solid rgb(var(--accent-rgb) / 0.18);
+    text-wrap: pretty;
   }
 
   html[data-theme='dark'] .blog-article__tags li {
@@ -242,22 +272,29 @@ const schemaGraph =
   }
 
   .blog-article__faq {
-    margin-top: 1rem;
+    margin: 0;
   }
 
   .blog-article__faq :global(.section-shell) {
-    padding-top: 2.5rem;
+    padding-top: 2.75rem;
     padding-bottom: 0;
   }
 
+  .blog-article__tail {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
   .blog-article__back {
-    margin-top: 2rem;
+    margin: 0;
+    align-self: flex-start;
   }
 
   .blog-article__cta {
     display: grid;
     gap: 1.25rem;
-    margin-top: 1.5rem;
+    margin: 0;
     padding: 1.5rem;
     background: linear-gradient(
       135deg,

@@ -54,11 +54,7 @@ const breadcrumbSchema = {
         ) : (
           <div class:list={['blog-grid', isSparseList && 'blog-grid--sparse']}>
             {articles.map((article, index) => (
-              <article
-                class="blog-card card-surface"
-                data-reveal
-                style={`--reveal-delay: ${index * 70}ms`}
-              >
+              <article class="blog-card card-surface">
                 <a
                   href={`/blog/${article.slug}`}
                   class="blog-card__link"

@@ -13,6 +13,7 @@ interface Props {
   subtitle?: string;
   id?: string;
   alt?: boolean;
+  reveal?: boolean;
   contactHref?: string;
   contactLabel?: string;
 }
@@ -23,6 +24,7 @@ const {
   subtitle = 'О разработке, CRM и работе по всей России',
   id = 'faq',
   alt = false,
+  reveal = true,
   contactHref = '#contact',
   contactLabel = 'Не нашли ответ — напишите нам',
 } = Astro.props;
@@ -31,7 +33,7 @@ const {
 <SectionShell {id} class:list={[alt && 'section-alt']}>
   <div class="container-page faq-block relative z-[1]">
     <div class="faq-layout">
-      <header class="faq-header" data-reveal>
+      <header class="faq-header" data-reveal={reveal ? true : undefined}>
         <h2 class="section-title-display">{title}</h2>
         {subtitle && <p class="section-subtitle mt-4">{subtitle}</p>}
         {
@@ -49,8 +51,8 @@ const {
           items.map((item, index) => (
             <details
               class="faq-item"
-              data-reveal
-              style={`--reveal-delay: ${index * 55}ms`}
+              data-reveal={reveal ? true : undefined}
+              style={reveal ? `--reveal-delay: ${index * 55}ms` : undefined}
             >
               <summary class="faq-item__summary">
                 <span class="faq-item__question">{item.question}</span>
