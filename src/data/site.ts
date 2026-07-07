@@ -35,7 +35,7 @@ export const SITE = {
     yandex: '866eb6bb8dbd04be',
   },
   metrikaId: import.meta.env.PUBLIC_YANDEX_METRIKA_ID ?? '110156631',
-  ogImage: '/images/og-default.png',
+  ogImage: '/images/og-default.svg',
 } as const;
 
 export const ASSISTANT = {

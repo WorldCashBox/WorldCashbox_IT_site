@@ -82,6 +82,9 @@ export async function handleContentPublishPost(req, res, json, readBody) {
     keywords: Array.isArray(body.keywords) ? body.keywords : [],
     sections: body.sections,
     faq: Array.isArray(body.faq) ? body.faq : [],
+    ...(typeof body.ogImage === 'string' && body.ogImage.trim()
+      ? { ogImage: body.ogImage.trim() }
+      : {}),
   };
 
   try {

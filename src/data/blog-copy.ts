@@ -38,4 +38,6 @@ export const BLOG_COPY = {
   emptySectionsText:
     'Основной материал ещё не опубликован. Загляните позже или напишите нам — поможем с задачей уже сейчас.',
   emptySectionsLink: 'Обсудить задачу',
+
+  relatedTitle: 'Читайте также',
 } as const;

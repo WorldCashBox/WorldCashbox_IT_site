@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="WorldCashbox">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a2e05"/>
+      <stop offset="55%" stop-color="#14240a"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="82%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#84cc16" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#84cc16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="0" y="0" width="8" height="630" fill="#84cc16"/>
+  <text x="72" y="120" fill="#d9f99d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="32" font-weight="700" letter-spacing="0.04em">WORLDCASHBOX</text>
+  <rect x="72" y="148" width="140" height="4" rx="2" fill="#65a30d"/>
+  <text x="72" y="280" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.02em"> 07@01>B:0, CRM 8 02B><0B870F8O</text>
+  <text x="72" y="360" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="30" font-weight="400">!09BK, 1>BK, 8=B53@0F88 8 2=54@5=85 CRM ?>  >AA88</text>
+  <text x="72" y="582" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="500">digital.worldcashbox.ru</text>
+</svg>

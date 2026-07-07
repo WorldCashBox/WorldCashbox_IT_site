@@ -5,8 +5,11 @@ import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import ArticleContent from '@/components/blog/ArticleContent.astro';
 import BlogNotFound from '@/components/blog/BlogNotFound.astro';
+import RelatedArticles from '@/components/blog/RelatedArticles.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
-import { getArticleBySlugServer } from '@/lib/articles-server';
+import { getArticleBySlugServer, getArticlesServer } from '@/lib/articles-server';
+import { ARTICLE_OG_SIZE, getArticleOgImagePath, getArticleOgImageUrl } from '@/lib/article-og';
+import { getRelatedArticles } from '@/lib/blog-related';
 import { formatBlogDate, showUpdatedLabel } from '@/lib/blog-format';
 import { BLOG_COPY } from '@/data/blog-copy';
 import { SITE } from '@/data/site';
@@ -14,6 +17,10 @@ import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
 
 const { slug } = Astro.params;
 const article = slug ? await getArticleBySlugServer(slug) : null;
+const allArticles = article ? await getArticlesServer() : [];
+const relatedArticles = article ? getRelatedArticles(allArticles, article.slug, 3) : [];
+const articleOgImagePath = article ? getArticleOgImagePath(article) : undefined;
+const articleOgImageUrl = article ? getArticleOgImageUrl(article) : '';
 
 if (!article) {
   Astro.response.status = 404;
@@ -48,6 +55,7 @@ const articleSchema = article
       },
       mainEntityOfPage: articleUrl,
       keywords: article.keywords.join(', '),
+      image: articleOgImageUrl,
     }
   : null;
 
@@ -84,6 +92,9 @@ const schemaGraph =
       description={article.description}
       canonical={articleUrl}
       ogType="article"
+      ogImage={articleOgImagePath}
+      ogImageWidth={article.ogImage ? undefined : ARTICLE_OG_SIZE.width}
+      ogImageHeight={article.ogImage ? undefined : ARTICLE_OG_SIZE.height}
       articlePublishedAt={article.publishedAt}
       articleModifiedAt={article.updatedAt}
       schemaType="Article"
@@ -147,6 +158,8 @@ const schemaGraph =
               />
             </div>
           )}
+
+          <RelatedArticles articles={relatedArticles} />
 
           <div class="blog-article__tail">
             <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">

@@ -1,0 +1,180 @@
+---
+import type { Article } from '@/lib/articles';
+import { formatBlogDate } from '@/lib/blog-format';
+import { BLOG_COPY } from '@/data/blog-copy';
+import { ArrowUpRight } from '@lucide/astro';
+
+interface Props {
+  articles: readonly Article[];
+}
+
+const { articles } = Astro.props;
+---
+
+{
+  articles.length > 0 && (
+    <section class="related-articles" aria-labelledby="related-articles-title">
+      <h2 class="related-articles__title section-title-display" id="related-articles-title">
+        {BLOG_COPY.relatedTitle}
+      </h2>
+      <ul class="related-articles__list" role="list">
+        {articles.map((item) => (
+          <li class="related-articles__item">
+            <article class="related-articles__card card-surface">
+              <a
+                href={`/blog/${item.slug}`}
+                class="related-articles__link"
+                aria-labelledby={`related-title-${item.slug}`}
+              >
+                <time class="related-articles__date" datetime={item.publishedAt}>
+                  {formatBlogDate(item.publishedAt)}
+                </time>
+                <h3 class="related-articles__card-title" id={`related-title-${item.slug}`}>
+                  {item.title}
+                </h3>
+                <p class="related-articles__desc">{item.description}</p>
+                <span class="related-articles__cta">
+                  {BLOG_COPY.cardCta}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
+              </a>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .related-articles {
+    margin: 0;
+  }
+
+  .related-articles__title {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.5rem);
+    text-wrap: pretty;
+  }
+
+  .related-articles__list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .related-articles__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .related-articles__list:has(.related-articles__item:nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .related-articles__item {
+    min-width: 0;
+  }
+
+  .related-articles__card {
+    height: 100%;
+    transition:
+      border-color 0.25s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.25s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .related-articles__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    height: 100%;
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    border-radius: inherit;
+  }
+
+  @media (min-width: 640px) {
+    .related-articles__link {
+      padding: 1.375rem 1.5rem;
+    }
+  }
+
+  .related-articles__link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .related-articles__date {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .related-articles__card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    text-wrap: pretty;
+    transition: color 0.2s ease;
+  }
+
+  .related-articles__desc {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .related-articles__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brand-700);
+    transition: gap 0.25s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  html[data-theme='dark'] .related-articles__cta {
+    color: var(--color-brand-300);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .related-articles__card:hover {
+      transform: translateY(-2px);
+    }
+
+    .related-articles__link:hover .related-articles__card-title,
+    .related-articles__link:hover .related-articles__cta {
+      color: var(--color-brand-600);
+    }
+
+    html[data-theme='dark'] .related-articles__link:hover .related-articles__card-title,
+    html[data-theme='dark'] .related-articles__link:hover .related-articles__cta {
+      color: var(--color-brand-200);
+    }
+
+    .related-articles__link:hover .related-articles__cta {
+      gap: 0.55rem;
+    }
+  }
+</style>

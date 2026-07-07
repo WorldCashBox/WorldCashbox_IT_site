@@ -23,6 +23,7 @@ async function readArticleFile(fileName: string): Promise<Article | null> {
       keywords,
       sections,
       faq,
+      ogImage: typeof raw.ogImage === 'string' && raw.ogImage.trim() ? raw.ogImage.trim() : undefined,
     };
   } catch {
     return null;
