@@ -97,8 +97,8 @@ const schemaGraph =
             ]}
           />
 
-          <article>
-            <header class="blog-article__header" data-reveal>
+          <article class="blog-article__sheet card-surface">
+            <header class="blog-article__header">
               <div class="blog-article__meta">
                 <time class="blog-article__date" datetime={article.publishedAt}>
                   {formatBlogDate(article.publishedAt)}
@@ -121,7 +121,9 @@ const schemaGraph =
               )}
             </header>
 
-            <div class="blog-article__body card-surface">
+            <div class="blog-article__divider" aria-hidden="true"></div>
+
+            <div class="blog-article__content">
               <ArticleContent sections={article.sections} />
             </div>
 
@@ -144,7 +146,7 @@ const schemaGraph =
               {BLOG_COPY.backToBlog}
             </a>
 
-            <aside class="blog-article__cta card-surface">
+            <aside class="blog-article__cta blog-article__cta--inline">
               <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
               <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
                 {BLOG_COPY.ctaButton}
@@ -160,8 +162,28 @@ const schemaGraph =
 ---
 
 <style>
+  .blog-article__sheet {
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .blog-article__sheet {
+      padding: 2rem 2.25rem;
+    }
+  }
+
   .blog-article__header {
-    margin-bottom: 2rem;
+    margin: 0;
+  }
+
+  .blog-article__divider {
+    margin: 1.75rem 0 1.5rem;
+    border: 0;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .blog-article__content {
+    margin: 0;
   }
 
   .blog-article__meta {
@@ -219,18 +241,10 @@ const schemaGraph =
     color: var(--color-brand-200);
   }
 
-  .blog-article__body {
-    padding: 1.5rem;
-  }
-
-  @media (min-width: 640px) {
-    .blog-article__body {
-      padding: 2rem 2.25rem;
-    }
-  }
-
   .blog-article__faq {
-    margin-top: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--card-border);
   }
 
   .blog-article__faq :global(.section-shell) {
@@ -242,11 +256,13 @@ const schemaGraph =
     margin-top: 2rem;
   }
 
-  .blog-article__cta {
+  .blog-article__cta--inline {
     display: grid;
     gap: 1.25rem;
-    margin-top: 1.5rem;
+    margin-top: 2rem;
     padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid rgb(var(--accent-rgb) / 0.2);
     background: linear-gradient(
       135deg,
       rgb(var(--accent-rgb) / 0.08) 0%,
@@ -255,7 +271,7 @@ const schemaGraph =
   }
 
   @media (min-width: 640px) {
-    .blog-article__cta {
+    .blog-article__cta--inline {
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       padding: 1.75rem 2rem;

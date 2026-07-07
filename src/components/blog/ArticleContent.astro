@@ -10,7 +10,7 @@ const { sections } = Astro.props;
 
 <div class="article-prose">
   {
-    sections.map((section) => {
+    sections.map((section, index) => {
       if (section.type === 'h2') {
         return <h2 class="article-prose__h2">{section.content as string}</h2>;
       }
@@ -26,7 +26,11 @@ const { sections } = Astro.props;
           </ul>
         );
       }
-      return <p class="article-prose__p">{section.content as string}</p>;
+      return (
+        <p class:list={['article-prose__p', index === 0 && 'article-prose__p--opening']}>
+          {section.content as string}
+        </p>
+      );
     })
   }
 </div>
@@ -66,18 +70,40 @@ const { sections } = Astro.props;
     margin: 0 0 1.125rem;
   }
 
+  .article-prose__p--opening {
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--color-text-primary);
+  }
+
   .article-prose__ul {
     margin: 0 0 1.25rem;
-    padding-left: 1.35rem;
-    display: grid;
-    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .article-prose__ul li::marker {
-    color: var(--color-brand-600);
+  .article-prose__ul li {
+    position: relative;
+    margin: 0 0 0.625rem;
+    padding-left: 1.25rem;
   }
 
-  html[data-theme='dark'] .article-prose__ul li::marker {
-    color: var(--color-brand-400);
+  .article-prose__ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: var(--color-brand-600);
+  }
+
+  html[data-theme='dark'] .article-prose__ul li::before {
+    background: var(--color-brand-400);
+  }
+
+  .article-prose__ul li:last-child {
+    margin-bottom: 0;
   }
 </style>
