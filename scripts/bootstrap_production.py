@@ -185,6 +185,15 @@ server {
         proxy_send_timeout 60s;
     }
 
+    location = /sitemap-articles.xml {
+        proxy_pass http://127.0.0.1:4321/sitemap-articles.xml;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     location = /regions { return 301 /regions/vladivostok; }
     location = /regions/ { return 301 /regions/vladivostok; }
     location = /vladivostok { return 301 /regions/vladivostok; }

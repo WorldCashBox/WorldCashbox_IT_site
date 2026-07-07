@@ -1,0 +1,76 @@
+---
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { ArrowLeft, FileQuestion } from '@lucide/astro';
+
+interface Props {
+  slug?: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<section class="section-padding">
+  <div class="container-page max-w-2xl">
+    <Breadcrumbs
+      items={[
+        { label: 'Главная', href: '/' },
+        { label: 'Блог', href: '/blog' },
+        { label: 'Статья не найдена' },
+      ]}
+    />
+
+    <div class="blog-not-found card-surface">
+      <FileQuestion size={32} stroke-width={1.5} aria-hidden="true" />
+      <h1 class="section-title-display blog-not-found__title">Статья не найдена</h1>
+      <p class="blog-not-found__text">
+        {
+          slug
+            ? `Материала «${slug}» нет на сайте — возможно, ссылка устарела или статья ещё не опубликована.`
+            : 'Запрошенный материал не найден — возможно, ссылка устарела.'
+        }
+      </p>
+      <div class="blog-not-found__actions">
+        <a href="/blog" class="btn-primary-glow inline-flex min-h-11 items-center gap-2">
+          <ArrowLeft size={18} aria-hidden="true" />
+          Все материалы
+        </a>
+        <a href="/" class="btn-secondary inline-flex min-h-11 items-center">На главную</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .blog-not-found {
+    display: grid;
+    gap: 1rem;
+    padding: 2rem 1.5rem;
+    color: var(--color-brand-700);
+  }
+
+  html[data-theme='dark'] .blog-not-found {
+    color: var(--color-brand-300);
+  }
+
+  .blog-not-found__title {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .blog-not-found__text {
+    margin: 0;
+    max-width: 36rem;
+    font-size: 0.975rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .blog-not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+</style>

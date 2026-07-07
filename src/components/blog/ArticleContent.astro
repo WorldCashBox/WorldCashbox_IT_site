@@ -46,6 +46,11 @@ const { sections } = Astro.props;
     line-height: 1.25;
     color: var(--color-text-primary);
     letter-spacing: -0.02em;
+    scroll-margin-top: calc(var(--site-header-height) + 0.75rem);
+  }
+
+  .article-prose__h2:first-child {
+    margin-top: 0;
   }
 
   .article-prose__h3 {
@@ -54,6 +59,7 @@ const { sections } = Astro.props;
     font-weight: 600;
     line-height: 1.35;
     color: var(--color-text-primary);
+    scroll-margin-top: calc(var(--site-header-height) + 0.75rem);
   }
 
   .article-prose__p {

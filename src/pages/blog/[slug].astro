@@ -4,50 +4,54 @@ export const prerender = false;
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import ArticleContent from '@/components/blog/ArticleContent.astro';
+import BlogNotFound from '@/components/blog/BlogNotFound.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { getArticleBySlugServer } from '@/lib/articles-server';
+import { formatBlogDate, showUpdatedLabel } from '@/lib/blog-format';
 import { SITE } from '@/data/site';
-import { ArrowUpRight } from '@lucide/astro';
+import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
 
 const { slug } = Astro.params;
-if (!slug) {
-  return Astro.redirect('/blog');
-}
+const article = slug ? await getArticleBySlugServer(slug) : null;
 
-const article = await getArticleBySlugServer(slug);
 if (!article) {
-  return new Response(null, { status: 404, statusText: 'Not Found' });
+  Astro.response.status = 404;
 }
 
-const articleUrl = new URL(`/blog/${article.slug}`, SITE.url).href;
+const articleUrl = article ? new URL(`/blog/${article.slug}`, SITE.url).href : '';
+const showUpdated = article ? showUpdatedLabel(article.publishedAt, article.updatedAt) : false;
 
-const breadcrumbSchema = {
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
-    { '@type': 'ListItem', position: 2, name: 'Полезные материалы', item: `${SITE.url}/blog` },
-    { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
-  ],
-};
+const breadcrumbSchema = article
+  ? {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+        { '@type': 'ListItem', position: 2, name: 'Блог', item: `${SITE.url}/blog` },
+        { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
+      ],
+    }
+  : null;
 
-const articleSchema = {
-  '@type': 'Article',
-  headline: article.title,
-  description: article.description,
-  datePublished: article.publishedAt,
-  dateModified: article.updatedAt,
-  author: { '@type': 'Organization', name: SITE.name },
-  publisher: {
-    '@type': 'Organization',
-    name: SITE.name,
-    logo: { '@type': 'ImageObject', url: new URL(SITE.ogImage, SITE.url).href },
-  },
-  mainEntityOfPage: articleUrl,
-  keywords: article.keywords.join(', '),
-};
+const articleSchema = article
+  ? {
+      '@type': 'Article',
+      headline: article.title,
+      description: article.description,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt,
+      author: { '@type': 'Organization', name: SITE.name },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE.name,
+        logo: { '@type': 'ImageObject', url: new URL(SITE.ogImage, SITE.url).href },
+      },
+      mainEntityOfPage: articleUrl,
+      keywords: article.keywords.join(', '),
+    }
+  : null;
 
 const faqSchema =
-  article.faq && article.faq.length > 0
+  article?.faq && article.faq.length > 0
     ? {
         '@type': 'FAQPage',
         mainEntity: article.faq.map((item) => ({
@@ -58,97 +62,125 @@ const faqSchema =
       }
     : null;
 
-const schemaGraph = [articleSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])];
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
+const schemaGraph =
+  article && articleSchema && breadcrumbSchema
+    ? [articleSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])]
+    : null;
 ---
 
-<Layout
-  title={`${article.title} | WorldCashbox`}
-  description={article.description}
-  canonical={articleUrl}
-  ogType="article"
-  schemaType="Article"
-  schema={{ '@graph': schemaGraph }}
->
-  <section class="section-padding blog-article">
-    <div class="container-page max-w-4xl">
-      <Breadcrumbs
-        items={[
-          { label: 'Главная', href: '/' },
-          { label: 'Полезные материалы', href: '/blog' },
-          { label: article.title },
-        ]}
-      />
+{
+  !article ? (
+    <Layout
+      title="Статья не найдена | WorldCashbox"
+      description="Запрошенная статья не найдена. Перейдите в блог WorldCashbox или на главную."
+      noindex
+    >
+      <BlogNotFound slug={slug} />
+    </Layout>
+  ) : (
+    <Layout
+      title={`${article.title} | WorldCashbox`}
+      description={article.description}
+      canonical={articleUrl}
+      ogType="article"
+      schemaType="Article"
+      schema={{ '@graph': schemaGraph }}
+    >
+      <section class="section-padding blog-article">
+        <div class="container-page max-w-4xl">
+          <Breadcrumbs
+            items={[
+              { label: 'Главная', href: '/' },
+              { label: 'Блог', href: '/blog' },
+              { label: article.title },
+            ]}
+          />
 
-      <article>
-        <header class="blog-article__header" data-reveal>
-          <time class="blog-article__date" datetime={article.publishedAt}>
-            {formatDate(article.publishedAt)}
-          </time>
-          <h1 class="section-title-display blog-article__title">{article.title}</h1>
-          <p class="blog-article__lead">{article.description}</p>
-          {
-            article.keywords.length > 0 && (
-              <ul class="blog-article__tags" aria-label="Темы статьи">
-                {article.keywords.map((keyword) => (
-                  <li>{keyword}</li>
-                ))}
-              </ul>
-            )
-          }
-        </header>
+          <article>
+            <header class="blog-article__header" data-reveal>
+              <div class="blog-article__meta">
+                <time class="blog-article__date" datetime={article.publishedAt}>
+                  {formatBlogDate(article.publishedAt)}
+                </time>
+                {showUpdated && (
+                  <span class="blog-article__updated">
+                    Обновлено{' '}
+                    <time datetime={article.updatedAt}>{formatBlogDate(article.updatedAt)}</time>
+                  </span>
+                )}
+              </div>
+              <h1 class="section-title-display blog-article__title">{article.title}</h1>
+              <p class="blog-article__lead">{article.description}</p>
+              {article.keywords.length > 0 && (
+                <ul class="blog-article__tags" aria-label="Темы статьи">
+                  {article.keywords.map((keyword) => (
+                    <li>{keyword}</li>
+                  ))}
+                </ul>
+              )}
+            </header>
 
-        <div class="blog-article__body card-surface" data-reveal>
-          <ArticleContent sections={article.sections} />
-        </div>
-
-        {
-          article.faq && article.faq.length > 0 && (
-            <div class="blog-article__faq" data-reveal>
-              <FaqBlock
-                items={article.faq}
-                title="Вопросы по теме"
-                subtitle="Короткие ответы на частые вопросы из статьи"
-                id="article-faq"
-                alt
-                contactHref="/#contact"
-                contactLabel="Нужна консультация — напишите нам"
-              />
+            <div class="blog-article__body card-surface" data-reveal>
+              <ArticleContent sections={article.sections} />
             </div>
-          )
-        }
 
-        <aside class="blog-article__cta card-surface" data-reveal>
-          <p class="blog-article__cta-text">
-            Нужна помощь с CRM, разработкой или автоматизацией? Разберём задачу и предложим план —
-            первая консультация бесплатна.
-          </p>
-          <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
-            Оставить заявку
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-        </aside>
-      </article>
-    </div>
-  </section>
-</Layout>
+            {article.faq && article.faq.length > 0 && (
+              <div class="blog-article__faq" data-reveal>
+                <FaqBlock
+                  items={article.faq}
+                  title="Вопросы по теме"
+                  subtitle="Короткие ответы на частые вопросы из статьи"
+                  id="article-faq"
+                  alt
+                  contactHref="/#contact"
+                  contactLabel="Нужна консультация — напишите нам"
+                />
+              </div>
+            )}
+
+            <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
+              <ArrowLeft size={18} aria-hidden="true" />
+              Все материалы
+            </a>
+
+            <aside class="blog-article__cta card-surface" data-reveal>
+              <p class="blog-article__cta-text">
+                Нужна помощь с CRM, разработкой или автоматизацией? Разберём задачу и предложим план —
+                первая консультация бесплатна.
+              </p>
+              <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
+                Оставить заявку
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+            </aside>
+          </article>
+        </div>
+      </section>
+    </Layout>
+  )
+}
+---
 
 <style>
   .blog-article__header {
     margin-bottom: 2rem;
   }
 
+  .blog-article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
   .blog-article__date {
-    display: block;
     font-size: 0.875rem;
     font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .blog-article__updated {
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
   }
 
@@ -208,10 +240,14 @@ function formatDate(value: string) {
     padding-bottom: 0;
   }
 
+  .blog-article__back {
+    margin-top: 2rem;
+  }
+
   .blog-article__cta {
     display: grid;
     gap: 1.25rem;
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
     padding: 1.5rem;
     background: linear-gradient(
       135deg,
