@@ -4,3 +4,12 @@ dist/
 .env
 .env.*
 !.env.example
+data/articles/*
+!data/articles/.gitkeep
+!data/articles/crm-dlya-malogo-biznesa.json
+deploy/keys/deploy_key
+deploy/server-credentials.local.txt
+deploy/content-hub-api-key.local.txt
+deploy.tar.gz
+build.log
+.qa-artifacts/

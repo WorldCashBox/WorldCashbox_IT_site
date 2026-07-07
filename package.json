@@ -7,10 +7,12 @@
     "dev:lan": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
     "assistant:dev": "node assistant-server/server.mjs",
     "assistant:knowledge": "node assistant-server/build-knowledge.mjs"
   },
   "dependencies": {
+    "@astrojs/node": "^11.0.2",
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource/onest": "^5.2.11",
     "@lucide/astro": "^1.23.0",

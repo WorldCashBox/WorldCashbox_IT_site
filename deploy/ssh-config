@@ -1,0 +1,9 @@
+# Подключение: ssh -F deploy/ssh-config wcb-digital
+# Или добавьте в ~/.ssh/config: Include путь/к/deploy/ssh-config
+
+Host wcb-digital
+    HostName 45.11.92.217
+    User root
+    IdentityFile deploy/keys/deploy_key
+    IdentitiesOnly yes
+    StrictHostKeyChecking accept-new

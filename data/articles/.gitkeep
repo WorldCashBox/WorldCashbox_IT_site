@@ -1,0 +1,2 @@
+# Статьи, полученные из Content Hub (push API).
+# JSON-файлы создаются через POST /api/content/publish и не коммитятся в git.

@@ -7,6 +7,7 @@ import { chatWithOllama, checkOllamaHealth, warmupOllama } from './ollama.mjs';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
 import { sendContactEmail, isMailConfigured } from './mail.mjs';
+import { handleHealthGet, handleContentPublishPost } from './content-publish.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,7 +24,10 @@ const CONTACT_WEBHOOK_URL = (process.env.CONTACT_WEBHOOK_URL ?? '').trim();
 const RATE_LIMITS = {
   '/api/assistant/chat': { windowMs: 60_000, max: 30 },
   '/api/contact': { windowMs: 60_000, max: 10 },
+  '/api/content/publish': { windowMs: 60_000, max: 30 },
 };
+
+const CONTENT_MAX_BODY_BYTES = Number(process.env.CONTENT_MAX_BODY_BYTES ?? 1_048_576);
 
 const FIELD_LIMITS = {
   name: 120,
@@ -513,6 +517,35 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/api/contact' && req.method === 'POST') {
     await handleContactPost(req, res, origin);
+    return;
+  }
+
+  if (url.pathname === '/api/health' && req.method === 'GET') {
+    await handleHealthGet(res, json);
+    return;
+  }
+
+  if (url.pathname === '/api/content/publish' && req.method === 'POST') {
+    if (isRateLimited(clientIp, '/api/content/publish')) {
+      json(res, 429, { error: 'Too many requests' }, origin);
+      return;
+    }
+
+    try {
+      await handleContentPublishPost(
+        req,
+        res,
+        json,
+        (request) => readBody(request, CONTENT_MAX_BODY_BYTES),
+      );
+    } catch (error) {
+      if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {
+        json(res, 413, { error: 'Payload too large' }, origin);
+        return;
+      }
+      console.error('Content publish error:', error);
+      json(res, 500, { error: 'Failed to publish article' }, origin);
+    }
     return;
   }
 

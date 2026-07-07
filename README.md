@@ -4,7 +4,7 @@
 
 ## Стек
 
-- [Astro 7](https://astro.build/) — SSG
+- [Astro 7](https://astro.build/) — SSG + SSR (блог)
 - Tailwind CSS 4
 - TypeScript
 - Lucide Icons
@@ -25,7 +25,52 @@ npm run build
 npm run preview
 ```
 
-Статические файлы появятся в папке `dist/`.
+Статические файлы — в `dist/client/`, SSR-блог — в `dist/server/`.
+
+## Content Hub (публикация статей)
+
+Сайт принимает статьи push-методом из Content Hub:
+
+| Endpoint | Описание |
+|----------|----------|
+| `GET /api/health` | Проверка связи (без авторизации) |
+| `POST /api/content/publish` | Приём статьи (`Authorization: Bearer CONTENT_HUB_API_KEY`) |
+
+Статьи сохраняются в `data/articles/{slug}.json`. Блог (`/blog`, `/blog/[slug]`) рендерится на сервере — новые материалы видны сразу, без пересборки.
+
+### Настройка в Hub
+
+| Поле | Значение |
+|------|----------|
+| `name` | WorldCashbox Digital |
+| `slug` | `digital` |
+| `base_url` | `https://digital.worldcashbox.ru` |
+| `publish_endpoint` | `/api/content/publish` |
+| `api_key` | тот же, что `CONTENT_HUB_API_KEY` в `.env` |
+| `adapter_type` | `worldcashbox_json` |
+
+### Production (дополнительно к assistant)
+
+1. В `.env` на VPS: `CONTENT_HUB_API_KEY=<длинный-секрет>`
+2. Обновить nginx по [`nginx.conf.example`](nginx.conf.example) — прокси `/blog` → `:4321`, `/api/health`, `/api/content/publish`
+3. Включить SSR-сервис блога:
+
+```bash
+sudo cp scripts/worldcashbox-web.service.example /etc/systemd/system/worldcashbox-web.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now worldcashbox-web
+```
+
+### Тест вручную
+
+```bash
+curl -X POST https://digital.worldcashbox.ru/api/content/publish \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"slug":"test","title":"Тест","description":"Проверка","sections":[{"type":"p","content":"Текст"}]}'
+```
+
+Ожидаемый ответ: `{"ok":true,"url":"/blog/test"}`.
 
 ## Структура URL
 
@@ -35,6 +80,8 @@ npm run preview
 | Проекты сайтов | `/projects/websites` |
 | Кейсы CRM | `/projects/crm` |
 | Кейс | `/cases/[slug]` |
+| Полезные материалы | `/blog` |
+| Статья | `/blog/[slug]` |
 | Cookie policy | `/privacy` |
 
 ## SEO и аналитика
@@ -49,9 +96,9 @@ npm run preview
 1. DNS: A-запись `digital.worldcashbox.ru` → IP VPS с сайтом
 2. На сервере: `git clone` → `npm install` → `cp .env.example .env` → заполнить SMTP и Ollama
 3. `npm run build` — статика в `dist/`
-4. [`nginx.conf.example`](nginx.conf.example) — root `/var/www/digital.worldcashbox.ru/dist`, прокси `/api/*` → `:3100`
+4. [`nginx.conf.example`](nginx.conf.example) — root `dist/client`, прокси `/api/*` → `:3100`, `/blog` → `:4321`
 5. SSL: `certbot --nginx -d digital.worldcashbox.ru`
-6. systemd: `worldcashbox-assistant` (см. [`assistant-server/README.md`](assistant-server/README.md))
+6. systemd: `worldcashbox-assistant` + `worldcashbox-web` (SSR блог)
 7. Ollama на отдельном VPS: `sudo bash scripts/ollama-vps-setup.sh IP_ЭТОГО_VPS`
 
 ## Автодеплой (GitHub Actions)

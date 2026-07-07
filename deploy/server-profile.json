@@ -1,0 +1,9 @@
+{
+  "host": "45.11.92.217",
+  "user": "root",
+  "alias": "wcb-digital",
+  "domain": "digital.worldcashbox.ru",
+  "app_dir": "/var/www/digital.worldcashbox.ru",
+  "assistant_port": 3100,
+  "web_port": 4321
+}

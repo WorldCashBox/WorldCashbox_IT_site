@@ -1,0 +1,273 @@
+---
+export const prerender = false;
+
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { getArticlesServer } from '@/lib/articles-server';
+import { SITE } from '@/data/site';
+import { ArrowUpRight, BookOpen } from '@lucide/astro';
+
+const articles = await getArticlesServer();
+const pageUrl = new URL('/blog', SITE.url).href;
+
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Полезные материалы', item: pageUrl },
+  ],
+};
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+---
+
+<Layout
+  title="Полезные материалы — CRM, разработка и автоматизация | WorldCashbox"
+  description="Статьи о CRM, разработке ПО, сайтах, ботах, ИИ и интеграциях для бизнеса по всей России."
+  canonical={pageUrl}
+  schemaType="BreadcrumbList"
+  schema={breadcrumbSchema}
+>
+  <section class="section-padding blog-hub">
+    <div class="container-page">
+      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Полезные материалы' }]} />
+
+      <header class="blog-hub__header" data-reveal>
+        <p class="section-eyebrow">Блог</p>
+        <h1 class="section-title-display blog-hub__title">Полезные материалы</h1>
+        <p class="section-subtitle blog-hub__subtitle">
+          Практические статьи о CRM, разработке, автоматизации и цифровых инструментах для бизнеса
+        </p>
+      </header>
+
+      {
+        articles.length === 0 ? (
+          <div class="blog-empty card-surface" data-reveal>
+            <BookOpen size={28} stroke-width={1.75} aria-hidden="true" />
+            <h2 class="blog-empty__title">Скоро появятся новые материалы</h2>
+            <p class="blog-empty__text">
+              Мы готовим статьи о внедрении CRM, разработке и автоматизации. А пока —{' '}
+              <a href="/#contact" class="blog-empty__link">
+                оставьте заявку
+              </a>
+              , поможем с вашей задачей.
+            </p>
+          </div>
+        ) : (
+          <div class="blog-grid">
+            {articles.map((article, index) => (
+              <article
+                class="blog-card card-surface"
+                data-reveal
+                style={`--reveal-delay: ${index * 70}ms`}
+              >
+                <time class="blog-card__date" datetime={article.publishedAt}>
+                  {formatDate(article.publishedAt)}
+                </time>
+                <h2 class="blog-card__title">
+                  <a href={`/blog/${article.slug}`}>{article.title}</a>
+                </h2>
+                <p class="blog-card__desc">{article.description}</p>
+                {
+                  article.keywords.length > 0 && (
+                    <ul class="blog-card__tags" aria-label="Темы">
+                      {article.keywords.slice(0, 4).map((keyword) => (
+                        <li>{keyword}</li>
+                      ))}
+                    </ul>
+                  )
+                }
+                <a href={`/blog/${article.slug}`} class="blog-card__link">
+                  Читать статью
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .blog-hub__header {
+    max-width: 42rem;
+    margin-bottom: 2.75rem;
+  }
+
+  .blog-hub__title {
+    margin-top: 0.5rem;
+  }
+
+  .blog-hub__subtitle {
+    margin-top: 1rem;
+    max-width: 38rem;
+  }
+
+  .blog-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .blog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  .blog-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    min-height: 100%;
+    transition:
+      border-color 0.25s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.25s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  @media (min-width: 640px) {
+    .blog-card {
+      padding: 1.75rem;
+    }
+  }
+
+  .blog-card__date {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .blog-card__title {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.2vw + 0.75rem, 1.375rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    text-wrap: pretty;
+  }
+
+  .blog-card__title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .blog-card__desc {
+    margin: 0;
+    flex: 1;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .blog-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-card__tags li {
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-brand-800);
+    background: rgb(var(--accent-rgb) / 0.12);
+    border: 1px solid rgb(var(--accent-rgb) / 0.2);
+  }
+
+  html[data-theme='dark'] .blog-card__tags li {
+    color: var(--color-brand-200);
+  }
+
+  .blog-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-700);
+    text-decoration: none;
+    transition:
+      gap 0.25s cubic-bezier(0.2, 0, 0, 1),
+      color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .blog-card__link {
+    color: var(--color-brand-300);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .blog-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .blog-card__title a:hover,
+    .blog-card__link:hover {
+      color: var(--color-brand-600);
+    }
+
+    html[data-theme='dark'] .blog-card__title a:hover,
+    html[data-theme='dark'] .blog-card__link:hover {
+      color: var(--color-brand-200);
+    }
+
+    .blog-card__link:hover {
+      gap: 0.55rem;
+    }
+  }
+
+  .blog-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 2rem 1.5rem;
+    max-width: 36rem;
+    color: var(--color-brand-700);
+  }
+
+  html[data-theme='dark'] .blog-empty {
+    color: var(--color-brand-300);
+  }
+
+  .blog-empty__title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .blog-empty__text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+
+  .blog-empty__link {
+    font-weight: 600;
+    color: var(--color-brand-700);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  html[data-theme='dark'] .blog-empty__link {
+    color: var(--color-brand-300);
+  }
+</style>

@@ -59,6 +59,7 @@ export const NAV_LINKS = [
   { href: '/services', label: 'Услуги' },
   { href: '/industries', label: 'Отрасли' },
   { href: '/projects/crm', label: 'Кейсы' },
+  { href: '/blog', label: 'Материалы' },
   { href: '/#faq', label: 'FAQ' },
   { href: '/#steps', label: 'Этапы' },
   { href: '/try', label: 'Попробовать' },
@@ -89,6 +90,13 @@ export const MOBILE_MENU_BENTO = [
     accent: 'top-left' as const,
   },
   {
+    href: '/blog',
+    label: 'Материалы',
+    hint: 'Статьи и гайды',
+    icon: 'book' as const,
+    accent: 'top-right' as const,
+  },
+  {
     href: '/try',
     label: 'Попробовать',
     hint: 'AI и кейсы CRM',
@@ -111,6 +119,7 @@ export const FOOTER_SECTIONS = [
       { href: '/industries', label: 'Отрасли' },
       { href: '/projects/crm', label: 'Кейсы CRM' },
       { href: '/projects/websites', label: 'Проекты сайтов' },
+      { href: '/blog', label: 'Полезные материалы' },
       { href: '/try', label: 'Попробовать' },
       { href: '/#contact', label: 'Контакты' },
     ],
@@ -274,6 +283,7 @@ export function isNavPageActive(pathname: string, href: string): boolean {
   if (href === '/services') return path === '/services' || path.startsWith('/services/');
   if (href === '/industries') return path === '/industries' || path.startsWith('/industries/');
   if (href === '/projects/crm') return path.startsWith('/projects/');
+  if (href === '/blog') return path === '/blog' || path.startsWith('/blog/');
   if (href === '/try') return path === '/try' || path.startsWith('/try/');
 
   return false;

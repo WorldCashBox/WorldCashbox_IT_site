@@ -33,10 +33,12 @@ jobs:
         run: |
           tar czf deploy.tar.gz \
             dist \
+            data \
             assistant-server \
             package.json \
             package-lock.json \
-            scripts/ci-deploy.sh
+            scripts/ci-deploy.sh \
+            scripts/worldcashbox-web.service.example
 
       - name: Upload bundle
         uses: appleboy/scp-action@v1.0.0
@@ -73,4 +75,6 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           script: |
             curl -sf http://127.0.0.1:3100/health
+            curl -sf http://127.0.0.1:3100/api/health
             curl -sf -o /dev/null -w 'site:%{http_code}\n' https://digital.worldcashbox.ru/
+            curl -sf -o /dev/null -w 'blog:%{http_code}\n' https://digital.worldcashbox.ru/blog

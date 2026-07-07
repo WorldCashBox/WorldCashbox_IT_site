@@ -31,9 +31,11 @@ npm run dev                   # Astro + прокси /api/assistant
 | Метод | URL | Описание |
 |-------|-----|----------|
 | GET | `/health` | Проверка сервера и Ollama |
+| GET | `/api/health` | Health-check для Content Hub |
 | GET | `/api/assistant/suggestions` | Быстрые темы для виджета (из `faq.json`) |
 | POST | `/api/assistant/chat` | `{ "message": "..." }` → ответ LLM + озвучка |
 | POST | `/api/contact` | Заявка с формы → Bitrix24 / webhook |
+| POST | `/api/content/publish` | Приём статей из Content Hub (Bearer `CONTENT_HUB_API_KEY`) |
 
 ## Заявки с формы (`POST /api/contact`)
 
@@ -84,6 +86,8 @@ SMTP_PASS=пароль_приложения
 | `BITRIX24_WEBHOOK_URL` | Опционально: Bitrix24 |
 | `CONTACT_WEBHOOK_URL` | Альтернативный JSON webhook |
 | `API_MAX_BODY_BYTES` | Лимит тела запроса (по умолчанию 65536) |
+| `CONTENT_HUB_API_KEY` | Bearer-токен для `POST /api/content/publish` (Content Hub) |
+| `CONTENT_MAX_BODY_BYTES` | Лимит тела статьи (по умолчанию 1048576) |
 
 Локально значения читаются из `.env` в корне проекта (без префикса `PUBLIC_`).
 

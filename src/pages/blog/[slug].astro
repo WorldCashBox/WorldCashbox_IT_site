@@ -1,0 +1,246 @@
+---
+export const prerender = false;
+
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ArticleContent from '@/components/blog/ArticleContent.astro';
+import FaqBlock from '@/components/ui/FaqBlock.astro';
+import { getArticleBySlugServer } from '@/lib/articles-server';
+import { SITE } from '@/data/site';
+import { ArrowUpRight } from '@lucide/astro';
+
+const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect('/blog');
+}
+
+const article = await getArticleBySlugServer(slug);
+if (!article) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+const articleUrl = new URL(`/blog/${article.slug}`, SITE.url).href;
+
+const breadcrumbSchema = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Полезные материалы', item: `${SITE.url}/blog` },
+    { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
+  ],
+};
+
+const articleSchema = {
+  '@type': 'Article',
+  headline: article.title,
+  description: article.description,
+  datePublished: article.publishedAt,
+  dateModified: article.updatedAt,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    logo: { '@type': 'ImageObject', url: new URL(SITE.ogImage, SITE.url).href },
+  },
+  mainEntityOfPage: articleUrl,
+  keywords: article.keywords.join(', '),
+};
+
+const faqSchema =
+  article.faq && article.faq.length > 0
+    ? {
+        '@type': 'FAQPage',
+        mainEntity: article.faq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      }
+    : null;
+
+const schemaGraph = [articleSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])];
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+---
+
+<Layout
+  title={`${article.title} | WorldCashbox`}
+  description={article.description}
+  canonical={articleUrl}
+  ogType="article"
+  schemaType="Article"
+  schema={{ '@graph': schemaGraph }}
+>
+  <section class="section-padding blog-article">
+    <div class="container-page max-w-4xl">
+      <Breadcrumbs
+        items={[
+          { label: 'Главная', href: '/' },
+          { label: 'Полезные материалы', href: '/blog' },
+          { label: article.title },
+        ]}
+      />
+
+      <article>
+        <header class="blog-article__header" data-reveal>
+          <time class="blog-article__date" datetime={article.publishedAt}>
+            {formatDate(article.publishedAt)}
+          </time>
+          <h1 class="section-title-display blog-article__title">{article.title}</h1>
+          <p class="blog-article__lead">{article.description}</p>
+          {
+            article.keywords.length > 0 && (
+              <ul class="blog-article__tags" aria-label="Темы статьи">
+                {article.keywords.map((keyword) => (
+                  <li>{keyword}</li>
+                ))}
+              </ul>
+            )
+          }
+        </header>
+
+        <div class="blog-article__body card-surface" data-reveal>
+          <ArticleContent sections={article.sections} />
+        </div>
+
+        {
+          article.faq && article.faq.length > 0 && (
+            <div class="blog-article__faq" data-reveal>
+              <FaqBlock
+                items={article.faq}
+                title="Вопросы по теме"
+                subtitle="Короткие ответы на частые вопросы из статьи"
+                id="article-faq"
+                alt
+                contactHref="/#contact"
+                contactLabel="Нужна консультация — напишите нам"
+              />
+            </div>
+          )
+        }
+
+        <aside class="blog-article__cta card-surface" data-reveal>
+          <p class="blog-article__cta-text">
+            Нужна помощь с CRM, разработкой или автоматизацией? Разберём задачу и предложим план —
+            первая консультация бесплатна.
+          </p>
+          <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
+            Оставить заявку
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+        </aside>
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .blog-article__header {
+    margin-bottom: 2rem;
+  }
+
+  .blog-article__date {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .blog-article__title {
+    margin-top: 0.75rem;
+    text-wrap: pretty;
+  }
+
+  .blog-article__lead {
+    margin: 1rem 0 0;
+    max-width: 40rem;
+    font-size: clamp(1rem, 1vw + 0.75rem, 1.25rem);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .blog-article__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-article__tags li {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-brand-800);
+    background: rgb(var(--accent-rgb) / 0.1);
+    border: 1px solid rgb(var(--accent-rgb) / 0.18);
+  }
+
+  html[data-theme='dark'] .blog-article__tags li {
+    color: var(--color-brand-200);
+  }
+
+  .blog-article__body {
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .blog-article__body {
+      padding: 2rem 2.25rem;
+    }
+  }
+
+  .blog-article__faq {
+    margin-top: 1rem;
+  }
+
+  .blog-article__faq :global(.section-shell) {
+    padding-top: 2.5rem;
+    padding-bottom: 0;
+  }
+
+  .blog-article__cta {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    background: linear-gradient(
+      135deg,
+      rgb(var(--accent-rgb) / 0.08) 0%,
+      rgb(var(--accent-rgb) / 0.02) 100%
+    );
+  }
+
+  @media (min-width: 640px) {
+    .blog-article__cta {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      padding: 1.75rem 2rem;
+    }
+  }
+
+  .blog-article__cta-text {
+    margin: 0;
+    font-size: 0.975rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .blog-article__cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+</style>

@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { NOINDEX_PATHS } from './src/data/site.ts';
@@ -7,6 +8,7 @@ const noindexSet = new Set(NOINDEX_PATHS);
 
 export default defineConfig({
   site: 'https://digital.worldcashbox.ru',
+  adapter: node({ mode: 'standalone' }),
   integrations: [
     sitemap({
       filter: (page) => {
@@ -48,6 +50,14 @@ export default defineConfig({
           changeOrigin: true,
         },
         '/api/contact': {
+          target: 'http://127.0.0.1:3100',
+          changeOrigin: true,
+        },
+        '/api/health': {
+          target: 'http://127.0.0.1:3100',
+          changeOrigin: true,
+        },
+        '/api/content': {
           target: 'http://127.0.0.1:3100',
           changeOrigin: true,
         },
