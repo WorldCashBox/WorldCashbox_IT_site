@@ -1,0 +1,21 @@
+---
+import type { TocItem } from '@/lib/blog-toc';
+
+interface Props {
+  items: readonly TocItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="article-toc__list" role="list">
+  {
+    items.map((item) => (
+      <li class:list={['article-toc__item', item.level === 3 && 'article-toc__item--child']}>
+        <a href={`#${item.id}`} class="article-toc__link" data-toc-link={item.id}>
+          {item.title}
+        </a>
+      </li>
+    ))
+  }
+</ul>

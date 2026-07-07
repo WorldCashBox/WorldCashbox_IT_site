@@ -4,14 +4,15 @@ export const prerender = false;
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import ArticleContent from '@/components/blog/ArticleContent.astro';
-import ArticleCover from '@/components/blog/ArticleCover.astro';
 import ArticleHeader from '@/components/blog/ArticleHeader.astro';
+import ArticleToc from '@/components/blog/ArticleToc.astro';
 import BlogNotFound from '@/components/blog/BlogNotFound.astro';
 import RelatedArticles from '@/components/blog/RelatedArticles.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { getArticleBySlugServer, getArticlesServer } from '@/lib/articles-server';
 import { ARTICLE_OG_SIZE, getArticleOgImagePath, getArticleOgImageUrl } from '@/lib/article-og';
 import { getRelatedArticles } from '@/lib/blog-related';
+import { buildArticleToc } from '@/lib/blog-toc';
 import { BLOG_COPY } from '@/data/blog-copy';
 import { SITE } from '@/data/site';
 import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
@@ -20,6 +21,7 @@ const { slug } = Astro.params;
 const article = slug ? await getArticleBySlugServer(slug) : null;
 const allArticles = article ? await getArticlesServer() : [];
 const relatedArticles = article ? getRelatedArticles(allArticles, article.slug, 3) : [];
+const tocItems = article ? buildArticleToc(article.sections) : [];
 const articleOgImagePath = article ? getArticleOgImagePath(article) : undefined;
 const articleOgImageUrl = article ? getArticleOgImageUrl(article) : '';
 
@@ -101,12 +103,12 @@ const schemaGraph =
       schema={{ '@graph': schemaGraph }}
     >
       <section class="section-padding blog-article">
-        <div class="container-page blog-article__container">
+        <div class="container-page blog-article__shell">
           <Breadcrumbs
             items={[
               { label: 'Главная', href: '/' },
               { label: 'Блог', href: '/blog' },
-              { label: article.title },
+              { label: BLOG_COPY.articleBreadcrumbLabel },
             ]}
           />
 
@@ -118,9 +120,16 @@ const schemaGraph =
             keywords={article.keywords}
           />
 
-          <div class="blog-article__main">
-            <ArticleCover src={articleOgImagePath} alt={article.title} />
-            <ArticleContent sections={article.sections} />
+          <div class="blog-article__columns">
+            <div class="blog-article__content">
+              <ArticleToc items={tocItems} variant="mobile" />
+              <ArticleContent sections={article.sections} tocItems={tocItems} />
+            </div>
+            {tocItems.length >= 2 && (
+              <aside class="blog-article__aside">
+                <ArticleToc items={tocItems} variant="desktop" />
+              </aside>
+            )}
           </div>
 
           {article.faq && article.faq.length > 0 && (
@@ -159,18 +168,55 @@ const schemaGraph =
     </Layout>
   )
 }
----
+
+<script>
+  import '@/scripts/article-toc.ts';
+</script>
 
 <style>
-  .blog-article__container {
-    max-width: 52rem;
+  .blog-article__shell {
     display: flex;
     flex-direction: column;
     gap: 2.5rem;
   }
 
-  .blog-article__main {
-    padding-bottom: 1rem;
+  .blog-article__columns {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .blog-article__columns {
+      grid-template-columns: minmax(0, 1fr) 15.5rem;
+      gap: 2.5rem 3rem;
+    }
+
+    .blog-article__columns:has(.blog-article__aside) {
+      grid-template-columns: minmax(0, 1fr) 16.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .blog-article__columns:has(.blog-article__aside) {
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: 2.5rem 4rem;
+    }
+  }
+
+  .blog-article__content {
+    min-width: 0;
+  }
+
+  .blog-article__aside {
+    display: none;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .blog-article__aside {
+      display: block;
+    }
   }
 
   .blog-article__faq {
@@ -195,9 +241,6 @@ const schemaGraph =
     gap: 1.25rem;
     margin: 0;
     padding: 1.5rem 1.75rem;
-    border-radius: 0.875rem;
-    border: 1px solid var(--card-border);
-    background: rgb(var(--accent-rgb) / 0.04);
   }
 
   @media (min-width: 640px) {

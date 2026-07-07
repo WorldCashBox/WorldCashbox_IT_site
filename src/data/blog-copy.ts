@@ -14,6 +14,8 @@ export const BLOG_COPY = {
 
   cardCta: 'Читать',
   articleBadgeDefault: 'Статья',
+  articleBreadcrumbLabel: 'Статья',
+  tocTitle: 'Содержание',
   backToBlog: 'Все статьи',
   homeLink: 'На главную',
 
