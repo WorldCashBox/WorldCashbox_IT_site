@@ -121,12 +121,12 @@ const schemaGraph =
               )}
             </header>
 
-            <div class="blog-article__body card-surface" data-reveal>
+            <div class="blog-article__body card-surface">
               <ArticleContent sections={article.sections} />
             </div>
 
             {article.faq && article.faq.length > 0 && (
-              <div class="blog-article__faq" data-reveal>
+              <div class="blog-article__faq">
                 <FaqBlock
                   items={article.faq}
                   title={BLOG_COPY.faqTitle}
@@ -144,7 +144,7 @@ const schemaGraph =
               {BLOG_COPY.backToBlog}
             </a>
 
-            <aside class="blog-article__cta card-surface" data-reveal>
+            <aside class="blog-article__cta card-surface">
               <p class="blog-article__cta-text">{BLOG_COPY.ctaText}</p>
               <a href="/#contact" class="btn-primary-glow blog-article__cta-btn">
                 {BLOG_COPY.ctaButton}
