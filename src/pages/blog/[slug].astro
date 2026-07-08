@@ -124,30 +124,30 @@ const schemaGraph =
             <div class="blog-article__content">
               <ArticleToc items={tocItems} variant="mobile" />
               <ArticleContent sections={article.sections} tocItems={tocItems} />
+
+              {article.faq && article.faq.length > 0 && (
+                <div class="blog-article__faq">
+                  <FaqBlock
+                    items={article.faq}
+                    title={BLOG_COPY.faqTitle}
+                    subtitle={BLOG_COPY.faqSubtitle}
+                    id="article-faq"
+                    contained
+                    reveal={false}
+                    contactHref="/#contact"
+                    contactLabel={BLOG_COPY.faqContact}
+                  />
+                </div>
+              )}
+
+              <RelatedArticles articles={relatedArticles} />
             </div>
             {tocItems.length >= 2 && (
-              <aside class="blog-article__aside">
+              <aside class="blog-article__aside" aria-label={BLOG_COPY.tocTitle}>
                 <ArticleToc items={tocItems} variant="desktop" />
               </aside>
             )}
           </div>
-
-          {article.faq && article.faq.length > 0 && (
-            <div class="blog-article__faq">
-              <FaqBlock
-                items={article.faq}
-                title={BLOG_COPY.faqTitle}
-                subtitle={BLOG_COPY.faqSubtitle}
-                id="article-faq"
-                contained
-                reveal={false}
-                contactHref="/#contact"
-                contactLabel={BLOG_COPY.faqContact}
-              />
-            </div>
-          )}
-
-          <RelatedArticles articles={relatedArticles} />
 
           <div class="blog-article__tail">
             <a href="/blog" class="btn-secondary blog-article__back inline-flex min-h-11 items-center gap-2">
@@ -205,12 +205,16 @@ const schemaGraph =
   }
 
   .blog-article__content {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
     min-width: 0;
   }
 
   .blog-article__aside {
     display: none;
     min-width: 0;
+    align-self: stretch;
   }
 
   @media (min-width: 1024px) {

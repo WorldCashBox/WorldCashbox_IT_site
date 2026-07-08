@@ -28,23 +28,29 @@ const { items, variant = 'mobile' } = Astro.props;
 
 {
   items.length >= 2 && variant === 'desktop' && (
-    <nav
-      class="article-toc__nav article-toc__nav--desktop hidden lg:block"
-      aria-label={BLOG_COPY.tocTitle}
-      data-article-toc
-    >
-      <p class="article-toc__label">{BLOG_COPY.tocTitle}</p>
-      <ArticleTocList items={items} />
-    </nav>
+    <div class="article-toc__sticky hidden lg:block">
+      <nav
+        class="article-toc__nav article-toc__nav--desktop"
+        aria-label={BLOG_COPY.tocTitle}
+        data-article-toc
+        data-article-toc-desktop
+      >
+        <p class="article-toc__label">{BLOG_COPY.tocTitle}</p>
+        <div class="article-toc__scroll">
+          <ArticleTocList items={items} />
+        </div>
+      </nav>
+    </div>
   )
 }
 
 <style>
   .article-toc__mobile {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
     border: 1px solid var(--card-border);
     border-radius: 0.75rem;
     background: rgb(var(--accent-rgb) / 0.03);
+    overflow: hidden;
   }
 
   .article-toc__mobile-toggle {
@@ -75,15 +81,31 @@ const { items, variant = 'mobile' } = Astro.props;
 
   .article-toc__nav--mobile {
     padding: 0 1rem 1rem;
+    overflow-x: hidden;
+  }
+
+  .article-toc__sticky {
+    position: sticky;
+    top: calc(var(--site-header-height) + 1rem);
+    z-index: 2;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .article-toc__nav--desktop {
-    position: sticky;
-    top: calc(var(--site-header-height) + 1.5rem);
-    max-height: calc(100vh - var(--site-header-height) - 2.5rem);
-    overflow-y: auto;
+    min-width: 0;
+    max-width: 100%;
     padding-left: 1rem;
     border-left: 1px dashed var(--card-border);
+    overflow: hidden;
+  }
+
+  .article-toc__scroll {
+    max-height: calc(100vh - var(--site-header-height) - 2.5rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
 
   .article-toc__label {
@@ -99,10 +121,13 @@ const { items, variant = 'mobile' } = Astro.props;
     margin: 0;
     padding: 0;
     list-style: none;
+    min-width: 0;
+    overflow-x: hidden;
   }
 
   :global(.article-toc__item) {
     margin: 0 0 0.35rem;
+    min-width: 0;
   }
 
   :global(.article-toc__item--child) {
@@ -111,14 +136,16 @@ const { items, variant = 'mobile' } = Astro.props;
 
   :global(.article-toc__link) {
     display: block;
-    padding: 0.3rem 0.5rem;
-    margin: 0 -0.5rem;
+    padding: 0.3rem 0.375rem;
+    margin: 0;
     border-radius: 0.375rem;
     font-size: 0.8125rem;
     line-height: 1.45;
     color: var(--color-text-muted);
     text-decoration: none;
     text-wrap: pretty;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     border-left: 2px solid transparent;
     transition:
       color 0.2s ease,
