@@ -8,6 +8,7 @@ import {
 import { AssistantAudio } from '@/scripts/assistant/audio';
 import type { AssistantAvatar } from '@/scripts/assistant/avatar';
 import { initAssistantShell } from '@/scripts/assistant/shell-animation';
+import { METRIKA_GOALS, reachMetrikaGoal } from '@/scripts/metrika';
 import { ASSISTANT } from '@/data/site';
 
 type MessageRole = 'assistant' | 'user';
@@ -105,6 +106,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   let chatAbort: AbortController | null = null;
   let speakEnd: (() => void) | null = null;
   let opened = false;
+  let assistantOpenTracked = false;
   let thinkingTimer: number | null = null;
   let previouslyFocused: HTMLElement | null = null;
 
@@ -369,6 +371,10 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   const openPanel = () => {
     if (opened || shellController.isAnimating()) return;
     opened = true;
+    if (!assistantOpenTracked) {
+      assistantOpenTracked = true;
+      reachMetrikaGoal(METRIKA_GOALS.ASSISTANT_OPEN);
+    }
     previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     syncPanelModal();
     document.body.classList.add('assistant-open');
@@ -424,6 +430,7 @@ export function initAssistantWidget(root: HTMLElement): () => void {
     messages = [...messages, { role: 'user', text: trimmed }];
     renderMessages(messages);
     persistMessages(messages);
+    reachMetrikaGoal(METRIKA_GOALS.ASSISTANT_MESSAGE, { length: trimmed.length });
 
     const historyForApi = buildHistoryForApi(messages.slice(0, -1));
 

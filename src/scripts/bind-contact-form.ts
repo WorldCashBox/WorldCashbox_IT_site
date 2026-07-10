@@ -1,4 +1,5 @@
 import { submitContactForm } from '@/scripts/contact-form';
+import { METRIKA_GOALS, reachMetrikaGoal } from '@/scripts/metrika';
 
 export interface BindContactFormOptions {
   formId: string;
@@ -254,6 +255,7 @@ export function bindContactForm(options: BindContactFormOptions) {
       }
       success?.classList.remove('hidden');
       success?.focus();
+      reachMetrikaGoal(METRIKA_GOALS.LEAD_FORM, { source: source ?? 'contact-form' });
     } catch (error) {
       const messageText =
         error instanceof Error && error.message === 'NOT_CONFIGURED'

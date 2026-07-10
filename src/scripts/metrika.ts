@@ -1,8 +1,52 @@
+import { SITE } from '@/data/site';
+
 declare global {
   interface Window {
     ym?: (...args: unknown[]) => void;
     __wcbMetrikaLoaded?: boolean;
   }
+}
+
+export const METRIKA_GOALS = {
+  LEAD_FORM: 'lead_form',
+  ASSISTANT_OPEN: 'assistant_open',
+  ASSISTANT_MESSAGE: 'assistant_message',
+  PHONE_CLICK: 'phone_click',
+} as const;
+
+export function getMetrikaCounterId(): number | null {
+  if (typeof document === 'undefined') return null;
+  const fromBanner = document.getElementById('cookie-banner')?.dataset.metrikaId;
+  const raw = fromBanner ?? SITE.metrikaId;
+  if (!raw || !/^\d+$/.test(String(raw))) return null;
+  return Number(raw);
+}
+
+export function reachMetrikaGoal(goal: string, params?: Record<string, unknown>): void {
+  const counterId = getMetrikaCounterId();
+  if (!counterId || typeof window === 'undefined') return;
+
+  const ym = window.ym;
+  if (typeof ym !== 'function') return;
+
+  ym(counterId, 'reachGoal', goal, params);
+}
+
+function bindPhoneClickGoals(): void {
+  if (typeof document === 'undefined') return;
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('a[href^="tel:"]');
+      if (!link) return;
+      reachMetrikaGoal(METRIKA_GOALS.PHONE_CLICK, {
+        href: link.getAttribute('href') ?? undefined,
+      });
+    },
+    true,
+  );
 }
 
 export function initYandexMetrika(metrikaId: string) {
@@ -41,6 +85,8 @@ export function initYandexMetrika(metrikaId: string) {
     accurateTrackBounce: true,
     trackLinks: true,
   });
+
+  bindPhoneClickGoals();
 }
 
 export const COOKIE_CONSENT_KEY = 'wcb-cookie-consent';
