@@ -32,9 +32,12 @@ export const SITE = {
   ],
   verification: {
     google: '5eeZsRhmTDmDc6mykfy1_OqiEuhL9ZYkQoAaaY9sYFs',
-    yandex: '866eb6bb8dbd04be',
+    /** Яндекс.Вебмастер: digital.worldcashbox.ru */
+    yandex: '383d797db1c95971',
+    /** Временно: подтверждение Яндекс Дистрибуции — удалить после verify */
+    yandexDistribution: '7wzom7p56bxcw21s',
   },
-  metrikaId: import.meta.env.PUBLIC_YANDEX_METRIKA_ID ?? '110156631',
+  metrikaId: import.meta.env.PUBLIC_YANDEX_METRIKA_ID ?? '110560112',
   ogImage: '/images/og-default.svg',
 } as const;
 
