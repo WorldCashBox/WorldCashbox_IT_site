@@ -31,7 +31,7 @@ export const SITE = {
     'https://www.worldcashboxvl.ru/',
   ],
   verification: {
-    google: '5eeZsRhmTDmDc6mykfy1_OqiEuhL9ZYkQoAaaY9sYFs',
+    google: 'KbUZ9IFmepzouQh6tDMFUzUGZaSRKkBRflDH5HqUMQY',
     /** Яндекс.Вебмастер: digital.worldcashbox.ru */
     yandex: '383d797db1c95971',
     /** Временно: подтверждение Яндекс Дистрибуции — удалить после verify */
