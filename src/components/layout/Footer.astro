@@ -1,5 +1,5 @@
 ---
-import { SITE, FOOTER_SECTIONS, FOOTER_LEGAL } from '@/data/site';
+import { SITE, FOOTER_SECTIONS, FOOTER_LEGAL, FOOTER_ECOSYSTEM } from '@/data/site';
 import Logo from '@/components/ui/Logo.astro';
 
 const year = new Date().getFullYear();
@@ -57,17 +57,17 @@ const year = new Date().getFullYear();
 
       <div>
         <h2 class="site-footer__heading">Экосистема</h2>
-        <p class="site-footer__muted text-sm leading-relaxed">
-          Другие продукты и сервисы автоматизации — на сайте{' '}
-          <a
-            href={SITE.parentBrand.url}
-            class="site-footer__accent"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {SITE.parentBrand.name}
-          </a>.
-        </p>
+        <ul class="site-footer__links">
+          {
+            FOOTER_ECOSYSTEM.map((link) => (
+              <li>
+                <a href={link.href} class="site-footer__link" target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
 

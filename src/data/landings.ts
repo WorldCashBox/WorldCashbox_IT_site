@@ -617,7 +617,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
       {
         question: 'Только iiko или весь контур общепита?',
         answer:
-          'Можем вести проект целиком: iiko, CRM, кассы и оборудование — во Владивостоке через worldcashboxvl.ru, по России удалённо и с выездом.',
+          'Можем вести проект целиком: iiko, CRM, кассы и оборудование — во Владивостоке через worldcashbox.ru, по России удалённо и с выездом.',
       },
       {
         question: 'Уже стоит iiko — можно донастроить?',
@@ -685,7 +685,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
       {
         question: 'Кассы и оборудование тоже делаете?',
         answer:
-          'Да — на сайте worldcashboxvl.ru каталог касс и POS. Здесь — интеграции, 1С, CRM и разработка связок.',
+          'Да — на сайте worldcashbox.ru каталог касс и POS. Здесь — интеграции, 1С, CRM и разработка связок.',
       },
     ],
     relatedSlugs: ['retail', '1c', 'integrations'],

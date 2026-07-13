@@ -19,16 +19,21 @@ export const SITE = {
     name: 'WorldCashBox',
     url: 'https://worldcashbox.ru/',
   },
-  /** Локальное направление: кассы, оборудование, маркировка во Владивостоке */
+  /** Кассы и оборудование — основной сайт */
   localBrand: {
-    name: 'WorldCashbox Владивосток',
-    url: 'https://www.worldcashboxvl.ru',
+    name: 'WorldCashbox — кассы и оборудование',
+    url: 'https://worldcashbox.ru/',
     email: 'vl@worldcashbox.ru',
     office: 'офис 308',
   },
+  /** EVOBOX — онлайн-кассы Эвотор */
+  evoboxBrand: {
+    name: 'EVOBOX',
+    url: 'https://evoboxvl.ru/',
+  },
   sameAs: [
     'https://worldcashbox.ru/',
-    'https://www.worldcashboxvl.ru/',
+    'https://evoboxvl.ru/',
   ],
   verification: {
     google: 'KbUZ9IFmepzouQh6tDMFUzUGZaSRKkBRflDH5HqUMQY',
@@ -110,6 +115,11 @@ export const MOBILE_MENU_SECONDARY = [
   { href: '/#faq', label: 'FAQ', icon: 'help' as const },
   { href: '/#steps', label: 'Этапы', icon: 'steps' as const },
   { href: '/#contact', label: 'Контакты', icon: 'contact' as const },
+] as const;
+
+export const FOOTER_ECOSYSTEM = [
+  { href: 'https://worldcashbox.ru/', label: 'Кассы и оборудование' },
+  { href: 'https://evoboxvl.ru/', label: 'EVOBOX — Эвотор' },
 ] as const;
 
 export const FOOTER_SECTIONS = [
