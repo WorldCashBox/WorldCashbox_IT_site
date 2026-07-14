@@ -1,13 +1,16 @@
 ---
 import { ASSISTANT, HERO_DIRECTIONS, PROOF_STATS, heroDirectionId } from '@/data/site';
 import { HERO_GUIDE } from '@/data/hero-guide';
+import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 import { ArrowRight } from '@lucide/astro';
 
 const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 ---
 
 <section class="hero-ledger section-padding relative overflow-hidden">
-  <div class="container-page relative z-[1]">
+  <MagneticBoxesBg />
+
+  <div class="container-page relative z-[2]">
     <div class="hero-ledger__grid">
       <div class="hero-ledger__pitch">
         <p class="hero-ledger__kicker">
@@ -155,6 +158,7 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 </section>
 
 <script>
+  import '@/scripts/magnetic-boxes.ts';
   import '@/scripts/hero-directions.ts';
   import '@/scripts/assistant/hero-assistant.ts';
 </script>
