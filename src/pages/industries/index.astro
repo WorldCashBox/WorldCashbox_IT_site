@@ -1,6 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import PageHero from '@/components/ui/PageHero.astro';
 import Contact from '@/components/sections/Contact.astro';
 import IndustriesHub from '@/components/landing/IndustriesHub.astro';
 import { SITE } from '@/data/site';
@@ -11,26 +11,15 @@ import { SITE } from '@/data/site';
   description="CRM и автоматизация для услуг, e-commerce, B2B, строительства, медицины, логистики, недвижимости, общепита и розницы по всей России."
   canonical={`${SITE.url}/industries`}
 >
-  <section class="landing-hero relative overflow-hidden">
-    <div class="container-page relative z-[1]">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Отрасли' }]} />
-
-      <h1 class="hero-title hero-title--hub mt-3">
-        Решения<br />
-        <span class="hero-title__accent">для вашего бизнеса</span>
-      </h1>
-      <p class="section-subtitle mt-6 max-w-3xl">
-        Подбираем CRM, интеграции и разработку под отрасль — от ресторана и магазина до онлайн-школы.
-        Опыт автоматизации более 10 лет, проекты по всей России.
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a href="#contact" class="btn-primary-glow min-w-[200px]">Обсудить задачу</a>
-        <a href="/projects/crm" class="btn-secondary min-w-[200px]">Смотреть кейсы</a>
-      </div>
-      <p class="mt-4 text-sm text-text-muted">Первая консультация бесплатно · ответим в рабочий день</p>
-    </div>
-  </section>
+  <PageHero
+    variant="hub"
+    breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Отрасли' }]}
+    kicker="Отрасли · CRM · автоматизация · по всей России"
+    title="Решения"
+    titleAccent="для вашего бизнеса"
+    lede="Подбираем CRM, интеграции и разработку под отрасль — от ресторана и магазина до онлайн-школы. Опыт автоматизации более 10 лет, проекты по всей России."
+    magnetic="subtle"
+  />
 
   <IndustriesHub />
 

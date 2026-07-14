@@ -1,0 +1,266 @@
+---
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import HeroMetrics from '@/components/ui/HeroMetrics.astro';
+import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
+import { SITE } from '@/data/site';
+import { Phone } from '@lucide/astro';
+
+interface Cta {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  variant?: 'hub' | 'landing' | 'minimal';
+  breadcrumbs: { label: string; href?: string }[];
+  kicker?: string;
+  title: string;
+  titleAccent?: string;
+  lede?: string;
+  primaryCta?: Cta | false;
+  secondaryCta?: Cta | false;
+  footnote?: string | false;
+  showMetrics?: boolean;
+  stepsHref?: string;
+  magnetic?: boolean | 'subtle';
+  showPhone?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'landing',
+  breadcrumbs,
+  kicker,
+  title,
+  titleAccent,
+  lede,
+  primaryCta = { href: '#contact', label: 'Обсудить задачу' },
+  secondaryCta = { href: '/projects/crm', label: 'Смотреть кейсы' },
+  footnote = 'Первая консультация бесплатно · ответим в рабочий день',
+  showMetrics = variant !== 'minimal',
+  stepsHref = '#steps',
+  magnetic = variant === 'hub' ? 'subtle' : false,
+  showPhone = variant === 'landing',
+  class: className = '',
+} = Astro.props;
+
+const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
+---
+
+<section class:list={['page-hero', `page-hero--${variant}`, className]}>
+  {
+    magnetic && (
+      <MagneticBoxesBg
+        class:list={['page-hero__magnetic', magnetic === 'subtle' && 'page-hero__magnetic--subtle']}
+      />
+    )
+  }
+
+  <div class="container-page page-hero__container">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <div class="page-hero__pitch">
+      {kicker && <p class="page-hero__kicker">{kicker}</p>}
+
+      <h1 class="page-hero__title hero-title hero-title--hub">
+        {
+          titleAccent ? (
+            <>
+              {title}
+              <br />
+              <span class="hero-title__accent">{titleAccent}</span>
+            </>
+          ) : (
+            title
+          )
+        }
+      </h1>
+
+      {lede && <p class="page-hero__lede">{lede}</p>}
+
+      <slot name="extra" />
+
+      {
+        showCtas && (
+          <div class="page-hero__ctas">
+            {primaryCta && (
+              <a href={primaryCta.href} class="btn-primary-glow min-w-[200px]">
+                {primaryCta.label}
+              </a>
+            )}
+            {secondaryCta && (
+              <a href={secondaryCta.href} class="btn-secondary min-w-[200px]">
+                {secondaryCta.label}
+              </a>
+            )}
+          </div>
+        )
+      }
+
+      {footnote && <p class="page-hero__footnote">{footnote}</p>}
+
+      {
+        showPhone && (
+          <p class="page-hero__phone lg:hidden">
+            <a href={`tel:${SITE.phone}`} class="page-hero__phone-link tabular-nums">
+              <Phone size={16} aria-hidden="true" />
+              {SITE.phoneDisplay}
+            </a>
+          </p>
+        )
+      }
+
+      {showMetrics && <HeroMetrics stepsHref={stepsHref} />}
+    </div>
+  </div>
+</section>
+
+{magnetic && (
+  <script>
+    import '@/scripts/magnetic-boxes.ts';
+  </script>
+)}
+
+<style>
+  .page-hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(1rem, 2vw, 1.5rem);
+    padding-bottom: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .page-hero--hub {
+    padding-bottom: clamp(2.25rem, 4.5vw, 3rem);
+  }
+
+  .page-hero--minimal {
+    padding-bottom: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .page-hero__container {
+    position: relative;
+    z-index: 2;
+  }
+
+  .page-hero__magnetic--subtle {
+    opacity: 0.42;
+  }
+
+  @media (max-width: 767px) {
+    .page-hero__magnetic--subtle {
+      opacity: 0.32;
+    }
+  }
+
+  .page-hero__pitch {
+    max-width: 40rem;
+    margin-top: 0.75rem;
+    text-align: left;
+  }
+
+  .page-hero--minimal .page-hero__pitch {
+    max-width: 42rem;
+    margin-top: 0.5rem;
+  }
+
+  .page-hero__kicker {
+    margin: 0 0 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  .page-hero__title {
+    margin: 0;
+  }
+
+  .page-hero--minimal .page-hero__title {
+    font-size: var(--text-display-md);
+  }
+
+  .page-hero__lede {
+    margin: 1.125rem 0 0;
+    max-width: 36rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .page-hero--minimal .page-hero__lede {
+    margin-top: 0.875rem;
+    font-size: 1rem;
+  }
+
+  .page-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    margin-top: 1.75rem;
+  }
+
+  .page-hero--landing .page-hero__ctas {
+    margin-top: 2rem;
+  }
+
+  .page-hero__footnote {
+    margin: 0.875rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .page-hero__phone {
+    margin: 0.75rem 0 0;
+  }
+
+  .page-hero__phone-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    margin-left: -0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-brand-600);
+    text-decoration: none;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .page-hero__phone-link {
+    color: var(--color-brand-400);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .page-hero__phone-link:hover {
+      color: var(--color-brand-700);
+      background: rgb(var(--accent-rgb) / 0.06);
+    }
+
+    html[data-theme='dark'] .page-hero__phone-link:hover {
+      color: var(--color-brand-300);
+    }
+  }
+
+  .page-hero__phone-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 1024px) {
+    .page-hero--hub .page-hero__title,
+    .page-hero--landing .page-hero__title {
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+    }
+
+    .page-hero--landing .page-hero__lede {
+      font-size: 1.125rem;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import PageHero from '@/components/ui/PageHero.astro';
 import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
 import crmProjects from '@/data/crm-projects.json';
 import { SITE } from '@/data/site';
@@ -11,21 +11,20 @@ import { SITE } from '@/data/site';
   description="Примеры внедрения CRM и автоматизации: Bitrix24, e-commerce, EdTech, строительство, салоны красоты. Интеграции и разработка."
   canonical={`${SITE.url}/projects/crm`}
 >
-  <section class="section-padding">
+  <PageHero
+    variant="minimal"
+    breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Кейсы CRM' }]}
+    title="Кейсы внедрения CRM"
+    lede="Настраиваем и дорабатываем CRM под задачи бизнеса — в основном Bitrix24, также другие платформы."
+    primaryCta={false}
+    secondaryCta={false}
+    footnote={false}
+    showMetrics={false}
+  />
+
+  <section class="section-padding relative overflow-hidden pt-0">
     <div class="container-page">
-      <Breadcrumbs
-        items={[
-          { label: 'Главная', href: '/' },
-          { label: 'Кейсы CRM' },
-        ]}
-      />
-
-      <h1 class="section-title-display">Кейсы внедрения CRM</h1>
-      <p class="section-subtitle">
-        Настраиваем и дорабатываем CRM под задачи бизнеса — в основном Bitrix24, также другие платформы.
-      </p>
-
-      <div class="mt-12 grid gap-6 sm:grid-cols-2">
+      <div class="grid gap-6 sm:grid-cols-2">
         {crmProjects.map((project) => <CaseSpotlightCard {...project} />)}
       </div>
 

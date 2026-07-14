@@ -1,6 +1,7 @@
 ---
-import { ASSISTANT, HERO_DIRECTIONS, PROOF_STATS, heroDirectionId } from '@/data/site';
+import { ASSISTANT, HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
 import { HERO_GUIDE } from '@/data/hero-guide';
+import HeroMetrics from '@/components/ui/HeroMetrics.astro';
 import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 import { ArrowRight } from '@lucide/astro';
 
@@ -34,24 +35,7 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
           Первая консультация бесплатно · ответим в рабочий день
         </p>
 
-        <div class="hero-ledger__metrics" aria-label="Показатели">
-          <ul class="hero-ledger__metrics-row">
-            {
-              PROOF_STATS.map((stat) => (
-                <li class="hero-ledger__metric">
-                  <span class="hero-ledger__metric-label">{stat.label}</span>
-                  <span class="hero-ledger__metric-value">{stat.value}</span>
-                </li>
-              ))
-            }
-          </ul>
-          <p class="hero-ledger__metrics-footer">
-            <a href="#steps" class="hero-ledger__metrics-link">
-              Как проходит внедрение
-              <ArrowRight size={14} stroke-width={2} aria-hidden="true" />
-            </a>
-          </p>
-        </div>
+        <HeroMetrics stepsHref="#steps" />
       </div>
 
       <div class="hero-ledger__panel" id="hero-guide-root" aria-labelledby="hero-guide-sr-title">
@@ -253,12 +237,12 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
       column-gap: 1.25rem;
     }
 
-    .hero-ledger__metrics {
+    .hero-ledger__pitch :global(.hero-metrics) {
       margin-top: 1.375rem;
       padding-top: 1.125rem;
     }
 
-    .hero-ledger__metric-value {
+    .hero-ledger__pitch :global(.hero-metrics__value) {
       font-size: 1.375rem;
     }
   }
@@ -700,81 +684,6 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     border-radius: 0.25rem;
   }
 
-  .hero-ledger__metrics {
-    width: 100%;
-    max-width: 36rem;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--card-border);
-  }
-
-  .hero-ledger__metrics-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .hero-ledger__metric {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  .hero-ledger__metric:not(:first-child) {
-    padding-left: 1rem;
-    border-left: 1px solid var(--card-border);
-  }
-
-  .hero-ledger__metric-label {
-    display: block;
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--color-text-muted);
-    text-wrap: balance;
-  }
-
-  .hero-ledger__metric-value {
-    display: block;
-    margin: 0.125rem 0 0;
-    font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--color-text-primary);
-  }
-
-  .hero-ledger__metrics-footer {
-    margin: 0.75rem 0 0;
-  }
-
-  .hero-ledger__metrics-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 44px;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-brand-600);
-    text-decoration: none;
-  }
-
-  .hero-ledger__metrics-link:hover {
-    text-decoration: underline;
-  }
-
-  .hero-ledger__metrics-link:focus-visible {
-    outline: 2px solid var(--color-brand-500);
-    outline-offset: 2px;
-    border-radius: 0.25rem;
-  }
-
   @media (max-width: 767px) {
     .hero-ledger__panel {
       padding: 1rem;
@@ -787,22 +696,6 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 
     .direction-chip--ledger .direction-chip__hint {
       font-size: 0.75rem;
-    }
-
-    .hero-ledger__metrics-row {
-      gap: 0.5rem 0.625rem;
-    }
-
-    .hero-ledger__metric:not(:first-child) {
-      padding-left: 0.625rem;
-    }
-
-    .hero-ledger__metric-label {
-      font-size: 0.6875rem;
-    }
-
-    .hero-ledger__metric-value {
-      font-size: 1.0625rem;
     }
   }
 
@@ -851,10 +744,6 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   }
 
   html[data-theme='dark'] .hero-ledger__chip-link {
-    color: var(--color-brand-300);
-  }
-
-  html[data-theme='dark'] .hero-ledger__metrics-link {
     color: var(--color-brand-300);
   }
 

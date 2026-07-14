@@ -1,6 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import PageHero from '@/components/ui/PageHero.astro';
 import Contact from '@/components/sections/Contact.astro';
 import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
 import TryAssistantTriggers from '@/components/try/TryAssistantTriggers.astro';
@@ -23,21 +23,18 @@ const sampleQuestions = [
   description="Спросите Александру о CRM и автоматизации, посмотрите кейсы с метриками и оставьте заявку на демо Bitrix24 — WorldCashbox."
   canonical={`${SITE.url}/try`}
 >
-  <section class="landing-hero relative overflow-hidden">
-    <div class="container-page relative z-[1]">
-      <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Попробовать' }]} />
-
-      <p class="section-eyebrow mt-3">Без обязательств</p>
-      <h1 class="hero-title hero-title--hub mt-2">
-        Попробуйте<br />
-        <span class="hero-title__accent">до заявки</span>
-      </h1>
-      <p class="section-subtitle mt-6 max-w-3xl">
-        Задайте вопрос {ASSISTANT.nameDative}, посмотрите реальные кейсы с цифрами или оставьте контакт —
-        менеджер покажет демо CRM под вашу задачу.
-      </p>
-    </div>
-  </section>
+  <PageHero
+    variant="minimal"
+    breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Попробовать' }]}
+    kicker="Без обязательств"
+    title="Попробуйте"
+    titleAccent="до заявки"
+    lede={`Задайте вопрос ${ASSISTANT.nameDative}, посмотрите реальные кейсы с цифрами или оставьте контакт — менеджер покажет демо CRM под вашу задачу.`}
+    primaryCta={false}
+    secondaryCta={false}
+    footnote={false}
+    showMetrics={false}
+  />
 
   <section class="section-padding relative overflow-hidden pt-0">
     <div class="container-page relative z-[1]">
