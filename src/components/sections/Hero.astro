@@ -165,6 +165,20 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     padding-bottom: clamp(1.25rem, 2vw, 1.75rem);
   }
 
+  @media (min-width: 1024px) {
+    .hero-ledger.section-padding {
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - var(--site-header-height));
+      padding-top: clamp(2rem, 3.5vh, 3rem);
+      padding-bottom: clamp(2rem, 3.5vh, 3rem);
+    }
+
+    .hero-ledger.section-padding > .container-page {
+      width: 100%;
+    }
+  }
+
   .hero-ledger__grid {
     display: grid;
     gap: 2.5rem;
@@ -174,44 +188,48 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   @media (min-width: 1024px) {
     .hero-ledger__grid {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 2rem 2.5rem;
+      gap: 2.5rem 3rem;
       align-items: center;
     }
 
     .hero-ledger__pitch :global(.hero-title--home) {
-      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-size: clamp(2.125rem, 3.5vw, 3rem);
+    }
+
+    .hero-ledger__kicker {
+      margin-bottom: 1.125rem;
     }
 
     .hero-ledger__lede {
-      margin-top: 0.875rem;
-      font-size: 1.0625rem;
+      margin-top: 1.125rem;
+      font-size: 1.125rem;
     }
 
     .hero-ledger__ctas {
-      margin-top: 1.25rem;
+      margin-top: 1.75rem;
     }
 
     .hero-ledger__footnote {
-      margin-top: 0.625rem;
+      margin-top: 0.875rem;
     }
 
     .hero-ledger__panel {
-      gap: 0.75rem;
-      padding: 0.875rem 1rem;
+      gap: 1rem;
+      padding: 1.125rem 1.25rem;
     }
 
     .hero-ledger__consultant {
-      padding-bottom: 0.625rem;
-      gap: 0.625rem;
+      padding-bottom: 0.875rem;
+      gap: 0.75rem;
     }
 
     .hero-ledger__avatar-wrap {
-      width: 3.75rem;
-      height: 4.75rem;
+      width: 4.25rem;
+      height: 5.375rem;
     }
 
     .hero-ledger__bubble {
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -219,8 +237,8 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     }
 
     .direction-chip--ledger {
-      padding: 0.35rem 0.25rem;
-      min-height: 36px;
+      padding: 0.4375rem 0.25rem;
+      min-height: 40px;
     }
 
     .direction-chip--ledger .direction-chip__hint {
@@ -232,7 +250,12 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     }
 
     .hero-ledger__metrics {
-      margin-top: 1rem;
+      margin-top: 1.375rem;
+      padding-top: 1.125rem;
+    }
+
+    .hero-ledger__metric-value {
+      font-size: 1.375rem;
     }
   }
 
