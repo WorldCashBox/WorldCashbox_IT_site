@@ -1,7 +1,6 @@
 import {
   HERO_GUIDE,
   HERO_DIRECTIONS_EVENTS,
-  heroGuideChipLinkLabel,
   type HeroDirectionsConsultDetail,
 } from '@/data/hero-guide';
 
@@ -33,17 +32,7 @@ export function initHeroDirectionsConsult(root: HTMLElement): () => void {
     bubble.textContent = `${detail.label} — ${detail.hint}`;
     bubble.classList.add('is-visible');
     avatarWrap?.setAttribute('data-speaking', 'true');
-
-    if (chipLink) {
-      chipLink.href = detail.href;
-      chipLink.textContent = heroGuideChipLinkLabel(detail.label);
-      chipLink.setAttribute(
-        'aria-label',
-        `${detail.label}. ${HERO_GUIDE.navHint}`,
-      );
-      chipLink.removeAttribute('hidden');
-      chipLink.removeAttribute('tabindex');
-    }
+    hideChipLink();
   };
 
   const onConsultClear = () => {
