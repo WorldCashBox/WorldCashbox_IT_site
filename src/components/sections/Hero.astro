@@ -2,303 +2,215 @@
 import { ASSISTANT, HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
 import { HERO_GUIDE } from '@/data/hero-guide';
 import ProofStats from '@/components/ui/ProofStats.astro';
-import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
 
 const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
-const featuredSet = new Set<string>(HERO_GUIDE.featuredChips);
-const featuredDirections = HERO_DIRECTIONS.filter((item) =>
-  featuredSet.has(heroDirectionId(item.href)),
-);
-const secondaryDirections = HERO_DIRECTIONS.filter(
-  (item) => !featuredSet.has(heroDirectionId(item.href)),
-);
 ---
 
-<section class="section-padding relative overflow-hidden text-center">
-  <MagneticBoxesBg />
+<section class="hero-ledger section-padding relative overflow-hidden">
+  <div class="container-page relative z-[1]">
+    <div class="hero-ledger__grid">
+      <div class="hero-ledger__pitch">
+        <p class="hero-ledger__kicker">
+          Разработка · CRM · интеграции · по всей России
+        </p>
 
-  <div class="container-page relative z-[2]">
-    <p class="section-eyebrow mx-auto mb-5">
-      Разработка · CRM · интеграции · по всей России
-    </p>
+        <h1 class="hero-title hero-title--home">
+          Разрабатываем и внедряем<br />
+          <span class="hero-title__accent">цифровые решения для бизнеса</span>
+        </h1>
 
-    <h1 class="hero-title hero-title--center hero-title--home">
-      Разрабатываем и внедряем<br />
-      <span class="hero-title__accent">цифровые решения для бизнеса</span>
-    </h1>
+        <p class="hero-ledger__lede text-pretty text-lg text-text-secondary md:text-xl">
+          CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ и интеграции — делаем сами и внедряем под ключ. По всей России, офис во Владивостоке.
+        </p>
 
-    <p class="mx-auto mt-6 max-w-2xl text-pretty text-lg text-text-secondary md:text-xl">
-      CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ и интеграции — делаем сами и внедряем под ключ. По всей России, офис во Владивостоке.
-    </p>
+        <div class="hero-ledger__ctas">
+          <a href="#lead" class="btn-primary-glow min-w-[200px]">Обсудить задачу</a>
+          <a href="/projects/crm" class="btn-secondary min-w-[200px]">Смотреть кейсы</a>
+        </div>
+        <p class="hero-ledger__footnote text-sm text-text-muted">
+          Первая консультация бесплатно · ответим в рабочий день
+        </p>
+      </div>
 
-    <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-      <a href="#lead" class="btn-primary-glow min-w-[220px]">Обсудить задачу</a>
-      <a href="/projects/crm" class="btn-secondary min-w-[220px]">Смотреть кейсы</a>
-    </div>
-    <p class="mx-auto mt-4 max-w-md text-sm text-text-muted">
-      Первая консультация бесплатно · ответим в рабочий день
-    </p>
+      <div class="hero-ledger__panel" id="hero-guide-root" aria-labelledby="hero-guide-sr-title">
+        <p id="hero-guide-sr-title" class="sr-only">Что вас интересует?</p>
 
-    <div class="hero-guide-block mx-auto mt-10 w-full" id="hero-guide-root" aria-labelledby="hero-guide-sr-title">
-      <p id="hero-guide-sr-title" class="sr-only">Что вас интересует?</p>
-      <div class="hero-guide-block__inner">
-          <aside
-            class="hero-guide-command"
-            aria-label={`${ASSISTANT.eyebrow} ${ASSISTANT.name}`}
+        <aside class="hero-ledger__consultant" aria-label={`${ASSISTANT.eyebrow} ${ASSISTANT.name}`}>
+          <div
+            class="hero-ledger__avatar-wrap"
+            id="hero-guide-avatar-wrap"
+            data-hero-beam-anchor
+            tabindex="0"
+            role="img"
+            aria-label={`${ASSISTANT.name}, AI-консультант. Потяните мышью, чтобы повернуть`}
           >
-            <div
-              class="hero-guide-consultant__avatar-wrap"
-              id="hero-guide-avatar-wrap"
-              data-hero-beam-anchor
-              title="Потяните, чтобы повернуть"
-            >
-              <div class="hero-guide-consultant__avatar-glow" aria-hidden="true"></div>
-              <div class="hero-guide-consultant__avatar-fallback" aria-hidden="true">
-                <span class="hero-guide-consultant__avatar-ring"></span>
-                <span class="hero-guide-consultant__avatar-initial">А</span>
-              </div>
-              <canvas
-                id="hero-guide-avatar-canvas"
-                class="hero-guide-consultant__avatar-canvas"
-                aria-hidden="true"
-              ></canvas>
+            <div class="hero-ledger__avatar-fallback" aria-hidden="true">
+              <span class="hero-ledger__avatar-initial">А</span>
             </div>
-            <div class="hero-guide-consultant__copy">
-              <p class="hero-guide-command__identity">
-                <span class="hero-guide-consultant__eyebrow">{ASSISTANT.eyebrow}</span>
-                <span class="hero-guide-consultant__name">{ASSISTANT.name}</span>
-              </p>
-              <p id="hero-guide-bubble" class="hero-guide-consultant__bubble is-visible" aria-live="polite">
-                {HERO_GUIDE.idleLine}
-              </p>
-              <div class="hero-guide-consultant__actions">
-                <a id="hero-guide-chip-link" class="hero-guide-consultant__chip-link" hidden tabindex="-1">
-                  {HERO_GUIDE.chipLinkLabel}
-                </a>
-                <a id="hero-guide-cta" class="hero-guide-consultant__cta btn-primary" href="#lead" hidden>
-                  Обсудить задачу
-                </a>
-                <p id="hero-guide-cta-note" class="hero-guide-consultant__cta-note" hidden></p>
-              </div>
+            <canvas
+              id="hero-guide-avatar-canvas"
+              class="hero-ledger__avatar-canvas"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+
+          <div class="hero-ledger__consultant-copy">
+            <p class="hero-ledger__consultant-id">
+              <span class="hero-ledger__consultant-role">{ASSISTANT.eyebrow}</span>
+              <span class="hero-ledger__consultant-name">{ASSISTANT.name}</span>
+              <span class="hero-ledger__consultant-badge">AI</span>
+            </p>
+            <p id="hero-guide-bubble" class="hero-ledger__bubble is-visible" aria-live="polite">
+              {HERO_GUIDE.idleLine}
+            </p>
+            <div class="hero-ledger__consultant-actions">
+              <a id="hero-guide-chip-link" class="hero-ledger__chip-link" hidden tabindex="-1">
+                {HERO_GUIDE.chipLinkLabel}
+              </a>
+              <a id="hero-guide-cta" class="hero-ledger__cta btn-primary" href="#lead" hidden>
+                Обсудить задачу
+              </a>
+              <p id="hero-guide-cta-note" class="hero-ledger__cta-note" hidden></p>
             </div>
-          </aside>
+          </div>
+        </aside>
 
         <nav
-          class="directions-nav hero-guide-directions"
+          class="directions-nav hero-ledger__nav"
           data-hero-directions
           aria-label="Направления работы"
         >
           <p id="hero-guide-nav-hint" class="sr-only">{HERO_GUIDE.navHint}</p>
-            <ul class="hero-guide-bento">
-              {
-                featuredDirections.map((item, index) => {
-                  const chipId = heroDirectionId(item.href);
-                  return (
-                    <li class="list-none" style={`--chip-index: ${index}`}>
-                      <a
-                        href={item.href}
-                        class="direction-chip direction-chip--featured"
-                        data-direction={chipId}
-                        data-hint={item.hint}
-                        aria-describedby="hero-guide-nav-hint"
-                      >
-                        <span class="direction-chip__label">{item.label}</span>
-                        <span class="direction-chip__desc">{item.hint}</span>
-                      </a>
-                    </li>
-                  );
-                })
-              }
-            </ul>
-
-            <ul class="directions-nav__list directions-nav__list--secondary">
-              {
-                secondaryDirections.map((item, index) => {
-                  const chipId = heroDirectionId(item.href);
-                  const hideOnMobile = mobileHiddenChips.has(chipId);
-                  return (
-                    <li
-                      class:list={['list-none', hideOnMobile && 'direction-chip-item--desktop']}
-                      style={`--chip-index: ${index + featuredDirections.length}`}
+          <p class="hero-ledger__nav-label" aria-hidden="true">Направления</p>
+          <ul class="hero-ledger__list">
+            {
+              HERO_DIRECTIONS.map((item, index) => {
+                const chipId = heroDirectionId(item.href);
+                const hideOnMobile = mobileHiddenChips.has(chipId);
+                return (
+                  <li
+                    class:list={['list-none', hideOnMobile && 'hero-ledger__item--desktop']}
+                    style={`--chip-index: ${index}`}
+                  >
+                    <a
+                      href={item.href}
+                      class="direction-chip direction-chip--ledger"
+                      data-direction={chipId}
+                      data-hint={item.hint}
+                      aria-describedby="hero-guide-nav-hint"
                     >
-                      <a
-                        href={item.href}
-                        class="direction-chip direction-chip--compact"
-                        data-direction={chipId}
-                        data-hint={item.hint}
-                        aria-describedby={`hero-guide-nav-hint direction-hint-${index + featuredDirections.length}`}
-                      >
-                        <span class="direction-chip__label">{item.label}</span>
-                        <span
-                          id={`direction-hint-${index + featuredDirections.length}`}
-                          class="sr-only">{item.hint}</span
-                        >
-                      </a>
-                    </li>
-                  );
-                })
-              }
-              <li class="list-none direction-chip-item--mobile">
-                <a href="/services" class="direction-chip direction-chip--compact direction-chip--more">
-                  Ещё услуги
-                </a>
-              </li>
-            </ul>
+                      <span class="direction-chip__label">{item.label}</span>
+                      <span class="direction-chip__hint" aria-hidden="true">{item.hint}</span>
+                    </a>
+                  </li>
+                );
+              })
+            }
+            <li class="list-none hero-ledger__item--mobile">
+              <a href="/services" class="direction-chip direction-chip--ledger direction-chip--more">
+                <span class="direction-chip__label">Все услуги</span>
+                <span class="direction-chip__hint">Полный каталог направлений</span>
+              </a>
+            </li>
+          </ul>
         </nav>
       </div>
     </div>
 
-    <ProofStats showStepsLink class="mt-10" />
+    <ProofStats showStepsLink class="hero-ledger__proof" />
   </div>
 </section>
 
 <script>
-  import '@/scripts/magnetic-boxes.ts';
   import '@/scripts/hero-directions.ts';
   import '@/scripts/assistant/hero-assistant.ts';
 </script>
 
 <style>
-  .hero-guide-block {
-    position: relative;
-    z-index: 3;
+  .hero-ledger__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-ledger__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 3rem 3.5rem;
+    }
+  }
+
+  .hero-ledger__pitch {
+    text-align: left;
     max-width: 40rem;
   }
 
-  .hero-guide-block__inner {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
-    min-width: 0;
-    overflow-x: clip;
-    overflow-y: visible;
-    padding: 1rem 1.125rem 0.875rem;
-    border-radius: 1.25rem;
-    border: 1px solid var(--card-border);
-    background: color-mix(in srgb, var(--card-bg) 94%, transparent);
-    box-shadow: var(--shadow-card);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+  .hero-ledger__kicker {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
   }
 
-  .hero-guide-command {
+  .hero-ledger__lede {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+  }
+
+  .hero-ledger__ctas {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    margin-top: 2rem;
+  }
+
+  .hero-ledger__footnote {
+    margin: 1rem 0 0;
+  }
+
+  .hero-ledger__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 1.125rem 1.25rem;
+    border-radius: 1rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+  }
+
+  .hero-ledger__consultant {
+    display: flex;
     align-items: flex-start;
     gap: 0.875rem;
-    width: 100%;
     min-width: 0;
-    text-align: left;
-    padding-bottom: 0.75rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--card-border);
   }
 
-  .hero-guide-consultant__copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-    flex: 1;
-    min-width: 0;
-    padding-top: 0.15rem;
-  }
-
-  .hero-guide-command__identity {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.5rem;
-    margin: 0;
-  }
-
-  .hero-guide-consultant__actions {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .hero-guide-consultant__actions:not(:has(:not([hidden]))) {
-    display: none;
-  }
-
-  .hero-guide-directions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    min-width: 0;
-    padding: 0.75rem;
-    border-radius: 0.875rem;
-    border: 1px solid var(--card-border);
-    background: rgb(var(--accent-rgb) / 0.035);
-  }
-
-  /* B — bento CRM + Bitrix24 */
-  .hero-guide-bento {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .hero-guide-bento > li {
-    display: flex;
-    min-width: 0;
-  }
-
-  .directions-nav__list--secondary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .directions-nav__list--secondary > li {
-    display: flex;
-    min-width: 0;
-    list-style: none;
-  }
-
-  .hero-guide-block--guiding .hero-guide-directions {
+  .hero-ledger__avatar-wrap {
     position: relative;
-    z-index: 2;
-  }
-
-  .hero-guide-consultant__avatar-wrap {
-    position: relative;
-    width: 5.5rem;
-    height: 7rem;
-    overflow: hidden;
-    border-radius: 0.875rem;
-    border: 1px solid rgb(var(--accent-rgb) / 0.2);
-    background: linear-gradient(180deg, var(--color-brand-50), var(--color-brand-100));
-    box-shadow:
-      0 0 0 1px rgb(var(--accent-rgb) / 0.06) inset,
-      0 6px 18px rgb(var(--accent-rgb) / 0.1);
-    cursor: grab;
+    width: 4.75rem;
+    height: 6rem;
     flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--card-border);
+    background: var(--color-surface-900);
+    cursor: grab;
   }
 
-  .hero-guide-consultant__avatar-wrap[data-speaking='true'] {
-    box-shadow:
-      0 0 0 1px rgb(var(--accent-rgb) / 0.35),
-      0 0 28px rgb(var(--accent-rgb) / 0.22);
+  .hero-ledger__avatar-wrap[data-speaking='true'] {
+    border-color: color-mix(in srgb, var(--color-brand-500) 45%, var(--card-border));
   }
 
-  .hero-guide-consultant__avatar-glow {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 18%, rgb(var(--accent-rgb) / 0.2), transparent 58%);
-    pointer-events: none;
+  .hero-ledger__avatar-wrap:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
   }
 
-  .hero-guide-consultant__avatar-fallback {
+  .hero-ledger__avatar-fallback {
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -306,42 +218,31 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     align-items: center;
     justify-content: center;
     pointer-events: none;
+    background: linear-gradient(180deg, var(--color-brand-50), var(--color-brand-100));
   }
 
-  .hero-guide-consultant__avatar-ring {
-    position: absolute;
-    width: 5.5rem;
-    height: 5.5rem;
-    border-radius: 999px;
-    border: 1px solid rgb(var(--accent-rgb) / 0.22);
-    background: radial-gradient(circle at 50% 35%, rgb(var(--accent-rgb) / 0.18), transparent 68%);
-  }
-
-  .hero-guide-consultant__avatar-initial {
-    position: relative;
-    z-index: 1;
+  .hero-ledger__avatar-initial {
     font-family: var(--font-display);
-    font-size: 2.25rem;
+    font-size: 2rem;
     font-weight: 700;
-    line-height: 1;
-    color: rgb(var(--accent-strong-rgb));
+    color: var(--color-brand-700);
   }
 
-  .hero-guide-consultant__avatar-wrap[data-avatar-ready] .hero-guide-consultant__avatar-fallback {
+  .hero-ledger__avatar-wrap[data-avatar-ready] .hero-ledger__avatar-fallback {
     opacity: 0;
     visibility: hidden;
   }
 
-  .hero-guide-consultant__avatar-wrap[data-avatar-fallback] .hero-guide-consultant__avatar-fallback {
+  .hero-ledger__avatar-wrap[data-avatar-fallback] .hero-ledger__avatar-fallback {
     opacity: 1;
     visibility: visible;
   }
 
-  .hero-guide-consultant__avatar-wrap[data-avatar-fallback] .hero-guide-consultant__avatar-canvas {
+  .hero-ledger__avatar-wrap[data-avatar-fallback] .hero-ledger__avatar-canvas {
     display: none;
   }
 
-  .hero-guide-consultant__avatar-canvas {
+  .hero-ledger__avatar-canvas {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -349,599 +250,350 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
     display: block;
   }
 
-  .hero-guide-consultant__avatar-wrap[data-loading]::after {
+  .hero-ledger__avatar-wrap[data-loading]::after {
     content: '';
     position: absolute;
-    inset: auto 50% 0.75rem;
+    inset: auto 50% 0.625rem;
     z-index: 2;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-left: -0.625rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-left: -0.5625rem;
     border: 2px solid rgb(var(--accent-rgb) / 0.25);
     border-top-color: rgb(var(--accent-rgb) / 0.85);
     border-radius: 50%;
-    animation: hero-guide-spin 0.8s linear infinite;
+    animation: hero-ledger-spin 0.8s linear infinite;
   }
 
-  @keyframes hero-guide-spin {
+  @keyframes hero-ledger-spin {
     to {
       transform: rotate(360deg);
     }
   }
 
-  .hero-guide-consultant__eyebrow {
+  .hero-ledger__consultant-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .hero-ledger__consultant-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
     margin: 0;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  }
+
+  .hero-ledger__consultant-role {
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--color-text-muted);
   }
 
-  .hero-guide-consultant__name {
-    margin: 0;
+  .hero-ledger__consultant-name {
     font-size: 0.9375rem;
     font-weight: 700;
     color: var(--color-text-primary);
   }
 
-  .hero-guide-consultant__name::before {
-    content: '·';
-    margin-inline: 0.125rem 0.375rem;
-    font-weight: 400;
-    color: var(--color-text-muted);
+  .hero-ledger__consultant-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.25rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-brand-700);
+    background: rgb(var(--accent-rgb) / 0.1);
+    border: 1px solid rgb(var(--accent-rgb) / 0.18);
   }
 
-  .hero-guide-consultant__bubble {
-    margin: 0.375rem 0 0;
-    padding: 0.5rem 0.625rem;
-    border-radius: 0.75rem;
+  .hero-ledger__bubble {
+    margin: 0.25rem 0 0;
     font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.45;
+    color: var(--color-text-secondary);
     text-wrap: pretty;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    color: var(--color-text-primary);
-    background: color-mix(in srgb, var(--card-bg) 92%, rgb(var(--accent-rgb) / 0.06));
-    border: 1px solid var(--card-border);
-    box-shadow: 0 1px 0 rgb(var(--accent-rgb) / 0.04);
     opacity: 0;
     transform: translateY(4px);
     transition:
       opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
       transform 0.35s cubic-bezier(0.2, 0, 0, 1);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-    overflow: hidden;
-    max-width: 100%;
   }
 
-  .hero-guide-consultant__bubble.is-visible {
+  .hero-ledger__bubble.is-visible {
     opacity: 1;
     transform: none;
   }
 
-  .hero-guide-consultant__chip-link {
+  .hero-ledger__consultant-actions:not(:has(:not([hidden]))) {
+    display: none;
+  }
+
+  .hero-ledger__consultant-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    margin-top: 0.125rem;
+  }
+
+  .hero-ledger__chip-link {
     display: inline-flex;
     align-items: center;
-    margin-top: 0;
+    min-height: 2.75rem;
     font-size: 0.75rem;
     font-weight: 600;
     text-decoration: none;
     color: var(--color-brand-600);
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-      opacity 0.25s ease,
-      transform 0.25s ease,
-      color 0.15s ease;
   }
 
-  .hero-guide-consultant__chip-link:not([hidden]) {
+  .hero-ledger__chip-link:not([hidden]) {
+    display: inline-flex;
+  }
+
+  .hero-ledger__chip-link[hidden],
+  .hero-ledger__cta[hidden],
+  .hero-ledger__cta-note[hidden] {
+    display: none;
+  }
+
+  .hero-ledger__cta {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .hero-ledger__cta-note {
+    margin: 0;
+    font-size: 0.6875rem;
+    color: var(--color-text-muted);
+  }
+
+  .hero-ledger__nav-label {
+    margin: 0 0 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-text-secondary);
+  }
+
+  .hero-ledger__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-ledger__item--desktop {
+    display: none;
+  }
+
+  .hero-ledger__item--mobile {
+    display: list-item;
+  }
+
+  @media (min-width: 768px) {
+    .hero-ledger__item--desktop {
+      display: list-item;
+    }
+
+    .hero-ledger__item--mobile {
+      display: none;
+    }
+  }
+
+  .direction-chip--ledger {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr) auto;
+    gap: 0.5rem 0.75rem;
+    align-items: baseline;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.6875rem 0;
+    border: none;
+    border-bottom: 1px solid var(--card-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.4s cubic-bezier(0.2, 0, 0, 1),
+      transform 0.4s cubic-bezier(0.2, 0, 0, 1),
+      color 0.15s ease,
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+    transition-delay: calc(80ms + var(--chip-index, 0) * 50ms);
+  }
+
+  .hero-ledger__list > li:last-child .direction-chip--ledger {
+    border-bottom: none;
+  }
+
+  .direction-chip--ledger .direction-chip__label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--color-brand-700);
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: unset;
+  }
+
+  .direction-chip--ledger .direction-chip__hint {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .direction-chip--ledger::after {
+    content: '→';
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+
+  .directions-nav--visible .direction-chip--ledger {
     opacity: 1;
     transform: none;
   }
 
-  .hero-guide-consultant__chip-link:hover {
-    color: var(--color-brand-700);
-    text-decoration: underline;
+  .direction-chip--ledger:hover {
+    background: rgb(var(--accent-rgb) / 0.04);
+    color: var(--color-text-primary);
+    transform: none;
   }
 
-  .hero-guide-consultant__chip-link:focus-visible {
+  .direction-chip--ledger:hover::after {
+    color: var(--color-brand-600);
+    transform: translateX(2px);
+  }
+
+  .direction-chip--ledger:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
     border-radius: 0.25rem;
   }
 
-  .hero-guide-consultant__chip-link[hidden] {
-    display: none;
-  }
-
-  .hero-guide-consultant__cta {
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 0.625rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .hero-guide-consultant__cta.is-visible {
-    opacity: 1;
+  .direction-chip--spotlight,
+  .direction-chip--selected {
+    background: rgb(var(--accent-rgb) / 0.08);
+    border-bottom-color: rgb(var(--accent-rgb) / 0.22);
+    box-shadow: inset 3px 0 0 var(--color-brand-500);
     transform: none;
   }
 
-  .hero-guide-consultant__cta[hidden] {
-    display: none;
+  .direction-chip--spotlight .direction-chip__label,
+  .direction-chip--selected .direction-chip__label {
+    color: var(--color-brand-800);
   }
 
-  .hero-guide-consultant__cta:focus-visible {
-    outline: 2px solid var(--color-brand-500);
-    outline-offset: 2px;
+  .directions-nav--guided:has(.direction-chip--spotlight) .direction-chip--ledger:not(.direction-chip--spotlight) {
+    opacity: 0.5;
   }
 
-  .hero-guide-consultant__cta-note {
-    margin: 0;
-    font-size: 0.6875rem;
-    line-height: 1.35;
-    color: var(--color-text-muted);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  .hero-guide-consultant__cta-note.is-visible {
-    opacity: 1;
-  }
-
-  .hero-guide-consultant__cta-note[hidden] {
-    display: none;
-  }
-
-  .direction-chip-item--desktop {
-    display: none;
-  }
-
-  .direction-chip-item--mobile {
-    display: list-item;
+  .direction-chip--more .direction-chip__label {
+    color: var(--color-text-secondary);
+    font-weight: 600;
   }
 
   .direction-chip--more {
-    color: var(--color-text-secondary);
-    background: transparent;
     border-style: dashed;
-    box-shadow: none;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    border-bottom: 1px dashed var(--card-border);
   }
 
-  .direction-chip--more:hover {
-    color: var(--color-brand-700);
-    background: rgb(var(--accent-rgb) / 0.06);
+  .hero-ledger__proof {
+    margin-top: 2.5rem;
+    max-width: 42rem;
+    margin-inline: 0;
+  }
+
+  .hero-ledger__proof :global(.proof-stats__chips) {
+    justify-content: flex-start;
+  }
+
+  .hero-ledger__proof :global(.proof-stats__footer) {
+    text-align: left;
   }
 
   @media (max-width: 767px) {
-    .hero-guide-block__inner {
-      padding: 1rem 0.875rem 0.875rem;
-      gap: 0.625rem;
-      overflow: visible;
+    .hero-ledger__panel {
+      padding: 1rem;
     }
 
-    .hero-guide-consultant__avatar-wrap {
-      width: 4.5rem;
-      height: 5.75rem;
+    .hero-ledger__avatar-wrap {
+      width: 4rem;
+      height: 5.25rem;
     }
 
-    .hero-guide-consultant__bubble {
+    .direction-chip--ledger {
+      grid-template-columns: minmax(4.5rem, 5.5rem) minmax(0, 1fr) auto;
+      gap: 0.375rem 0.5rem;
+    }
+
+    .direction-chip--ledger .direction-chip__hint {
       font-size: 0.75rem;
-      -webkit-line-clamp: 3;
-    }
-
-    .direction-chip--featured {
-      min-height: 4rem;
-      padding: 0.625rem 0.75rem;
-    }
-
-    .direction-chip__desc {
-      font-size: 0.6875rem;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .hero-guide-block__inner {
-      padding: 1.125rem 1.25rem 1rem;
-      gap: 0.875rem;
-    }
-
-    .hero-guide-command {
-      gap: 1rem;
-    }
-
-    .hero-guide-consultant__avatar-wrap {
-      width: 5.25rem;
-      height: 6.75rem;
-    }
-
-    .hero-guide-consultant__avatar-ring {
-      width: 5rem;
-      height: 5rem;
-    }
-
-    .hero-guide-consultant__avatar-initial {
-      font-size: 2rem;
-    }
-
-    .hero-guide-consultant__name {
-      font-size: 1rem;
-    }
-
-    .hero-guide-consultant__bubble {
-      margin-top: 0.375rem;
-      padding: 0.5625rem 0.6875rem;
-      font-size: 0.8125rem;
-      -webkit-line-clamp: 3;
-    }
-
-    .direction-chip-item--desktop {
-      display: list-item;
-    }
-
-    .direction-chip-item--mobile {
-      display: none;
-    }
-
-    .direction-chip--featured {
-      min-height: 4.75rem;
-      padding: 0.75rem 0.875rem;
-    }
-
-    .direction-chip--featured .direction-chip__label {
-      white-space: normal;
-      overflow: visible;
-      text-overflow: unset;
-    }
-
-    .direction-chip--compact {
-      min-height: 44px;
-      padding: 0.5rem 0.875rem;
-    }
-
-    .direction-chip__desc {
-      font-size: 0.75rem;
-      -webkit-line-clamp: 2;
-      margin-top: 0.25rem;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .hero-guide-block {
-      max-width: 42rem;
-    }
-
-    .hero-guide-consultant__avatar-wrap {
-      width: 5.75rem;
-      height: 7.25rem;
+      -webkit-line-clamp: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-guide-consultant__bubble,
-    .hero-guide-consultant__cta,
-    .hero-guide-consultant__chip-link {
+    .hero-ledger__bubble,
+    .direction-chip--ledger {
       opacity: 1;
       transform: none;
       transition: none;
     }
 
-    .hero-guide-consultant__avatar-wrap[data-loading]::after {
+    .hero-ledger__avatar-wrap[data-loading]::after {
       animation: none;
     }
   }
-
-  .direction-chip {
-    position: relative;
-    display: inline-flex;
-    min-height: 44px;
-    min-width: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.625rem;
-    padding: 0.625rem 1rem;
-    font-size: clamp(0.8125rem, 2.2vw, 0.9375rem);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--color-brand-700);
-    text-decoration: none;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--shadow-card);
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 0.45s cubic-bezier(0.2, 0, 0, 1),
-      transform 0.45s cubic-bezier(0.2, 0, 0, 1),
-      color 0.15s ease,
-      background-color 0.15s ease,
-      box-shadow 0.2s ease;
-    transition-delay: calc(120ms + var(--chip-index, 0) * 70ms);
-  }
-
-  .direction-chip__label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 100%;
-  }
-
-  .direction-chip--featured {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 4.75rem;
-    padding: 0.75rem 0.875rem;
-    text-align: center;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    overflow: hidden;
-    isolation: isolate;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--shadow-card);
-  }
-
-  .direction-chip--featured::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--accent-rgb) / 0.045) 1px, transparent 1px);
-    background-size: 18px 18px;
-    mask-image: radial-gradient(ellipse 90% 90% at 100% 0%, black 15%, transparent 72%);
-    -webkit-mask-image: radial-gradient(ellipse 90% 90% at 100% 0%, black 15%, transparent 72%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .direction-chip--featured::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      95% 75% at 100% 0%,
-      rgb(var(--accent-rgb) / 0.14),
-      transparent 58%
-    );
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .direction-chip--featured .direction-chip__label,
-  .direction-chip--featured .direction-chip__desc {
-    position: relative;
-    z-index: 1;
-  }
-
-  .direction-chip--featured .direction-chip__label {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-  }
-
-  .direction-chip__desc {
-    display: -webkit-box;
-    margin-top: 0.3rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    text-transform: none;
-    line-height: 1.35;
-    color: var(--color-text-secondary);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    text-wrap: pretty;
-  }
-
-  .direction-chip--featured.direction-chip--spotlight::before,
-  .direction-chip--featured.direction-chip--spotlight::after,
-  .direction-chip--featured.direction-chip--selected::before,
-  .direction-chip--featured.direction-chip--selected::after {
-    opacity: 0;
-  }
-
-  .direction-chip--compact {
-    display: flex;
-    width: 100%;
-    min-height: 44px;
-    padding: 0.5rem 0.875rem;
-    font-size: 0.8125rem;
-    letter-spacing: 0.01em;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: var(--shadow-card);
-  }
-
-  .directions-nav--visible .direction-chip {
-    opacity: 1;
-    transform: none;
-  }
-
-  .direction-chip--spotlight {
-    color: #fff;
-    background: var(--magnetic-box-active-bg);
-    box-shadow:
-      0 0 0 1px var(--magnetic-box-active-border),
-      var(--magnetic-box-active-shadow);
-    transform: translateY(-2px);
-  }
-
-  .direction-chip--selected {
-    color: #fff;
-    background: var(--magnetic-box-active-bg);
-    box-shadow:
-      0 0 0 1px var(--magnetic-box-active-border),
-      var(--magnetic-box-active-shadow);
-  }
-
-  .direction-chip--selected .direction-chip__desc {
-    color: rgb(255 255 255 / 0.88);
-  }
-
-  .directions-nav--visible .direction-chip--spotlight {
-    transform: translateY(-2px);
-  }
-
-  .directions-nav--guided:has(.direction-chip--spotlight) .direction-chip:not(.direction-chip--spotlight) {
-    opacity: 0.55;
-  }
-
-  .direction-chip--selected:focus-visible,
-  .direction-chip--spotlight:focus-visible {
-    outline: 2px solid var(--color-brand-500);
-    outline-offset: 2px;
-  }
-
-  .direction-chip:focus-visible {
-    outline: 2px solid var(--color-brand-500);
-    outline-offset: 2px;
-  }
-
-  .direction-chip:hover {
-    transform: translateY(-1px);
-    background: rgb(var(--accent-rgb) / 0.08);
-    box-shadow:
-      0 0 0 1px rgb(var(--accent-rgb) / 0.28),
-      0 4px 16px rgb(var(--accent-rgb) / 0.08);
-    color: var(--color-brand-800);
-  }
-
-  .direction-chip--featured:hover,
-  .direction-chip--compact:hover {
-    background: color-mix(in srgb, var(--card-bg) 88%, rgb(var(--accent-rgb) / 0.12));
-  }
-
-  .direction-chip--selected:hover,
-  .direction-chip--spotlight:hover {
-    transform: translateY(-2px);
-  }
-
-  html:not([data-theme='dark']) .direction-chip--selected,
-  html:not([data-theme='dark']) .direction-chip--spotlight {
-    color: var(--color-brand-800);
-    background: color-mix(in srgb, var(--card-bg) 55%, rgb(var(--accent-rgb) / 0.28));
-    box-shadow:
-      0 0 0 2px rgb(var(--accent-rgb) / 0.38),
-      0 6px 20px rgb(var(--accent-rgb) / 0.12);
-  }
-
-  html:not([data-theme='dark']) .direction-chip--selected .direction-chip__desc,
-  html:not([data-theme='dark']) .direction-chip--featured.direction-chip--spotlight .direction-chip__desc,
-  html:not([data-theme='dark']) .direction-chip--featured.direction-chip--selected .direction-chip__desc {
-    color: var(--color-text-secondary);
-  }
-
-  html:not([data-theme='dark']) .direction-chip--selected:hover,
-  html:not([data-theme='dark']) .direction-chip--spotlight:hover {
-    color: var(--color-brand-800);
-    background: color-mix(in srgb, var(--card-bg) 45%, rgb(var(--accent-rgb) / 0.32));
-    box-shadow:
-      0 0 0 2px rgb(var(--accent-rgb) / 0.45),
-      0 8px 24px rgb(var(--accent-rgb) / 0.14);
-  }
-
-  .direction-chip:active {
-    transform: scale(0.98);
-  }
-
-  .direction-chip--selected:active,
-  .direction-chip--spotlight:active {
-    transform: translateY(-1px) scale(0.98);
-  }
-
-  html:not([data-theme='dark']) .direction-chip--selected:active,
-  html:not([data-theme='dark']) .direction-chip--spotlight:active {
-    transform: translateY(-1px) scale(0.98);
-  }
-
-  @media (pointer: coarse) {
-    .direction-chip {
-      padding: 0.5rem 0.625rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .direction-chip {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
-    .direction-chip:hover,
-    .direction-chip:active,
-    .direction-chip--spotlight,
-    .direction-chip--selected {
-      transform: none;
-    }
-  }
 </style>
 
 <style is:global>
-  html[data-theme='dark'] .hero-guide-consultant__bubble {
-    background: color-mix(in srgb, var(--card-bg) 88%, rgb(var(--accent-rgb) / 0.08));
-  }
-
-  html[data-theme='dark'] .direction-chip {
-    color: var(--color-brand-300);
-  }
-
-  html[data-theme='dark'] .direction-chip:hover {
-    color: var(--color-brand-200);
-  }
-
-  html[data-theme='dark'] .hero-guide-consultant__avatar-wrap {
+  html[data-theme='dark'] .hero-ledger__avatar-fallback {
     background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(0, 0, 0, 0.88));
   }
 
-  html[data-theme='dark'] .hero-guide-block__inner {
-    background: color-mix(in srgb, var(--card-bg) 96%, transparent);
-  }
-
-  html[data-theme='dark'] .hero-guide-directions {
-    background: rgb(var(--accent-rgb) / 0.05);
-  }
-
-  html[data-theme='dark'] .hero-guide-consultant__chip-link {
+  html[data-theme='dark'] .hero-ledger__avatar-initial {
     color: var(--color-brand-300);
   }
 
-  html[data-theme='dark'] .hero-guide-consultant__chip-link:hover {
+  html[data-theme='dark'] .hero-ledger__consultant-badge {
+    color: var(--color-brand-300);
+  }
+
+  html[data-theme='dark'] .direction-chip--ledger .direction-chip__label {
+    color: var(--color-brand-300);
+  }
+
+  html[data-theme='dark'] .direction-chip--spotlight .direction-chip__label,
+  html[data-theme='dark'] .direction-chip--selected .direction-chip__label {
     color: var(--color-brand-200);
   }
 
-  html[data-theme='dark'] .direction-chip--featured .direction-chip__desc {
-    color: var(--color-text-muted);
+  html[data-theme='dark'] .hero-ledger__chip-link {
+    color: var(--color-brand-300);
   }
 
-  html[data-theme='dark'] .direction-chip--featured.direction-chip--spotlight .direction-chip__desc,
-  html[data-theme='dark'] .direction-chip--featured.direction-chip--selected .direction-chip__desc {
-    color: rgb(255 255 255 / 0.85);
-  }
-
-  html[data-theme='dark'] .direction-chip--more {
-    color: var(--color-text-secondary);
-  }
-</style>
-
-<style is:global>
   .directions-beam {
     position: fixed;
     inset: 0;
@@ -956,7 +608,7 @@ const secondaryDirections = HERO_DIRECTIONS.filter(
   }
 
   .directions-beam__line {
-    filter: drop-shadow(0 0 8px rgb(var(--accent-rgb) / 0.45));
+    filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.35));
   }
 
   @media (prefers-reduced-motion: reduce) {

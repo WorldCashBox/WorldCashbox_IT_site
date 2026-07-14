@@ -91,7 +91,7 @@ export function bootHeroDirections(nav: HTMLElement): () => void {
       beamEl.setAttribute('class', 'directions-beam');
       beamEl.setAttribute('aria-hidden', 'true');
       beamEl.innerHTML =
-        '<defs><linearGradient id="directions-beam-gradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(41,182,246,0.05)"/><stop offset="55%" stop-color="rgba(79,195,247,0.55)"/><stop offset="100%" stop-color="rgba(41,182,246,0.9)"/></linearGradient></defs><line class="directions-beam__line" stroke="url(#directions-beam-gradient)" stroke-width="2" stroke-linecap="round"/></svg>';
+        '<defs><linearGradient id="directions-beam-gradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(132,204,22,0.08)"/><stop offset="55%" stop-color="rgba(132,204,22,0.55)"/><stop offset="100%" stop-color="rgba(101,163,13,0.9)"/></linearGradient></defs><line class="directions-beam__line" stroke="url(#directions-beam-gradient)" stroke-width="2" stroke-linecap="round"/></svg>';
       document.body.appendChild(beamEl);
     }
 
