@@ -1,0 +1,421 @@
+---
+import { MapPin, Phone, Mail, ExternalLink } from '@lucide/astro';
+import { SITE } from '@/data/site';
+import {
+  BITRIX_PARTNER,
+  BITRIX_PRODUCT_OVERVIEW,
+  BITRIX_CAPABILITIES,
+  BITRIX_CLOUD_TARIFFS,
+  BITRIX_PARTNER_SERVICES,
+} from '@/data/bitrix-partner';
+import SectionShell from '@/components/ui/SectionShell.astro';
+
+const fullAddress = `${SITE.address.locality}, ${SITE.address.street}, ${SITE.localBrand.office}`;
+const contactHref = '#contact';
+---
+
+<SectionShell id="bitrix-partner" class="section-alt">
+  <div class="container-page bitrix-partner relative z-[1]">
+    <div class="bitrix-partner__banner card-surface" data-reveal>
+      <div class="bitrix-partner__banner-top">
+        <img
+          src="/images/partners/bitrix24.jpg"
+          alt="Bitrix24"
+          width="120"
+          height="40"
+          class="bitrix-partner__logo"
+          loading="lazy"
+        />
+        <div>
+          <p class="bitrix-partner__badge">
+            Партнёр {BITRIX_PARTNER.program} · статус «{BITRIX_PARTNER.status}» · ID {BITRIX_PARTNER.partnerId}
+          </p>
+          <p class="bitrix-partner__disclaimer">
+            WorldCashbox — официальный партнёр-интегратор {BITRIX_PARTNER.productName}. Мы не являемся филиалом
+            или представительством компании 1С-Битрикс.
+          </p>
+        </div>
+      </div>
+
+      <div class="bitrix-partner__contacts" id="bitrix-partner-contacts">
+        <h2 class="bitrix-partner__contacts-title">Контакты</h2>
+        <ul class="bitrix-partner__contacts-list">
+          <li>
+            <MapPin size={18} aria-hidden="true" />
+            <span>{fullAddress}</span>
+          </li>
+          <li>
+            <Phone size={18} aria-hidden="true" />
+            <a href={`tel:${SITE.phone}`} class="bitrix-partner__link tabular-nums">{SITE.phoneDisplay}</a>
+          </li>
+          <li>
+            <Mail size={18} aria-hidden="true" />
+            <a href={`mailto:${SITE.email}`} class="bitrix-partner__link">{SITE.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="bitrix-partner__grid">
+      <section class="bitrix-partner__panel card-surface" data-reveal>
+        <h2 class="section-title">Что такое Bitrix24</h2>
+        <p class="bitrix-partner__lead">{BITRIX_PRODUCT_OVERVIEW}</p>
+        <p class="bitrix-partner__note">
+          Работаем с облачной версией Bitrix24 (Cloud). Коробочная версия (On-Premise) — по запросу.
+        </p>
+        <a
+          href={BITRIX_PARTNER.signupUrl}
+          class="btn-primary-glow mt-6 inline-flex min-h-11 items-center justify-center gap-2"
+          rel="nofollow noopener"
+          target="_blank"
+        >
+          Создать бесплатный Bitrix24
+          <ExternalLink size={16} aria-hidden="true" />
+        </a>
+      </section>
+
+      <section class="bitrix-partner__panel card-surface" data-reveal>
+        <h2 class="section-title">Наши услуги по Bitrix24</h2>
+        <ul class="bitrix-partner__services">
+          {
+            BITRIX_PARTNER_SERVICES.map((item) => (
+              <li>{item}</li>
+            ))
+          }
+        </ul>
+        <a href={contactHref} class="btn-secondary mt-6 inline-flex min-h-11 items-center justify-center">
+          Заказать внедрение
+        </a>
+      </section>
+    </div>
+
+    <section class="bitrix-partner__capabilities" data-reveal>
+      <h2 class="section-title-display text-center lg:text-left">Функциональные возможности Bitrix24</h2>
+      <ul class="bitrix-partner__cap-grid" role="list">
+        {
+          BITRIX_CAPABILITIES.map((item, index) => (
+            <li class="bitrix-partner__cap-card list-none" style={`--reveal-delay: ${index * 50}ms`}>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="bitrix-partner__tariffs card-surface" data-reveal>
+      <div class="bitrix-partner__tariffs-head">
+        <h2 class="section-title">Тарифы облачного Bitrix24</h2>
+        <p class="bitrix-partner__note">
+          Цены указаны ориентировочно за 1 месяц и не ниже официального прайса. Актуальные тарифы и условия — на{' '}
+          <a href={BITRIX_PARTNER.officialPricesUrl} class="bitrix-partner__link" target="_blank" rel="noopener">
+            bitrix24.ru/prices
+          </a>
+          .
+        </p>
+      </div>
+      <div class="bitrix-partner__table-wrap">
+        <table class="bitrix-partner__table">
+          <caption class="sr-only">Сравнение облачных тарифов Bitrix24</caption>
+          <thead>
+            <tr>
+              <th scope="col">Тариф</th>
+              <th scope="col">Цена</th>
+              <th scope="col">Пользователи</th>
+              <th scope="col">Для кого</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              BITRIX_CLOUD_TARIFFS.map((tariff) => (
+                <tr>
+                  <th scope="row">{tariff.name}</th>
+                  <td>{tariff.priceLabel}</td>
+                  <td>{tariff.users}</td>
+                  <td>{tariff.highlight}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="bitrix-partner__legal">
+        Bitrix24® — товарный знак компании 1С-Битрикс. WorldCashbox оказывает услуги внедрения и сопровождения
+        от своего имени.
+      </p>
+    </section>
+  </div>
+</SectionShell>
+
+<style>
+  .bitrix-partner__banner {
+    padding: 1.25rem 1.375rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .bitrix-partner__banner {
+      padding: 1.5rem 1.75rem;
+    }
+  }
+
+  .bitrix-partner__banner-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .bitrix-partner__banner-top {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+  }
+
+  .bitrix-partner__logo {
+    height: 2.5rem;
+    width: auto;
+    border-radius: 0.375rem;
+    object-fit: contain;
+  }
+
+  .bitrix-partner__badge {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-brand-700);
+  }
+
+  html[data-theme='dark'] .bitrix-partner__badge {
+    color: var(--color-brand-300);
+  }
+
+  .bitrix-partner__disclaimer {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .bitrix-partner__contacts {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .bitrix-partner__contacts-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .bitrix-partner__contacts-list {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .bitrix-partner__contacts-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .bitrix-partner__contacts-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  .bitrix-partner__contacts-list svg {
+    margin-top: 0.125rem;
+    flex-shrink: 0;
+    color: var(--color-brand-400);
+  }
+
+  .bitrix-partner__link {
+    color: var(--color-brand-600);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  html[data-theme='dark'] .bitrix-partner__link {
+    color: var(--color-brand-400);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bitrix-partner__link:hover {
+      color: var(--color-brand-700);
+      text-decoration: underline;
+    }
+  }
+
+  .bitrix-partner__grid {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .bitrix-partner__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  .bitrix-partner__panel {
+    padding: 1.375rem 1.5rem;
+  }
+
+  .bitrix-partner__lead {
+    margin: 0.875rem 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--color-text-secondary);
+  }
+
+  .bitrix-partner__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  .bitrix-partner__services {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .bitrix-partner__services li {
+    position: relative;
+    padding-left: 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .bitrix-partner__services li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: rgb(var(--accent-rgb) / 0.75);
+  }
+
+  .bitrix-partner__capabilities {
+    margin-bottom: 2rem;
+  }
+
+  .bitrix-partner__cap-grid {
+    display: grid;
+    gap: 0.875rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+  }
+
+  @media (min-width: 640px) {
+    .bitrix-partner__cap-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bitrix-partner__cap-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .bitrix-partner__cap-card {
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--card-border);
+    border-radius: 0.875rem;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .bitrix-partner__cap-card h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .bitrix-partner__cap-card p {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .bitrix-partner__tariffs {
+    padding: 1.375rem 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .bitrix-partner__tariffs {
+      padding: 1.5rem 1.75rem;
+    }
+  }
+
+  .bitrix-partner__tariffs-head {
+    margin-bottom: 1rem;
+  }
+
+  .bitrix-partner__table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bitrix-partner__table {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .bitrix-partner__table th,
+  .bitrix-partner__table td {
+    padding: 0.75rem 0.875rem;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border);
+    vertical-align: top;
+  }
+
+  .bitrix-partner__table thead th {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+  }
+
+  .bitrix-partner__table tbody th {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .bitrix-partner__table tbody td {
+    color: var(--color-text-secondary);
+  }
+
+  .bitrix-partner__legal {
+    margin: 1rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+</style>

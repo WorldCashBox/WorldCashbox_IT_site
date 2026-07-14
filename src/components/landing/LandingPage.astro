@@ -12,6 +12,7 @@ import ProofStats from '@/components/ui/ProofStats.astro';
 import LandingPlatformTags from '@/components/landing/LandingPlatformTags.astro';
 import ServiceScope from '@/components/landing/ServiceScope.astro';
 import ServicePeers from '@/components/landing/ServicePeers.astro';
+import BitrixPartnerProfile from '@/components/landing/BitrixPartnerProfile.astro';
 import { Phone } from '@lucide/astro';
 
 interface Props {
@@ -135,6 +136,8 @@ const scopeStackLabel =
     <ProofStats class="mt-8" />
   </div>
 </section>
+
+{landing.slug === 'bitrix24' && <BitrixPartnerProfile />}
 
 <ServiceScope
   intro={landing.intro}
