@@ -1,9 +1,23 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import PageHero from '@/components/ui/PageHero.astro';
+import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
 import Contact from '@/components/sections/Contact.astro';
 import ServicesHub from '@/components/landing/ServicesHub.astro';
+import { LANDING_PAGES } from '@/data/landings';
 import { SITE } from '@/data/site';
+
+const hubSlugs = ['crm', 'bitrix24', 'websites', 'bots', 'integrations', '1c'] as const;
+
+const hubLinks = hubSlugs.flatMap((slug) => {
+  const landing = LANDING_PAGES[slug];
+  if (!landing) return [];
+  return [{
+    href: `/services/${slug}`,
+    label: landing.navLabel,
+    hint: landing.previewHook ?? landing.subtitle,
+  }];
+});
 ---
 
 <Layout
@@ -19,7 +33,9 @@ import { SITE } from '@/data/site';
     titleAccent="цифровых решений"
     lede="Не только настраиваем чужие продукты — сами разрабатываем сервисы, ботов и интеграции. CRM: Bitrix24, amoCRM и другие платформы. Работаем с компаниями по всей России."
     magnetic="subtle"
-  />
+  >
+    <PageHeroPanel slot="aside" label="Популярные направления" links={hubLinks} />
+  </PageHero>
 
   <ServicesHub />
 

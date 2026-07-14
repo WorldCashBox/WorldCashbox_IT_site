@@ -1,9 +1,23 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import PageHero from '@/components/ui/PageHero.astro';
+import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
 import Contact from '@/components/sections/Contact.astro';
 import IndustriesHub from '@/components/landing/IndustriesHub.astro';
+import { INDUSTRY_GROUPS, INDUSTRY_PAGES } from '@/data/industries';
 import { SITE } from '@/data/site';
+
+const hubSlugs = INDUSTRY_GROUPS[0].slugs.slice(0, 6);
+
+const hubLinks = hubSlugs.flatMap((slug) => {
+  const landing = INDUSTRY_PAGES[slug];
+  if (!landing) return [];
+  return [{
+    href: `/industries/${slug}`,
+    label: landing.navLabel,
+    hint: landing.previewHook ?? landing.subtitle,
+  }];
+});
 ---
 
 <Layout
@@ -19,7 +33,9 @@ import { SITE } from '@/data/site';
     titleAccent="для вашего бизнеса"
     lede="Подбираем CRM, интеграции и разработку под отрасль — от ресторана и магазина до онлайн-школы. Опыт автоматизации более 10 лет, проекты по всей России."
     magnetic="subtle"
-  />
+  >
+    <PageHeroPanel slot="aside" label="Популярные отрасли" links={hubLinks} />
+  </PageHero>
 
   <IndustriesHub />
 

@@ -24,6 +24,7 @@ interface Props {
   stepsHref?: string;
   magnetic?: boolean | 'subtle';
   showPhone?: boolean;
+  split?: boolean;
   class?: string;
 }
 
@@ -39,15 +40,16 @@ const {
   footnote = 'Первая консультация бесплатно · ответим в рабочий день',
   showMetrics = variant !== 'minimal',
   stepsHref = '#steps',
-  magnetic = variant === 'hub' ? 'subtle' : false,
+  magnetic = variant !== 'minimal' ? 'subtle' : false,
   showPhone = variant === 'landing',
+  split = variant !== 'minimal',
   class: className = '',
 } = Astro.props;
 
 const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
 ---
 
-<section class:list={['page-hero', `page-hero--${variant}`, className]}>
+<section class:list={['page-hero', `page-hero--${variant}`, split && 'page-hero--split', className]}>
   {
     magnetic && (
       <MagneticBoxesBg
@@ -59,58 +61,68 @@ const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
   <div class="container-page page-hero__container">
     <Breadcrumbs items={breadcrumbs} />
 
-    <div class="page-hero__pitch">
-      {kicker && <p class="page-hero__kicker">{kicker}</p>}
+    <div class="page-hero__grid">
+      <div class="page-hero__pitch">
+        {kicker && <p class="page-hero__kicker">{kicker}</p>}
 
-      <h1 class="page-hero__title hero-title hero-title--hub">
+        <h1 class="page-hero__title hero-title hero-title--hub">
+          {
+            titleAccent ? (
+              <>
+                {title}
+                <br />
+                <span class="hero-title__accent">{titleAccent}</span>
+              </>
+            ) : (
+              title
+            )
+          }
+        </h1>
+
+        {lede && <p class="page-hero__lede">{lede}</p>}
+
+        <slot name="extra" />
+
         {
-          titleAccent ? (
-            <>
-              {title}
-              <br />
-              <span class="hero-title__accent">{titleAccent}</span>
-            </>
-          ) : (
-            title
+          showCtas && (
+            <div class="page-hero__ctas">
+              {primaryCta && (
+                <a href={primaryCta.href} class="btn-primary-glow min-w-[200px]">
+                  {primaryCta.label}
+                </a>
+              )}
+              {secondaryCta && (
+                <a href={secondaryCta.href} class="btn-secondary min-w-[200px]">
+                  {secondaryCta.label}
+                </a>
+              )}
+            </div>
           )
         }
-      </h1>
 
-      {lede && <p class="page-hero__lede">{lede}</p>}
+        {footnote && <p class="page-hero__footnote">{footnote}</p>}
 
-      <slot name="extra" />
+        {
+          showPhone && (
+            <p class="page-hero__phone lg:hidden">
+              <a href={`tel:${SITE.phone}`} class="page-hero__phone-link tabular-nums">
+                <Phone size={16} aria-hidden="true" />
+                {SITE.phoneDisplay}
+              </a>
+            </p>
+          )
+        }
+
+        {showMetrics && <HeroMetrics stepsHref={stepsHref} />}
+      </div>
 
       {
-        showCtas && (
-          <div class="page-hero__ctas">
-            {primaryCta && (
-              <a href={primaryCta.href} class="btn-primary-glow min-w-[200px]">
-                {primaryCta.label}
-              </a>
-            )}
-            {secondaryCta && (
-              <a href={secondaryCta.href} class="btn-secondary min-w-[200px]">
-                {secondaryCta.label}
-              </a>
-            )}
+        split && (
+          <div class="page-hero__aside">
+            <slot name="aside" />
           </div>
         )
       }
-
-      {footnote && <p class="page-hero__footnote">{footnote}</p>}
-
-      {
-        showPhone && (
-          <p class="page-hero__phone lg:hidden">
-            <a href={`tel:${SITE.phone}`} class="page-hero__phone-link tabular-nums">
-              <Phone size={16} aria-hidden="true" />
-              {SITE.phoneDisplay}
-            </a>
-          </p>
-        )
-      }
-
-      {showMetrics && <HeroMetrics stepsHref={stepsHref} />}
     </div>
   </div>
 </section>
@@ -143,24 +155,35 @@ const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
   }
 
   .page-hero__magnetic--subtle {
-    opacity: 0.42;
+    opacity: 0.48;
   }
 
   @media (max-width: 767px) {
     .page-hero__magnetic--subtle {
-      opacity: 0.32;
+      opacity: 0.34;
     }
   }
 
-  .page-hero__pitch {
-    max-width: 40rem;
+  .page-hero__grid {
     margin-top: 0.75rem;
+  }
+
+  .page-hero--minimal .page-hero__grid {
+    margin-top: 0.5rem;
+  }
+
+  .page-hero__pitch {
+    min-width: 0;
+    max-width: 40rem;
     text-align: left;
   }
 
   .page-hero--minimal .page-hero__pitch {
     max-width: 42rem;
-    margin-top: 0.5rem;
+  }
+
+  .page-hero__aside {
+    min-width: 0;
   }
 
   .page-hero__kicker {
@@ -254,6 +277,17 @@ const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
   }
 
   @media (min-width: 1024px) {
+    .page-hero--split .page-hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.92fr);
+      gap: 2rem 2.75rem;
+      align-items: center;
+    }
+
+    .page-hero--split .page-hero__pitch {
+      max-width: none;
+    }
+
     .page-hero--hub .page-hero__title,
     .page-hero--landing .page-hero__title {
       font-size: clamp(2rem, 3.2vw, 2.75rem);

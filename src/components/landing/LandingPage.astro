@@ -5,6 +5,7 @@ import { getIndustry } from '@/data/industries';
 import { getRegion } from '@/data/regions';
 import { resolveContactHref } from '@/data/site';
 import PageHero from '@/components/ui/PageHero.astro';
+import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
 import StepsTimeline from '@/components/ui/StepsTimeline.astro';
 import Contact from '@/components/sections/Contact.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
@@ -91,6 +92,18 @@ const scopeStackLabel =
     : section === 'industries'
       ? 'Задачи по отрасли'
       : 'Формат работы в регионе';
+
+const asideLabel =
+  section === 'services'
+    ? 'Что входит'
+    : section === 'industries'
+      ? 'Задачи по отрасли'
+      : 'Формат работы';
+
+const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
+  title: feature.title,
+  text: feature.description,
+}));
 ---
 
 <PageHero
@@ -109,6 +122,7 @@ const scopeStackLabel =
       <LandingPlatformTags slot="extra" platforms={landing.platforms} />
     )
   }
+  <PageHeroPanel slot="aside" label={asideLabel} features={heroFeatures} />
 </PageHero>
 
 {landing.slug === 'bitrix24' && <BitrixPartnerProfile />}
