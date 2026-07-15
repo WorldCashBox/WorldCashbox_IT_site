@@ -4,6 +4,7 @@ import {
   initAnalyticsIfConsented,
   initYandexMetrika,
 } from '@/scripts/metrika.ts';
+import { initGaIfConsented, initGoogleAnalytics } from '@/scripts/ga4.ts';
 
 const PAGE_INERT_SELECTOR =
   '.site-header, #main-content, .site-footer, #sticky-cta-bar, #assistant-root, #cookie-banner, #cookie-settings-fab';
@@ -20,7 +21,7 @@ function persistConsent(accepted: boolean): boolean {
   }
 }
 
-export function initCookieBanner(metrikaId: string) {
+export function initCookieBanner(metrikaId: string, gaMeasurementId?: string) {
   const banner = document.getElementById('cookie-banner');
   const fab = document.getElementById('cookie-settings-fab');
   const settings = document.getElementById('cookie-settings');
@@ -110,6 +111,7 @@ export function initCookieBanner(metrikaId: string) {
 
     if (accepted) {
       initYandexMetrika(metrikaId);
+      if (gaMeasurementId) initGoogleAnalytics(gaMeasurementId);
     }
   };
 
@@ -172,6 +174,7 @@ export function initCookieBanner(metrikaId: string) {
   } else {
     setFabVisible(true);
     initAnalyticsIfConsented(metrikaId);
+    if (gaMeasurementId) initGaIfConsented(gaMeasurementId);
   }
 
   accept?.addEventListener('click', () => applyConsent(true));
@@ -202,10 +205,14 @@ export function initCookieBanner(metrikaId: string) {
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
-    const metrikaId = document.getElementById('cookie-banner')?.dataset.metrikaId;
-    if (metrikaId) initCookieBanner(metrikaId);
+    const banner = document.getElementById('cookie-banner');
+    const metrikaId = banner?.dataset.metrikaId;
+    const gaId = banner?.dataset.gaId;
+    if (metrikaId) initCookieBanner(metrikaId, gaId);
   }, { once: true });
 } else {
-  const metrikaId = document.getElementById('cookie-banner')?.dataset.metrikaId;
-  if (metrikaId) initCookieBanner(metrikaId);
+  const banner = document.getElementById('cookie-banner');
+  const metrikaId = banner?.dataset.metrikaId;
+  const gaId = banner?.dataset.gaId;
+  if (metrikaId) initCookieBanner(metrikaId, gaId);
 }

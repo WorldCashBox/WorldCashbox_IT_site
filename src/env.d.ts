@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly PUBLIC_YANDEX_METRIKA_ID?: string;
+  readonly PUBLIC_GA_MEASUREMENT_ID?: string;
   readonly PUBLIC_ASSISTANT_API_URL?: string;
   readonly PUBLIC_ASSISTANT_MODEL_URL?: string;
   readonly PUBLIC_ASSISTANT_AUDIO_URL?: string;

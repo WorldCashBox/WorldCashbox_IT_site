@@ -25,6 +25,8 @@ jobs:
           cache: npm
 
       - name: Install and build
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: G-BMQB4D2E78
         run: |
           npm install
           npm run build
