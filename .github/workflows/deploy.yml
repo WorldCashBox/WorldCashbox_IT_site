@@ -78,3 +78,12 @@ jobs:
             curl -sf http://127.0.0.1:3100/api/health
             curl -sf -o /dev/null -w 'site:%{http_code}\n' https://digital.worldcashbox.ru/
             curl -sf -o /dev/null -w 'blog:%{http_code}\n' https://digital.worldcashbox.ru/blog
+
+      - name: Trigger Hub article sync
+        if: success() && secrets.HUB_REPO_DISPATCH_PAT != ''
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.HUB_REPO_DISPATCH_PAT }}
+          repository: WorldCashBox/wcb-content-hub
+          event-type: site-deployed
+          client-payload: '{"site":"digital"}'
