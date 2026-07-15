@@ -4,9 +4,9 @@ dist/
 .env
 .env.*
 !.env.example
+# Content Hub publishes articles at runtime (Hub = source of truth)
 data/articles/*
 !data/articles/.gitkeep
-!data/articles/crm-dlya-malogo-biznesa.json
 deploy/keys/deploy_key
 deploy/server-credentials.local.txt
 deploy/content-hub-api-key.local.txt

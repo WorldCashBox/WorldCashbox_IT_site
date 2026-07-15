@@ -33,12 +33,12 @@ jobs:
         run: |
           tar czf deploy.tar.gz \
             dist \
-            data \
             assistant-server \
             package.json \
             package-lock.json \
             scripts/ci-deploy.sh \
-            scripts/worldcashbox-web.service.example
+            scripts/worldcashbox-web.service.example \
+            data/articles/.gitkeep
 
       - name: Upload bundle
         uses: appleboy/scp-action@v1.0.0
