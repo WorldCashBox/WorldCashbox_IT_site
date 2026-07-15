@@ -7,20 +7,12 @@ APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$APP_DIR"
 
 ARTICLES_DIR="$APP_DIR/data/articles"
-BACKUP_ARTICLES="/tmp/digital-articles-backup-$$"
-if [[ -d "$ARTICLES_DIR" ]]; then
-  cp -a "$ARTICLES_DIR" "$BACKUP_ARTICLES"
-fi
 
 echo "==> API dependencies"
 npm install --omit=dev --no-fund
 
-echo "==> Content Hub articles directory"
+echo "==> Content Hub articles directory (runtime only, not from git bundle)"
 mkdir -p "$ARTICLES_DIR"
-if [[ -d "$BACKUP_ARTICLES" ]]; then
-  cp -a "$BACKUP_ARTICLES/." "$ARTICLES_DIR/"
-  rm -rf "$BACKUP_ARTICLES"
-fi
 chown -R www-data:www-data "$ARTICLES_DIR"
 
 echo "==> Permissions"
