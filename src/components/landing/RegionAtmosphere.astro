@@ -3,12 +3,18 @@ import type { RegionZone } from '@/data/regions';
 
 interface Props {
   zone: RegionZone;
+  imageSrc?: string;
 }
 
-const { zone } = Astro.props;
+const { zone, imageSrc } = Astro.props;
 ---
 
-<div class:list={['region-atmo', `region-atmo--${zone}`]} aria-hidden="true">
+<div class:list={['region-atmo', `region-atmo--${zone}`, imageSrc && 'region-atmo--photo']} aria-hidden="true">
+  {
+    imageSrc && (
+      <img class="region-atmo__photo" src={imageSrc} alt="" width="1600" height="900" loading="eager" decoding="async" />
+    )
+  }
   <svg class="region-atmo__contour" viewBox="0 0 520 300" preserveAspectRatio="xMaxYMax meet">
     {
       zone === 'far-east' && (
@@ -100,6 +106,30 @@ const { zone } = Astro.props;
       linear-gradient(180deg, rgb(var(--region-ink) / 0.05), transparent 52%);
   }
 
+  .region-atmo__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    opacity: 0.22;
+    mask-image: linear-gradient(90deg, transparent 0%, black 42%, black 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%, black 100%);
+  }
+
+  html[data-theme='dark'] .region-atmo__photo {
+    opacity: 0.18;
+  }
+
+  @media (max-width: 767px) {
+    .region-atmo__photo {
+      opacity: 0.16;
+      mask-image: linear-gradient(180deg, transparent 0%, black 35%, black 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 35%, black 100%);
+    }
+  }
+
   .region-atmo__contour {
     position: absolute;
     right: -6%;
@@ -107,6 +137,10 @@ const { zone } = Astro.props;
     width: min(48vw, 26rem);
     height: auto;
     opacity: 0.9;
+  }
+
+  .region-atmo--photo .region-atmo__contour {
+    opacity: 0.55;
   }
 
   @media (max-width: 767px) {

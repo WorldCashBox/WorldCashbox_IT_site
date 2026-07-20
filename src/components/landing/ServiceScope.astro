@@ -1,5 +1,6 @@
 ---
 import type { LandingFeature } from '@/data/landings';
+import type { RegionPhoto } from '@/data/regions';
 import SectionShell from '@/components/ui/SectionShell.astro';
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
   features: readonly LandingFeature[];
   title?: string;
   stackLabel?: string;
+  photo?: RegionPhoto;
 }
 
 const {
@@ -14,15 +16,41 @@ const {
   features,
   title = 'Что делаем',
   stackLabel = 'Направления работ',
+  photo,
 } = Astro.props;
 ---
 
 <SectionShell class="section-alt">
   <div class="container-page service-scope relative z-[1]">
-    <header class="service-scope__header" data-reveal>
-      <h2 class="section-title-display">{title}</h2>
-      <p class="service-scope__intro">{intro}</p>
-    </header>
+    <div class:list={['service-scope__top', photo && 'service-scope__top--with-photo']}>
+      {
+        photo && (
+          <figure class="service-scope__photo photo-frame aspect-[16/10] lg:aspect-[4/3]" data-reveal>
+            <img
+              src={photo.src}
+              alt={photo.alt}
+              width="960"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            />
+            <div
+              class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent"
+              aria-hidden="true"
+            />
+            <figcaption class="absolute bottom-4 left-4 right-4 text-sm font-medium text-white md:text-base">
+              <span class="block">{photo.caption}</span>
+              <span class="mt-0.5 block text-xs font-normal text-white/70">Фото: {photo.credit}</span>
+            </figcaption>
+          </figure>
+        )
+      }
+
+      <header class="service-scope__header" data-reveal>
+        <h2 class="section-title-display">{title}</h2>
+        <p class="service-scope__intro">{intro}</p>
+      </header>
+    </div>
 
     <ul class="service-scope__grid" role="list" aria-label={stackLabel}>
       {
@@ -42,10 +70,33 @@ const {
 </SectionShell>
 
 <style>
+  .service-scope__top--with-photo {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .service-scope__top--with-photo {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 2.5rem;
+    }
+  }
+
+  .service-scope__photo {
+    margin: 0;
+  }
+
   .service-scope__header {
     max-width: 40rem;
     margin-inline: auto;
     text-align: center;
+  }
+
+  .service-scope__top--with-photo .service-scope__header {
+    margin-inline: 0;
+    text-align: left;
+    max-width: none;
   }
 
   @media (min-width: 1024px) {

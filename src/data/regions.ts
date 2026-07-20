@@ -553,3 +553,66 @@ export function regionAsideLabel(slug: string): string {
   if (zone === 'ural') return 'Формат работы на Урале';
   return 'Формат работы в Сибири';
 }
+
+export type RegionPhoto = {
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+};
+
+/** Городские стоки (Unsplash / Wikimedia Commons) для визуальной привязки к городу */
+export const REGION_PHOTOS: Record<string, RegionPhoto> = {
+  vladivostok: {
+    src: '/images/regions/vladivostok.jpg',
+    alt: 'Бухта Золотой Рог во Владивостоке',
+    caption: 'Владивосток · бухта Золотой Рог',
+    credit: 'Unsplash',
+  },
+  khabarovsk: {
+    src: '/images/regions/khabarovsk.jpg',
+    alt: 'Набережная Амура в Хабаровске',
+    caption: 'Хабаровск · Амур',
+    credit: 'Unsplash',
+  },
+  blagoveshchensk: {
+    src: '/images/regions/blagoveshchensk.jpg',
+    alt: 'Река Амур у Благовещенска',
+    caption: 'Благовещенск · Амур',
+    credit: 'Wikimedia Commons',
+  },
+  novosibirsk: {
+    src: '/images/regions/novosibirsk.jpg',
+    alt: 'Деловая застройка Новосибирска',
+    caption: 'Новосибирск',
+    credit: 'Unsplash',
+  },
+  krasnoyarsk: {
+    src: '/images/regions/krasnoyarsk.jpg',
+    alt: 'Коммунальный мост и скалы в Красноярске',
+    caption: 'Красноярск · Енисей',
+    credit: 'Wikimedia Commons',
+  },
+  irkutsk: {
+    src: '/images/regions/irkutsk.jpg',
+    alt: 'Мост через Ангару в Иркутске',
+    caption: 'Иркутск · Ангара',
+    credit: 'Unsplash',
+  },
+  omsk: {
+    src: '/images/regions/omsk.jpg',
+    alt: 'Зимняя улица в центре Омска',
+    caption: 'Омск',
+    credit: 'Unsplash',
+  },
+  ekaterinburg: {
+    src: '/images/regions/ekaterinburg.jpg',
+    alt: 'Деловой центр Екатеринбурга у Ельцин Центра',
+    caption: 'Екатеринбург',
+    credit: 'Unsplash',
+  },
+};
+
+export function getRegionPhoto(slug: string): RegionPhoto | undefined {
+  return REGION_PHOTOS[slug];
+}
