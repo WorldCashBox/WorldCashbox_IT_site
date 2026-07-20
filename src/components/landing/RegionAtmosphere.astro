@@ -12,7 +12,10 @@ const { zone, imageSrc } = Astro.props;
 <div class:list={['region-atmo', `region-atmo--${zone}`, imageSrc && 'region-atmo--photo']} aria-hidden="true">
   {
     imageSrc && (
-      <img class="region-atmo__photo" src={imageSrc} alt="" width="1600" height="900" loading="eager" decoding="async" />
+      <>
+        <img class="region-atmo__photo" src={imageSrc} alt="" width="1600" height="900" loading="eager" decoding="async" />
+        <div class="region-atmo__wash" />
+      </>
     )
   }
   <svg class="region-atmo__contour" viewBox="0 0 520 300" preserveAspectRatio="xMaxYMax meet">
@@ -112,21 +115,46 @@ const { zone, imageSrc } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 40%;
-    opacity: 0.4;
-    mask-image: linear-gradient(90deg, transparent 0%, black 38%, black 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 38%, black 100%);
+    object-position: center 35%;
+    opacity: 0.55;
   }
 
   html[data-theme='dark'] .region-atmo__photo {
-    opacity: 0.32;
+    opacity: 0.42;
   }
 
-  @media (max-width: 767px) {
+  /* Текст слева чистый, фото живёт справа */
+  .region-atmo__wash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--page-base) 0%,
+      var(--page-base) 38%,
+      color-mix(in srgb, var(--page-base) 82%, transparent) 52%,
+      color-mix(in srgb, var(--page-base) 35%, transparent) 72%,
+      transparent 100%
+    );
+  }
+
+  @media (max-width: 1023px) {
     .region-atmo__photo {
-      opacity: 0.3;
-      mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 100%);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 100%);
+      opacity: 0.4;
+      object-position: center 30%;
+    }
+
+    html[data-theme='dark'] .region-atmo__photo {
+      opacity: 0.32;
+    }
+
+    .region-atmo__wash {
+      background: linear-gradient(
+        180deg,
+        var(--page-base) 0%,
+        color-mix(in srgb, var(--page-base) 92%, transparent) 42%,
+        color-mix(in srgb, var(--page-base) 55%, transparent) 68%,
+        color-mix(in srgb, var(--page-base) 28%, transparent) 100%
+      );
     }
   }
 
@@ -140,13 +168,17 @@ const { zone, imageSrc } = Astro.props;
   }
 
   .region-atmo--photo .region-atmo__contour {
-    opacity: 0.55;
+    opacity: 0.28;
   }
 
   @media (max-width: 767px) {
     .region-atmo__contour {
       width: min(78vw, 18rem);
-      opacity: 0.55;
+      opacity: 0.4;
+    }
+
+    .region-atmo--photo .region-atmo__contour {
+      opacity: 0.18;
     }
   }
 </style>

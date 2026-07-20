@@ -139,6 +139,7 @@ const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
     secondaryCta={{ href: caseStudyHref, label: 'Смотреть кейсы' }}
     footnote={heroFootnote}
     stepsHref="#steps"
+    magnetic={isRegion ? false : 'subtle'}
     class={isRegion ? 'region-landing__hero' : undefined}
   >
     {regionZone && (
