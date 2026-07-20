@@ -143,7 +143,7 @@ export const FOOTER_SECTIONS = [
       { href: '/services/iiko', label: 'iiko' },
       { href: '/services/markirovka', label: 'Маркировка' },
       { href: '/services/1c', label: 'Интеграция 1С' },
-      { href: '/regions', label: 'Города' },
+      { href: '/regions/', label: 'Города' },
       { href: '/regions/vladivostok', label: 'Владивосток' },
     ],
   },

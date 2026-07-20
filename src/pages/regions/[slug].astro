@@ -13,7 +13,7 @@ const slug = Astro.params.slug ?? '';
 const landing = getRegion(slug);
 
 if (!landing) {
-  return Astro.redirect('/regions');
+  return Astro.redirect('/regions/');
 }
 
 const canonical = `${SITE.url}/regions/${landing.slug}`;
