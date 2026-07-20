@@ -554,6 +554,26 @@ export function regionAsideLabel(slug: string): string {
   return 'Формат работы в Сибири';
 }
 
+/** Падежи для заголовков: «в Хабаровске», «для Хабаровска» */
+const REGION_CASE: Record<string, { in: string; for: string }> = {
+  vladivostok: { in: 'во Владивостоке', for: 'Владивостока' },
+  khabarovsk: { in: 'в Хабаровске', for: 'Хабаровска' },
+  blagoveshchensk: { in: 'в Благовещенске', for: 'Благовещенска' },
+  novosibirsk: { in: 'в Новосибирске', for: 'Новосибирска' },
+  krasnoyarsk: { in: 'в Красноярске', for: 'Красноярска' },
+  irkutsk: { in: 'в Иркутске', for: 'Иркутска' },
+  omsk: { in: 'в Омске', for: 'Омска' },
+  ekaterinburg: { in: 'в Екатеринбурге', for: 'Екатеринбурга' },
+};
+
+export function regionInPhrase(slug: string): string {
+  return REGION_CASE[slug]?.in ?? `в ${REGION_PAGES[slug]?.navLabel ?? 'городе'}`;
+}
+
+export function regionForPhrase(slug: string): string {
+  return REGION_CASE[slug]?.for ?? (REGION_PAGES[slug]?.navLabel ?? 'города');
+}
+
 export type RegionPhoto = {
   src: string;
   alt: string;

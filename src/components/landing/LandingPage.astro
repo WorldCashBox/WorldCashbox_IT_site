@@ -2,7 +2,14 @@
 import type { LandingPage } from '@/data/landings';
 import { getLanding, resolveCaseStudyHref } from '@/data/landings';
 import { getIndustry } from '@/data/industries';
-import { getRegion, getRegionPhoto, getRegionZone, regionAsideLabel } from '@/data/regions';
+import {
+  getRegion,
+  getRegionPhoto,
+  getRegionZone,
+  regionAsideLabel,
+  regionForPhrase,
+  regionInPhrase,
+} from '@/data/regions';
 import { resolveContactHref } from '@/data/site';
 import PageHero from '@/components/ui/PageHero.astro';
 import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
@@ -89,10 +96,10 @@ const serviceLinksTitle =
   section === 'regions'
     ? isVladivostokRegion
       ? 'Услуги в офисе на Толстого'
-      : `Услуги для ${landing.navLabel}`
+      : `Услуги для ${regionForPhrase(landing.slug)}`
     : 'Услуги для этой отрасли';
 
-const scopeTitle = isRegion ? `Что делаем в ${landing.navLabel}` : 'Что делаем';
+const scopeTitle = isRegion ? `Что делаем ${regionInPhrase(landing.slug)}` : 'Что делаем';
 
 const scopeStackLabel =
   section === 'services'
@@ -152,7 +159,6 @@ const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
     intro={landing.intro}
     features={landing.features}
     stackLabel={scopeStackLabel}
-    photo={regionPhoto}
   />
 
   <StepsTimeline title="Этапы работы" contactHref={contactHref} />

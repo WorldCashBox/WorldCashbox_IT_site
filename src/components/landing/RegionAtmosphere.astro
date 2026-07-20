@@ -113,20 +113,20 @@ const { zone, imageSrc } = Astro.props;
     height: 100%;
     object-fit: cover;
     object-position: center 40%;
-    opacity: 0.22;
-    mask-image: linear-gradient(90deg, transparent 0%, black 42%, black 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%, black 100%);
+    opacity: 0.4;
+    mask-image: linear-gradient(90deg, transparent 0%, black 38%, black 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 38%, black 100%);
   }
 
   html[data-theme='dark'] .region-atmo__photo {
-    opacity: 0.18;
+    opacity: 0.32;
   }
 
   @media (max-width: 767px) {
     .region-atmo__photo {
-      opacity: 0.16;
-      mask-image: linear-gradient(180deg, transparent 0%, black 35%, black 100%);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 35%, black 100%);
+      opacity: 0.3;
+      mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 30%, black 100%);
     }
   }
 
