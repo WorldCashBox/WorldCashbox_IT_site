@@ -27,13 +27,14 @@ const STATIC_PAGES = [
   '/try',
   '/projects/crm',
   '/projects/websites',
+  '/regions',
   '/regions/vladivostok',
+  '/regions/novosibirsk',
   '/privacy',
   '/personal-data',
 ];
 const REDIRECTS = [
   ['/vladivostok', '/regions/vladivostok'],
-  ['/regions', '/regions/vladivostok'],
   ['/pustayastranitsa_dvjh', '/projects/crm'],
 ];
 

@@ -28,19 +28,15 @@ const hub =
     ? { href: '/services', label: 'Услуги' }
     : section === 'industries'
       ? { href: '/industries', label: 'Отрасли' }
-      : { href: '/regions/vladivostok', label: 'Владивосток' };
+      : { href: '/regions', label: 'Города' };
 
-const breadcrumbItems =
-  section === 'regions'
-    ? [
-        { label: 'Главная', href: '/' },
-        { label: landing.navLabel },
-      ]
-    : [
-        { label: 'Главная', href: '/' },
-        { label: hub.label, href: hub.href },
-        { label: landing.navLabel },
-      ];
+const isVladivostokRegion = section === 'regions' && landing.slug === 'vladivostok';
+
+const breadcrumbItems = [
+  { label: 'Главная', href: '/' },
+  { label: hub.label, href: hub.href },
+  { label: landing.navLabel },
+];
 
 const contactSource =
   section === 'services'
@@ -67,7 +63,7 @@ const peerSectionTitle =
     ? 'Смежные услуги'
     : section === 'industries'
       ? 'Смежные отрасли'
-      : 'Услуги во Владивостоке';
+      : 'Другие города';
 
 const faqTitle =
   section === 'services'
@@ -81,10 +77,16 @@ const faqSubtitle =
     ? 'Ответы до созвона — без воды'
     : section === 'industries'
       ? 'Как работаем с вашей сферой'
-      : 'Офис, формат работы и сроки';
+      : isVladivostokRegion
+        ? 'Офис, формат работы и сроки'
+        : 'Формат работы, сроки и удалёнка';
 
 const serviceLinksTitle =
-  section === 'regions' ? 'Услуги в офисе на Толстого' : 'Услуги для этой отрасли';
+  section === 'regions'
+    ? isVladivostokRegion
+      ? 'Услуги в офисе на Толстого'
+      : 'Услуги для этого города'
+    : 'Услуги для этой отрасли';
 
 const scopeStackLabel =
   section === 'services'

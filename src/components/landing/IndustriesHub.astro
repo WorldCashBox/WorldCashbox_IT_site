@@ -1,13 +1,32 @@
 ---
+import type { LandingPage } from '@/data/landings';
 import { INDUSTRY_PAGES, INDUSTRY_GROUPS } from '@/data/industries';
 import SectionShell from '@/components/ui/SectionShell.astro';
 import { ArrowUpRight } from '@lucide/astro';
+
+interface HubGroup {
+  title: string;
+  subtitle: string;
+  slugs: readonly string[];
+}
+
+interface Props {
+  groups?: readonly HubGroup[];
+  pages?: Record<string, LandingPage>;
+  basePath?: string;
+}
+
+const {
+  groups = INDUSTRY_GROUPS,
+  pages = INDUSTRY_PAGES,
+  basePath = '/industries',
+} = Astro.props;
 ---
 
 <SectionShell class="section-alt">
   <div class="container-page industries-hub relative z-[1]">
     {
-      INDUSTRY_GROUPS.map((group, groupIndex) => (
+      groups.map((group, groupIndex) => (
         <section class="industries-hub__group" data-reveal style={`--group-i: ${groupIndex}`}>
           <header class="industries-hub__header">
             <h2 class="industries-hub__title section-title-display">{group.title}</h2>
@@ -16,12 +35,12 @@ import { ArrowUpRight } from '@lucide/astro';
 
           <ul class="industries-hub__list" role="list">
             {group.slugs.map((slug) => {
-              const landing = INDUSTRY_PAGES[slug];
+              const landing = pages[slug];
               if (!landing) return null;
               const hook = landing.previewHook ?? landing.subtitle;
               return (
                 <li class="list-none">
-                  <a href={`/industries/${landing.slug}`} class="industries-hub__link">
+                  <a href={`${basePath}/${landing.slug}`} class="industries-hub__link">
                     <span class="industries-hub__body">
                       <span class="industries-hub__name">{landing.navLabel}</span>
                       <span class="industries-hub__desc text-pretty">{hook}</span>

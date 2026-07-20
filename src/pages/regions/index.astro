@@ -1,3 +1,60 @@
 ---
-return Astro.redirect('/regions/vladivostok');
+import Layout from '@/layouts/Layout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
+import Contact from '@/components/sections/Contact.astro';
+import IndustriesHub from '@/components/landing/IndustriesHub.astro';
+import { REGION_GROUPS, REGION_PAGES } from '@/data/regions';
+import { SITE } from '@/data/site';
+
+const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'khabarovsk'].flatMap((slug) => {
+  const landing = REGION_PAGES[slug];
+  if (!landing) return [];
+  return [
+    {
+      href: `/regions/${slug}`,
+      label: landing.navLabel,
+      hint: landing.previewHook ?? landing.subtitle,
+    },
+  ];
+});
 ---
+
+<Layout
+  title="Города и регионы — WorldCashbox"
+  description="CRM, автоматизация и разработка WorldCashbox в городах России: Владивосток, Хабаровск, Новосибирск, Екатеринбург и другие. Офис во Владивостоке, проекты по всей стране."
+  canonical={`${SITE.url}/regions`}
+>
+  <PageHero
+    variant="hub"
+    breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Города' }]}
+    kicker="Города · CRM · автоматизация · по России"
+    title="WorldCashbox"
+    titleAccent="в вашем городе"
+    lede="Офис во Владивостоке — digital-проекты ведём по Дальнему Востоку, Сибири и Уралу. Выберите город: локальный контекст, те же услуги и прозрачный удалённый запуск."
+    magnetic="subtle"
+  >
+    <PageHeroPanel slot="aside" label="Крупные города" links={hubLinks} />
+  </PageHero>
+
+  <IndustriesHub groups={REGION_GROUPS} pages={REGION_PAGES} basePath="/regions" />
+
+  <section class="section-padding section-alt relative overflow-hidden">
+    <div class="container-page relative z-[1] max-w-3xl text-center" data-reveal>
+      <p class="text-text-secondary">
+        Нужны кассы, маркировка или оснащение точки? Смотрите также каталог на{' '}
+        <a
+          href="https://worldcashbox.ru/"
+          class="inline-text-link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          worldcashbox.ru
+        </a>
+        — оборудование и товароучёт для Владивостока и региона.
+      </p>
+    </div>
+  </section>
+
+  <Contact source="Хаб: Города" />
+</Layout>

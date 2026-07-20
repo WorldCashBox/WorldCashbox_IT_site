@@ -143,6 +143,7 @@ export const FOOTER_SECTIONS = [
       { href: '/services/iiko', label: 'iiko' },
       { href: '/services/markirovka', label: 'Маркировка' },
       { href: '/services/1c', label: 'Интеграция 1С' },
+      { href: '/regions', label: 'Города' },
       { href: '/regions/vladivostok', label: 'Владивосток' },
     ],
   },
@@ -278,7 +279,7 @@ export function normalizePath(pathname: string): string {
 
 const LANDING_SECTION_PREFIXES = ['/services/', '/industries/', '/regions/'] as const;
 
-const CONTACT_HUB_PATHS = new Set(['/services', '/industries']);
+const CONTACT_HUB_PATHS = new Set(['/services', '/industries', '/regions']);
 
 function isLandingDetailPath(path: string): boolean {
   return LANDING_SECTION_PREFIXES.some((prefix) => path.startsWith(prefix));
@@ -294,6 +295,7 @@ export function isNavPageActive(pathname: string, href: string): boolean {
 
   if (href === '/services') return path === '/services' || path.startsWith('/services/');
   if (href === '/industries') return path === '/industries' || path.startsWith('/industries/');
+  if (href === '/regions') return path === '/regions' || path.startsWith('/regions/');
   if (href === '/projects/crm') return path.startsWith('/projects/');
   if (href === '/blog') return path === '/blog' || path.startsWith('/blog/');
   if (href === '/try') return path === '/try' || path.startsWith('/try/');
@@ -337,8 +339,6 @@ export function resolveContactHref(pathname: string): string {
 
 /** Страницы с noindex / редирект-заглушки — не попадают в sitemap */
 export const NOINDEX_PATHS = [
-  '/regions',
-  '/regions/',
   '/vladivostok',
   '/vladivostok/',
   '/privacy',
@@ -354,8 +354,6 @@ export const NOINDEX_PATHS = [
 export const REDIRECTS: Record<string, string> = {
   '/vladivostok': '/regions/vladivostok',
   '/vladivostok/': '/regions/vladivostok',
-  '/regions': '/regions/vladivostok',
-  '/regions/': '/regions/vladivostok',
   '/pustayastranitsa_xduk/': '/projects/websites',
   '/pustayastranitsa_xduk': '/projects/websites',
   '/pustayastranitsa_dvjh/': '/projects/crm',
