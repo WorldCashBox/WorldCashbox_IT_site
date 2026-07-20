@@ -1,0 +1,469 @@
+---
+import type { LandingPage } from '@/data/landings';
+import { getLanding } from '@/data/landings';
+import { getRegion, getRegionZone, regionHasLocalOffice, type RegionZone } from '@/data/regions';
+import { resolveContactHref } from '@/data/site';
+import { SITE } from '@/data/site';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import Contact from '@/components/sections/Contact.astro';
+import FaqBlock from '@/components/ui/FaqBlock.astro';
+import SectionShell from '@/components/ui/SectionShell.astro';
+
+interface Props {
+  landing: LandingPage;
+}
+
+const { landing } = Astro.props;
+const contactHref = resolveContactHref(Astro.url.pathname);
+const zone = getRegionZone(landing.slug);
+const hasOffice = regionHasLocalOffice(landing.slug);
+
+const zoneLabel: Record<RegionZone, string> = {
+  'far-east': 'Дальний Восток',
+  siberia: 'Сибирь',
+  ural: 'Урал',
+};
+
+const breadcrumbItems = [
+  { label: 'Главная', href: '/' },
+  { label: 'Города', href: '/regions/' },
+  { label: landing.navLabel },
+];
+
+const serviceLinks = (landing.serviceLinks ?? [])
+  .map((slug) => getLanding(slug))
+  .filter((item): item is LandingPage => Boolean(item));
+
+const related = landing.relatedSlugs
+  .map((slug) => getRegion(slug))
+  .filter((item): item is LandingPage => Boolean(item));
+
+const faqSubtitle = hasOffice
+  ? 'Офис, формат работы и сроки'
+  : 'Формат работы, сроки и удалёнка';
+---
+
+<section class:list={['region-hero', `region-hero--${zone}`]}>
+  <div class="region-hero__sky" aria-hidden="true">
+    <svg class="region-hero__contour" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice">
+      {
+        zone === 'far-east' && (
+          <>
+            <path d="M0 220 C120 180 200 240 320 200 L480 160 L480 280 L0 280 Z" fill="currentColor" opacity="0.12" />
+            <path d="M40 200 Q180 120 360 190" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35" />
+          </>
+        )
+      }
+      {
+        zone === 'siberia' && (
+          <>
+            <path d="M0 260 L120 140 L240 200 L360 100 L480 180 L480 280 L0 280 Z" fill="currentColor" opacity="0.1" />
+            <path d="M80 220 L200 160 L320 210 L420 150" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.3" />
+          </>
+        )
+      }
+      {
+        zone === 'ural' && (
+          <>
+            <path d="M0 240 L160 120 L280 200 L480 140 L480 280 L0 280 Z" fill="currentColor" opacity="0.11" />
+            <path d="M60 210 L220 130 L380 190" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.32" />
+          </>
+        )
+      }
+    </svg>
+  </div>
+
+  <div class="container-page region-hero__container">
+    <Breadcrumbs items={breadcrumbItems} />
+
+    <div class="region-hero__layout">
+      <div class="region-hero__copy">
+        <p class="region-hero__zone">{zoneLabel[zone]}</p>
+        <h1 class="region-hero__title">{landing.navLabel}</h1>
+        <p class="region-hero__lede">{landing.subtitle}</p>
+        <div class="region-hero__actions">
+          <a href={contactHref} class="btn-primary region-hero__cta">Обсудить задачу</a>
+          {
+            hasOffice && (
+              <p class="region-hero__office">
+                Офис: {SITE.address.street}, {SITE.localBrand.office}
+              </p>
+            )
+          }
+        </div>
+      </div>
+
+      <aside class="region-hero__facts" aria-label="Формат работы в регионе">
+        <ol class="region-hero__facts-list">
+          {
+            landing.features.map((feature) => (
+              <li>
+                <span class="region-hero__fact-title">{feature.title}</span>
+                <span class="region-hero__fact-text">{feature.description}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<SectionShell>
+  <div class="container-page region-body">
+    <p class="region-body__intro">{landing.intro}</p>
+
+    {
+      landing.deliverables.length > 0 && (
+        <div class="region-body__deliverables">
+          <h2 class="region-body__label">Что получите</h2>
+          <ul class="region-body__list">
+            {landing.deliverables.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</SectionShell>
+
+{
+  (serviceLinks.length > 0 || related.length > 0) && (
+    <SectionShell class="section-alt">
+      <div class="container-page region-nav">
+        {
+          serviceLinks.length > 0 && (
+            <div class="region-nav__block">
+              <h2 class="region-body__label">
+                {hasOffice ? 'Услуги в офисе' : 'Услуги для города'}
+              </h2>
+              <ul class="region-nav__links">
+                {serviceLinks.map((item) => (
+                  <li>
+                    <a href={`/services/${item.slug}`}>{item.navLabel}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        {
+          related.length > 0 && (
+            <div class="region-nav__block">
+              <h2 class="region-body__label">Другие города</h2>
+              <ul class="region-nav__links region-nav__links--cities">
+                {related.map((item) => (
+                  <li>
+                    <a href={`/regions/${item.slug}`}>{item.navLabel}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </SectionShell>
+  )
+}
+
+<FaqBlock items={landing.faq} title="Вопросы по работе в регионе" subtitle={faqSubtitle} alt />
+
+<Contact source={`Регион: ${landing.navLabel}`} />
+
+{
+  hasOffice && (
+    <SectionShell class="section-alt">
+      <div class="container-page region-office">
+        <div class="region-office__grid">
+          <div>
+            <h2 class="section-title">Офис во Владивостоке</h2>
+            <ul class="region-office__contacts">
+              <li>
+                {SITE.address.locality}, {SITE.address.street}, {SITE.localBrand.office}
+              </li>
+              <li>
+                <a href={`tel:${SITE.phone}`} class="inline-text-link">{SITE.phoneDisplay}</a>
+              </li>
+              <li>
+                IT и CRM:{' '}
+                <a href={`mailto:${SITE.email}`} class="inline-text-link">{SITE.email}</a>
+              </li>
+              <li>
+                Кассы:{' '}
+                <a href={`mailto:${SITE.localBrand.email}`} class="inline-text-link">
+                  {SITE.localBrand.email}
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="region-office__aside">
+            <p>
+              POS, маркировка, iiko и каталог оборудования для точек во Владивостоке — на отдельном
+              сайте.
+            </p>
+            <a
+              href={SITE.localBrand.url}
+              class="btn-secondary mt-4 inline-flex"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {SITE.localBrand.name}
+            </a>
+          </div>
+        </div>
+      </div>
+    </SectionShell>
+  )
+}
+
+<style>
+  .region-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1rem, 2vw, 1.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .region-hero__sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .region-hero--far-east {
+    --region-ink: 14 116 144;
+    --region-wash: rgb(14 116 144 / 0.07);
+  }
+
+  .region-hero--siberia {
+    --region-ink: 22 101 52;
+    --region-wash: rgb(22 101 52 / 0.08);
+  }
+
+  .region-hero--ural {
+    --region-ink: 180 83 9;
+    --region-wash: rgb(180 83 9 / 0.07);
+  }
+
+  .region-hero__sky {
+    background:
+      radial-gradient(ellipse 80% 60% at 85% 20%, var(--region-wash), transparent 70%),
+      linear-gradient(180deg, var(--region-wash) 0%, transparent 55%);
+    color: rgb(var(--region-ink));
+  }
+
+  .region-hero__contour {
+    position: absolute;
+    right: -8%;
+    bottom: -12%;
+    width: min(52vw, 28rem);
+    height: auto;
+    opacity: 0.85;
+  }
+
+  .region-hero__container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .region-hero__layout {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .region-hero__layout {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 3rem;
+      align-items: end;
+    }
+  }
+
+  .region-hero__zone {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(var(--region-ink));
+  }
+
+  .region-hero__title {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+    color: var(--color-text-primary);
+  }
+
+  .region-hero__lede {
+    margin: 1rem 0 0;
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .region-hero__actions {
+    margin-top: 1.75rem;
+  }
+
+  .region-hero__cta {
+    min-width: 12.5rem;
+  }
+
+  .region-hero__office {
+    margin: 1rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .region-hero__facts-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1.125rem;
+    border-top: 1px solid var(--card-border);
+    padding-top: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .region-hero__facts-list {
+      border-top: none;
+      padding-top: 0;
+      border-left: 1px solid var(--card-border);
+      padding-left: 1.5rem;
+    }
+  }
+
+  .region-hero__facts-list li {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .region-hero__fact-title {
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+  }
+
+  .region-hero__fact-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .region-body {
+    max-width: 42rem;
+  }
+
+  .region-body__intro {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .region-body__label {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .region-body__deliverables {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .region-body__list {
+    margin: 1rem 0 0;
+    padding-left: 1.125rem;
+    display: grid;
+    gap: 0.5rem;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+  }
+
+  .region-nav {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .region-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  .region-nav__links {
+    margin: 0.875rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .region-nav__links a {
+    font-weight: 500;
+    color: var(--color-brand-700);
+    text-decoration: none;
+    text-underline-offset: 0.18em;
+  }
+
+  html[data-theme='dark'] .region-nav__links a {
+    color: var(--color-brand-300);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .region-nav__links a:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .region-nav__links--cities a {
+    color: var(--color-text-primary);
+  }
+
+  .region-office__grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .region-office__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .region-office__contacts {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.625rem;
+    color: var(--color-text-secondary);
+  }
+
+  .region-office__aside {
+    padding: 1.25rem 1.5rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--color-text-secondary);
+    line-height: 1.55;
+  }
+</style>
