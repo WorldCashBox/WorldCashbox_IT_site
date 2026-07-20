@@ -22,7 +22,7 @@ const hasOffice = regionHasLocalOffice(landing.slug);
 const localBusinessSchema = hasOffice
   ? {
       '@type': 'LocalBusiness',
-      name: `${SITE.name} — Владивосток`,
+      name: `${SITE.name}: Владивосток`,
       description: landing.description,
       url: canonical,
       telephone: SITE.phone,
@@ -128,7 +128,7 @@ const schemaGraph = [
             <div class="card-surface" data-reveal>
               <h3 class="text-lg font-semibold text-text-primary">Кассы и каталог оборудования</h3>
               <p class="mt-3 text-text-secondary">
-                POS-терминалы, маркировка, iiko и товароучёт для точек во Владивостоке — на отдельном
+                POS-терминалы, маркировка, iiko и товароучёт для точек во Владивостоке на отдельном
                 сайте с каталогом и акциями.
               </p>
               <a

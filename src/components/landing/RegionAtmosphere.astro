@@ -1,0 +1,118 @@
+---
+import type { RegionZone } from '@/data/regions';
+
+interface Props {
+  zone: RegionZone;
+}
+
+const { zone } = Astro.props;
+---
+
+<div class:list={['region-atmo', `region-atmo--${zone}`]} aria-hidden="true">
+  <svg class="region-atmo__contour" viewBox="0 0 520 300" preserveAspectRatio="xMaxYMax meet">
+    {
+      zone === 'far-east' && (
+        <>
+          <path
+            d="M0 230 C90 190 170 250 280 210 C360 180 430 150 520 130 L520 300 L0 300 Z"
+            fill="currentColor"
+            opacity="0.14"
+          />
+          <path
+            d="M40 210 Q160 130 300 195 Q400 240 500 170"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            opacity="0.4"
+          />
+        </>
+      )
+    }
+    {
+      zone === 'siberia' && (
+        <>
+          <path
+            d="M0 270 L90 170 L180 220 L290 120 L390 190 L520 140 L520 300 L0 300 Z"
+            fill="currentColor"
+            opacity="0.12"
+          />
+          <path
+            d="M70 230 L170 165 L280 215 L400 145 L500 185"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            opacity="0.35"
+          />
+        </>
+      )
+    }
+    {
+      zone === 'ural' && (
+        <>
+          <path
+            d="M0 250 L140 130 L250 210 L380 120 L520 170 L520 300 L0 300 Z"
+            fill="currentColor"
+            opacity="0.13"
+          />
+          <path
+            d="M50 215 L200 135 L340 200 L490 150"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            opacity="0.38"
+          />
+        </>
+      )
+    }
+  </svg>
+</div>
+
+<style>
+  .region-atmo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .region-atmo--far-east {
+    --region-ink: 14 116 144;
+    color: rgb(var(--region-ink));
+    background:
+      radial-gradient(ellipse 70% 55% at 88% 18%, rgb(var(--region-ink) / 0.1), transparent 68%),
+      linear-gradient(180deg, rgb(var(--region-ink) / 0.05), transparent 52%);
+  }
+
+  .region-atmo--siberia {
+    --region-ink: 22 101 52;
+    color: rgb(var(--region-ink));
+    background:
+      radial-gradient(ellipse 70% 55% at 88% 18%, rgb(var(--region-ink) / 0.11), transparent 68%),
+      linear-gradient(180deg, rgb(var(--region-ink) / 0.055), transparent 52%);
+  }
+
+  .region-atmo--ural {
+    --region-ink: 180 83 9;
+    color: rgb(var(--region-ink));
+    background:
+      radial-gradient(ellipse 70% 55% at 88% 18%, rgb(var(--region-ink) / 0.1), transparent 68%),
+      linear-gradient(180deg, rgb(var(--region-ink) / 0.05), transparent 52%);
+  }
+
+  .region-atmo__contour {
+    position: absolute;
+    right: -6%;
+    bottom: -18%;
+    width: min(48vw, 26rem);
+    height: auto;
+    opacity: 0.9;
+  }
+
+  @media (max-width: 767px) {
+    .region-atmo__contour {
+      width: min(78vw, 18rem);
+      opacity: 0.55;
+    }
+  }
+</style>

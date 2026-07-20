@@ -2,7 +2,7 @@
 import type { LandingPage } from '@/data/landings';
 import { getLanding, resolveCaseStudyHref } from '@/data/landings';
 import { getIndustry } from '@/data/industries';
-import { getRegion } from '@/data/regions';
+import { getRegion, getRegionZone, regionAsideLabel } from '@/data/regions';
 import { resolveContactHref } from '@/data/site';
 import PageHero from '@/components/ui/PageHero.astro';
 import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
@@ -13,6 +13,7 @@ import LandingPlatformTags from '@/components/landing/LandingPlatformTags.astro'
 import ServiceScope from '@/components/landing/ServiceScope.astro';
 import ServicePeers from '@/components/landing/ServicePeers.astro';
 import BitrixPartnerProfile from '@/components/landing/BitrixPartnerProfile.astro';
+import RegionAtmosphere from '@/components/landing/RegionAtmosphere.astro';
 
 interface Props {
   landing: LandingPage;
@@ -22,6 +23,8 @@ interface Props {
 const { landing, section } = Astro.props;
 
 const contactHref = resolveContactHref(Astro.url.pathname);
+const isRegion = section === 'regions';
+const regionZone = isRegion ? getRegionZone(landing.slug) : null;
 
 const hub =
   section === 'services'
@@ -30,7 +33,7 @@ const hub =
       ? { href: '/industries', label: 'Отрасли' }
       : { href: '/regions/', label: 'Города' };
 
-const isVladivostokRegion = section === 'regions' && landing.slug === 'vladivostok';
+const isVladivostokRegion = isRegion && landing.slug === 'vladivostok';
 
 const breadcrumbItems = [
   { label: 'Главная', href: '/' },
@@ -74,7 +77,7 @@ const faqTitle =
 
 const faqSubtitle =
   section === 'services'
-    ? 'Ответы до созвона — без воды'
+    ? 'Ответы до созвона, без воды'
     : section === 'industries'
       ? 'Как работаем с вашей сферой'
       : isVladivostokRegion
@@ -85,8 +88,10 @@ const serviceLinksTitle =
   section === 'regions'
     ? isVladivostokRegion
       ? 'Услуги в офисе на Толстого'
-      : 'Услуги для этого города'
+      : `Услуги для ${landing.navLabel}`
     : 'Услуги для этой отрасли';
+
+const scopeTitle = isRegion ? `Что делаем в ${landing.navLabel}` : 'Что делаем';
 
 const scopeStackLabel =
   section === 'services'
@@ -100,7 +105,13 @@ const asideLabel =
     ? 'Что входит'
     : section === 'industries'
       ? 'Задачи по отрасли'
-      : 'Формат работы';
+      : regionAsideLabel(landing.slug);
+
+const heroFootnote = isVladivostokRegion
+  ? 'Первая консультация бесплатно · можно в офисе или онлайн'
+  : isRegion
+    ? 'Первая консультация бесплатно · работаем онлайн, офис во Владивостоке'
+    : undefined;
 
 const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
   title: feature.title,
@@ -108,49 +119,89 @@ const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
 }));
 ---
 
-<PageHero
-  variant="landing"
-  breadcrumbs={breadcrumbItems}
-  kicker={landing.eyebrow}
-  title={landing.h1}
-  titleAccent={landing.h1Accent}
-  lede={landing.subtitle}
-  primaryCta={{ href: contactHref, label: 'Обсудить задачу' }}
-  secondaryCta={{ href: caseStudyHref, label: 'Смотреть кейсы' }}
-  stepsHref="#steps"
->
-  {
-    landing.platforms && landing.platforms.length > 0 && (
-      <LandingPlatformTags slot="extra" platforms={landing.platforms} />
-    )
+<div class:list={[isRegion && regionZone && `region-landing region-landing--${regionZone}`]}>
+  <PageHero
+    variant="landing"
+    breadcrumbs={breadcrumbItems}
+    kicker={landing.eyebrow}
+    title={landing.h1}
+    titleAccent={landing.h1Accent}
+    lede={landing.subtitle}
+    primaryCta={{ href: contactHref, label: 'Обсудить задачу' }}
+    secondaryCta={{ href: caseStudyHref, label: 'Смотреть кейсы' }}
+    footnote={heroFootnote}
+    stepsHref="#steps"
+    class={isRegion ? 'region-landing__hero' : undefined}
+  >
+    {regionZone && <RegionAtmosphere slot="background" zone={regionZone} />}
+    {
+      landing.platforms && landing.platforms.length > 0 && (
+        <LandingPlatformTags slot="extra" platforms={landing.platforms} />
+      )
+    }
+    <PageHeroPanel slot="aside" label={asideLabel} features={heroFeatures} />
+  </PageHero>
+
+  {landing.slug === 'bitrix24' && <BitrixPartnerProfile />}
+
+  <ServiceScope
+    title={scopeTitle}
+    intro={landing.intro}
+    features={landing.features}
+    stackLabel={scopeStackLabel}
+  />
+
+  <StepsTimeline title="Этапы работы" contactHref={contactHref} />
+
+  <ServicePeers
+    related={related}
+    serviceLinks={serviceLinks}
+    hubHref={hub.href}
+    relatedTitle={peerSectionTitle}
+    serviceLinksTitle={serviceLinksTitle}
+    alt={!(related.length > 0 && serviceLinks.length > 0)}
+  />
+
+  <FaqBlock
+    items={landing.faq}
+    title={faqTitle}
+    subtitle={faqSubtitle}
+    alt={!(related.length > 0 && serviceLinks.length > 0)}
+  />
+
+  <Contact source={contactSource} />
+</div>
+
+<style is:global>
+  .region-landing__hero {
+    --hero-accent-color: rgb(var(--region-ink, 101 163 13));
   }
-  <PageHeroPanel slot="aside" label={asideLabel} features={heroFeatures} />
-</PageHero>
 
-{landing.slug === 'bitrix24' && <BitrixPartnerProfile />}
+  .region-landing--far-east {
+    --region-ink: 14 116 144;
+  }
 
-<ServiceScope
-  intro={landing.intro}
-  features={landing.features}
-  stackLabel={scopeStackLabel}
-/>
+  .region-landing--siberia {
+    --region-ink: 22 101 52;
+  }
 
-<StepsTimeline title="Этапы работы" contactHref={contactHref} />
+  .region-landing--ural {
+    --region-ink: 180 83 9;
+  }
 
-<ServicePeers
-  related={related}
-  serviceLinks={serviceLinks}
-  hubHref={hub.href}
-  relatedTitle={peerSectionTitle}
-  serviceLinksTitle={serviceLinksTitle}
-  alt={!(related.length > 0 && serviceLinks.length > 0)}
-/>
+  .region-landing__hero .page-hero__kicker {
+    color: rgb(var(--region-ink) / 0.9);
+  }
 
-<FaqBlock
-  items={landing.faq}
-  title={faqTitle}
-  subtitle={faqSubtitle}
-  alt={!(related.length > 0 && serviceLinks.length > 0)}
-/>
+  html[data-theme='dark'] .region-landing__hero {
+    --hero-accent-color: color-mix(in srgb, rgb(var(--region-ink)) 70%, white);
+  }
 
-<Contact source={contactSource} />
+  html[data-theme='dark'] .region-landing__hero .hero-title__accent {
+    color: var(--hero-accent-color);
+  }
+
+  html[data-theme='dark'] .region-landing__hero .page-hero__kicker {
+    color: color-mix(in srgb, rgb(var(--region-ink)) 65%, white);
+  }
+</style>

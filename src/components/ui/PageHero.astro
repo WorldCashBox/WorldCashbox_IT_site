@@ -50,6 +50,7 @@ const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
 ---
 
 <section class:list={['page-hero', `page-hero--${variant}`, split && 'page-hero--split', className]}>
+  <slot name="background" />
   {
     magnetic && (
       <MagneticBoxesBg

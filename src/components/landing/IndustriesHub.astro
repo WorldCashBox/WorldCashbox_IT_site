@@ -8,6 +8,7 @@ interface HubGroup {
   title: string;
   subtitle: string;
   slugs: readonly string[];
+  zone?: 'far-east' | 'siberia' | 'ural';
 }
 
 interface Props {
@@ -27,7 +28,14 @@ const {
   <div class="container-page industries-hub relative z-[1]">
     {
       groups.map((group, groupIndex) => (
-        <section class="industries-hub__group" data-reveal style={`--group-i: ${groupIndex}`}>
+        <section
+          class:list={[
+            'industries-hub__group',
+            group.zone && `industries-hub__group--${group.zone}`,
+          ]}
+          data-reveal
+          style={`--group-i: ${groupIndex}`}
+        >
           <header class="industries-hub__header">
             <h2 class="industries-hub__title section-title-display">{group.title}</h2>
             <p class="industries-hub__subtitle">{group.subtitle}</p>
@@ -117,6 +125,32 @@ const {
     margin-bottom: 0.875rem;
     border-radius: 1px;
     background: var(--card-border);
+  }
+
+  .industries-hub__group--far-east {
+    --zone-accent: 14 116 144;
+  }
+
+  .industries-hub__group--siberia {
+    --zone-accent: 22 101 52;
+  }
+
+  .industries-hub__group--ural {
+    --zone-accent: 180 83 9;
+  }
+
+  .industries-hub__group--far-east .industries-hub__header::before,
+  .industries-hub__group--siberia .industries-hub__header::before,
+  .industries-hub__group--ural .industries-hub__header::before {
+    background: rgb(var(--zone-accent) / 0.55);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .industries-hub__group--far-east .industries-hub__link:hover .industries-hub__name,
+    .industries-hub__group--siberia .industries-hub__link:hover .industries-hub__name,
+    .industries-hub__group--ural .industries-hub__link:hover .industries-hub__name {
+      color: rgb(var(--zone-accent));
+    }
   }
 
   .industries-hub__title {
