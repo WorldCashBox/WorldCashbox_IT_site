@@ -15,7 +15,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
     previewHook: 'Офис, выезд и поддержка в Приморье',
     platforms: ['Офис', 'Выезд', 'CRM', 'iiko', '1С', 'Кассы'],
     intro:
-      'Штаб-квартира WorldCashbox: Владивосток, ул. Толстого, 32А. Кассы, оборудование и маркировка: на worldcashbox.ru. На digital.worldcashbox.ru: разработка, CRM, интеграции и цифровые сервисы для бизнеса в регионе и по всей стране.',
+      'Штаб-квартира WorldCashbox во Владивостоке, ул. Толстого, 32А. Кассы, оборудование и маркировка на worldcashbox.ru. На digital.worldcashbox.ru: CRM, интеграции и разработка для бизнеса в регионе и по всей стране.',
     features: [
       {
         title: 'Офис и очные встречи',
@@ -55,7 +55,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       {
         question: 'Чем отличается digital.worldcashbox.ru от worldcashbox.ru?',
         answer:
-          'digital.worldcashbox.ru: разработка, CRM, боты, ИИ, интеграции. worldcashbox.ru: кассы, оборудование, маркировка и каталог. Одна команда, разные витрины.',
+          'digital.worldcashbox.ru: CRM, боты, ИИ, интеграции. worldcashbox.ru: кассы, оборудование, маркировка. Одна команда, разные витрины.',
       },
     ],
     relatedSlugs: ['khabarovsk', 'blagoveshchensk', 'novosibirsk'],
@@ -117,7 +117,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       {
         question: 'Какие услуги доступны из Хабаровска?',
         answer:
-          'CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ-ассистенты, интеграции с 1С и каналами продаж. Кассы и оборудование: на worldcashbox.ru.',
+          'CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ-ассистенты, интеграции с 1С и каналами продаж. Кассы и оборудование на worldcashbox.ru.',
       },
     ],
     relatedSlugs: ['vladivostok', 'blagoveshchensk', 'irkutsk'],
