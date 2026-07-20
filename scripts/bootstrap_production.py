@@ -196,8 +196,6 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    location = /regions { return 301 /regions/vladivostok; }
-    location = /regions/ { return 301 /regions/vladivostok; }
     location = /vladivostok { return 301 /regions/vladivostok; }
     location = /vladivostok/ { return 301 /regions/vladivostok; }
 
