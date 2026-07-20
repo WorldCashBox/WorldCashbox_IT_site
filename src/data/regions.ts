@@ -603,9 +603,9 @@ export const REGION_PHOTOS: Record<string, RegionPhoto> = {
   },
   novosibirsk: {
     src: '/images/regions/novosibirsk.jpg',
-    alt: 'Деловая застройка Новосибирска',
-    caption: 'Новосибирск',
-    credit: 'Unsplash',
+    alt: 'Набережная Оби и метромост в Новосибирске',
+    caption: 'Новосибирск · Обь',
+    credit: 'Wikimedia Commons',
   },
   krasnoyarsk: {
     src: '/images/regions/krasnoyarsk.jpg',
@@ -615,21 +615,21 @@ export const REGION_PHOTOS: Record<string, RegionPhoto> = {
   },
   irkutsk: {
     src: '/images/regions/irkutsk.jpg',
-    alt: 'Мост через Ангару в Иркутске',
-    caption: 'Иркутск · Ангара',
-    credit: 'Unsplash',
+    alt: 'Исторический центр Иркутска у Ангары',
+    caption: 'Иркутск · центр у Ангары',
+    credit: 'Wikimedia Commons',
   },
   omsk: {
     src: '/images/regions/omsk.jpg',
-    alt: 'Зимняя улица в центре Омска',
-    caption: 'Омск',
-    credit: 'Unsplash',
+    alt: 'Иртыш и набережная в Омске',
+    caption: 'Омск · Иртыш',
+    credit: 'Wikimedia Commons',
   },
   ekaterinburg: {
     src: '/images/regions/ekaterinburg.jpg',
-    alt: 'Деловой центр Екатеринбурга у Ельцин Центра',
-    caption: 'Екатеринбург',
-    credit: 'Unsplash',
+    alt: 'Скайлайн Екатеринбурга у Городского пруда',
+    caption: 'Екатеринбург · Городской пруд',
+    credit: 'Wikimedia Commons',
   },
 };
 
