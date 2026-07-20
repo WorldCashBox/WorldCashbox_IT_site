@@ -1,7 +1,8 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import RegionLandingPage from '@/components/landing/RegionLandingPage.astro';
-import { REGION_SLUGS, getRegion } from '@/data/regions';
+import LandingPage from '@/components/landing/LandingPage.astro';
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { REGION_SLUGS, getRegion, regionHasLocalOffice } from '@/data/regions';
 import { SITE } from '@/data/site';
 
 export function getStaticPaths() {
@@ -16,16 +17,37 @@ if (!landing) {
 }
 
 const canonical = `${SITE.url}/regions/${landing.slug}`;
+const hasOffice = regionHasLocalOffice(landing.slug);
 
-const localBusinessSchema =
-  slug === 'vladivostok'
-    ? {
-        '@type': 'LocalBusiness',
-        name: `${SITE.name} — Владивосток`,
-        description: landing.description,
-        url: canonical,
-        telephone: SITE.phone,
-        email: SITE.email,
+const localBusinessSchema = hasOffice
+  ? {
+      '@type': 'LocalBusiness',
+      name: `${SITE.name} — Владивосток`,
+      description: landing.description,
+      url: canonical,
+      telephone: SITE.phone,
+      email: SITE.email,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: SITE.address.locality,
+        streetAddress: `${SITE.address.street}, ${SITE.localBrand.office}`,
+        addressRegion: SITE.address.region,
+        addressCountry: SITE.address.country,
+      },
+      areaServed: [
+        { '@type': 'City', name: 'Владивосток' },
+        { '@type': 'AdministrativeArea', name: 'Приморский край' },
+      ],
+    }
+  : {
+      '@type': 'Service',
+      name: landing.schemaServiceType,
+      description: landing.description,
+      url: canonical,
+      provider: {
+        '@type': 'Organization',
+        name: SITE.name,
+        url: SITE.url,
         address: {
           '@type': 'PostalAddress',
           addressLocality: SITE.address.locality,
@@ -33,33 +55,12 @@ const localBusinessSchema =
           addressRegion: SITE.address.region,
           addressCountry: SITE.address.country,
         },
-        areaServed: [
-          { '@type': 'City', name: 'Владивосток' },
-          { '@type': 'AdministrativeArea', name: 'Приморский край' },
-        ],
-      }
-    : {
-        '@type': 'Service',
-        name: landing.schemaServiceType,
-        description: landing.description,
-        url: canonical,
-        provider: {
-          '@type': 'Organization',
-          name: SITE.name,
-          url: SITE.url,
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: SITE.address.locality,
-            streetAddress: `${SITE.address.street}, ${SITE.localBrand.office}`,
-            addressRegion: SITE.address.region,
-            addressCountry: SITE.address.country,
-          },
-        },
-        areaServed: {
-          '@type': 'City',
-          name: landing.navLabel,
-        },
-      };
+      },
+      areaServed: {
+        '@type': 'City',
+        name: landing.navLabel,
+      },
+    };
 
 const schemaGraph = [
   localBusinessSchema,
@@ -89,5 +90,59 @@ const schemaGraph = [
   schemaType="Article"
   schema={{ '@graph': schemaGraph }}
 >
-  <RegionLandingPage landing={landing} />
+  <LandingPage landing={landing} section="regions" />
+
+  {
+    hasOffice && (
+      <SectionShell class="section-alt">
+        <div class="container-page relative z-[1]">
+          <div class="grid gap-10 lg:grid-cols-2">
+            <div data-reveal>
+              <h2 class="section-title">Офис во Владивостоке</h2>
+              <ul class="mt-6 space-y-3 text-text-secondary">
+                <li>
+                  {SITE.address.locality}, {SITE.address.street}, {SITE.localBrand.office}
+                </li>
+                <li>
+                  <a href={`tel:${SITE.phone}`} class="text-brand-600 hover:underline">
+                    {SITE.phoneDisplay}
+                  </a>
+                </li>
+                <li>
+                  IT и CRM:{' '}
+                  <a href={`mailto:${SITE.email}`} class="text-brand-600 hover:underline">
+                    {SITE.email}
+                  </a>
+                </li>
+                <li>
+                  Кассы и оборудование:{' '}
+                  <a
+                    href={`mailto:${SITE.localBrand.email}`}
+                    class="text-brand-600 hover:underline"
+                  >
+                    {SITE.localBrand.email}
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div class="card-surface" data-reveal>
+              <h3 class="text-lg font-semibold text-text-primary">Кассы и каталог оборудования</h3>
+              <p class="mt-3 text-text-secondary">
+                POS-терминалы, маркировка, iiko и товароучёт для точек во Владивостоке — на отдельном
+                сайте с каталогом и акциями.
+              </p>
+              <a
+                href={SITE.localBrand.url}
+                class="btn-secondary mt-6 inline-flex"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Перейти на {SITE.localBrand.name}
+              </a>
+            </div>
+          </div>
+        </div>
+      </SectionShell>
+    )
+  }
 </Layout>
