@@ -60,6 +60,15 @@ const breadcrumbSchema = {
                   class="blog-card__link"
                   aria-labelledby={`blog-card-title-${article.slug}`}
                 >
+                  {article.coverImage?.src && (
+                    <span class="blog-card__cover">
+                      <img
+                        src={article.coverImage.src}
+                        alt={article.coverImage.alt || article.title}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                      />
+                    </span>
+                  )}
                   <time class="blog-card__date" datetime={article.publishedAt}>
                     {formatBlogDate(article.publishedAt)}
                   </time>
@@ -139,9 +148,29 @@ const breadcrumbSchema = {
     border-radius: inherit;
   }
 
+  .blog-card__cover {
+    display: block;
+    margin: -1.5rem -1.5rem 0.25rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: inherit inherit 0 0;
+    background: rgb(var(--surface-muted-rgb, 241 245 249) / 1);
+  }
+
+  .blog-card__cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
   @media (min-width: 640px) {
     .blog-card__link {
       padding: 1.75rem;
+    }
+
+    .blog-card__cover {
+      margin: -1.75rem -1.75rem 0.25rem;
     }
   }
 

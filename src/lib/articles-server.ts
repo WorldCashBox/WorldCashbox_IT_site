@@ -23,6 +23,19 @@ async function readArticleFile(fileName: string): Promise<Article | null> {
       keywords,
       sections,
       faq,
+      coverImage:
+        raw.coverImage &&
+        typeof raw.coverImage === 'object' &&
+        typeof (raw.coverImage as { src?: unknown }).src === 'string' &&
+        (raw.coverImage as { src: string }).src.trim()
+          ? {
+              src: (raw.coverImage as { src: string }).src.trim(),
+              alt:
+                typeof (raw.coverImage as { alt?: unknown }).alt === 'string'
+                  ? (raw.coverImage as { alt: string }).alt
+                  : undefined,
+            }
+          : undefined,
       ogImage: typeof raw.ogImage === 'string' && raw.ogImage.trim() ? raw.ogImage.trim() : undefined,
     };
   } catch {

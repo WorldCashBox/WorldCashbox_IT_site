@@ -95,8 +95,8 @@ const schemaGraph =
       canonical={articleUrl}
       ogType="article"
       ogImage={articleOgImagePath}
-      ogImageWidth={article.ogImage ? undefined : ARTICLE_OG_SIZE.width}
-      ogImageHeight={article.ogImage ? undefined : ARTICLE_OG_SIZE.height}
+      ogImageWidth={article.ogImage || article.coverImage?.src ? undefined : ARTICLE_OG_SIZE.width}
+      ogImageHeight={article.ogImage || article.coverImage?.src ? undefined : ARTICLE_OG_SIZE.height}
       articlePublishedAt={article.publishedAt}
       articleModifiedAt={article.updatedAt}
       schemaType="Article"
@@ -119,6 +119,16 @@ const schemaGraph =
             updatedAt={article.updatedAt}
             keywords={article.keywords}
           />
+
+          {article.coverImage?.src && (
+            <figure class="blog-article__cover">
+              <img
+                src={article.coverImage.src}
+                alt={article.coverImage.alt || article.title}
+                loading="eager"
+              />
+            </figure>
+          )}
 
           <div class="blog-article__columns">
             <div class="blog-article__content">
@@ -178,6 +188,20 @@ const schemaGraph =
     display: flex;
     flex-direction: column;
     gap: 2rem;
+  }
+
+  .blog-article__cover {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: rgb(var(--surface-muted-rgb, 241 245 249) / 1);
+  }
+
+  .blog-article__cover img {
+    display: block;
+    width: 100%;
+    max-height: 28rem;
+    object-fit: cover;
   }
 
   .blog-article__columns {

@@ -48,12 +48,20 @@ function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
   return lines;
 }
 
-export function getArticleOgImagePath(article: Pick<Article, 'slug' | 'ogImage'>): string {
-  return article.ogImage ?? `/blog/og/${article.slug}`;
+export function getArticleOgImagePath(
+  article: Pick<Article, 'slug' | 'ogImage' | 'coverImage'>,
+): string {
+  if (article.ogImage) return article.ogImage;
+  if (article.coverImage?.src) return article.coverImage.src;
+  return `/blog/og/${article.slug}`;
 }
 
-export function getArticleOgImageUrl(article: Pick<Article, 'slug' | 'ogImage'>): string {
-  return new URL(getArticleOgImagePath(article), SITE.url).href;
+export function getArticleOgImageUrl(
+  article: Pick<Article, 'slug' | 'ogImage' | 'coverImage'>,
+): string {
+  const path = getArticleOgImagePath(article);
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  return new URL(path, SITE.url).href;
 }
 
 export function renderArticleOgSvg(article: Pick<Article, 'title' | 'description' | 'keywords'>): string {

@@ -3,9 +3,17 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface ArticleCoverImage {
+  src: string;
+  alt?: string;
+}
+
 export interface ArticleSection {
-  type: 'p' | 'h2' | 'h3' | 'ul';
-  content: string | string[];
+  type: 'p' | 'h2' | 'h3' | 'ul' | 'image';
+  content?: string | string[];
+  src?: string;
+  alt?: string;
+  caption?: string;
 }
 
 export interface Article {
@@ -17,6 +25,7 @@ export interface Article {
   keywords: string[];
   sections: ArticleSection[];
   faq?: FaqItem[];
-  /** Кастомная OG-картинка (URL или путь). Иначе — /blog/og/{slug} */
+  coverImage?: ArticleCoverImage;
+  /** Кастомная OG-картинка (URL или путь). Иначе — coverImage или /blog/og/{slug} */
   ogImage?: string;
 }

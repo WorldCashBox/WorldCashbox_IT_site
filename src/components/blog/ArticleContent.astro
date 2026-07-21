@@ -28,6 +28,19 @@ let headingIndex = 0;
     <div class="article-prose">
       {
         sections.map((section, index) => {
+          if (section.type === 'image' && section.src) {
+            const alt = section.alt || section.caption || '';
+            return (
+              <figure class="article-prose__figure">
+                <img class="article-prose__img" src={section.src} alt={alt} loading="lazy" />
+                {(section.caption || section.alt) && (
+                  <figcaption class="article-prose__caption">
+                    {section.caption || section.alt}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          }
           if (section.type === 'h2') {
             const id = tocItems[headingIndex++]?.id;
             return (
@@ -138,6 +151,26 @@ let headingIndex = 0;
 
   .article-prose__ul li:last-child {
     margin-bottom: 0;
+  }
+
+  .article-prose__figure {
+    margin: 1.75rem 0 2rem;
+  }
+
+  .article-prose__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+    background: rgb(var(--surface-muted-rgb, 241 245 249) / 1);
+  }
+
+  .article-prose__caption {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-text-muted, #64748b);
+    text-align: center;
   }
 
   .article-prose--empty {
