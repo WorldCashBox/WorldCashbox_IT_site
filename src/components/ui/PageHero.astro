@@ -153,6 +153,17 @@ const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
   .page-hero__container {
     position: relative;
     z-index: 2;
+    pointer-events: none;
+  }
+
+  .page-hero__container a,
+  .page-hero__container button,
+  .page-hero__container input,
+  .page-hero__container textarea,
+  .page-hero__container select,
+  .page-hero__container summary,
+  .page-hero__container [tabindex]:not([tabindex='-1']) {
+    pointer-events: auto;
   }
 
   .page-hero__magnetic--subtle {
@@ -185,6 +196,7 @@ const showCtas = variant !== 'minimal' && (primaryCta || secondaryCta);
 
   .page-hero__aside {
     min-width: 0;
+    pointer-events: auto;
   }
 
   .page-hero__kicker {

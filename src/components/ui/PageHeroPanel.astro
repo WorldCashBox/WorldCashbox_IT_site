@@ -3,7 +3,7 @@ import { ArrowRight } from '@lucide/astro';
 
 interface FeatureItem {
   title: string;
-  text: string;
+  text?: string;
 }
 
 interface LinkItem {
@@ -46,7 +46,7 @@ const items = hasLinks ? links : features;
               <div class="page-hero-panel__row">
                 <span class="page-hero-panel__copy">
                   <span class="page-hero-panel__title">{item.title}</span>
-                  <span class="page-hero-panel__hint">{item.text}</span>
+                  {item.text && <span class="page-hero-panel__hint">{item.text}</span>}
                 </span>
               </div>
             </li>

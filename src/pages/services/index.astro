@@ -4,10 +4,11 @@ import PageHero from '@/components/ui/PageHero.astro';
 import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
 import Contact from '@/components/sections/Contact.astro';
 import ServicesHub from '@/components/landing/ServicesHub.astro';
+import FeaturedCases from '@/components/sections/FeaturedCases.astro';
 import { LANDING_PAGES } from '@/data/landings';
 import { SITE } from '@/data/site';
 
-const hubSlugs = ['crm', 'bitrix24', 'websites', 'bots', 'integrations', '1c'] as const;
+const hubSlugs = ['crm', 'bitrix24', 'websites', 'bots', 'integrations', 'uchet'] as const;
 
 const hubLinks = hubSlugs.flatMap((slug) => {
   const landing = LANDING_PAGES[slug];
@@ -38,6 +39,8 @@ const hubLinks = hubSlugs.flatMap((slug) => {
   </PageHero>
 
   <ServicesHub />
+
+  <FeaturedCases />
 
   <Contact source="Хаб: Услуги" />
 </Layout>

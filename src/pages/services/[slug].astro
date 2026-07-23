@@ -9,6 +9,11 @@ export function getStaticPaths() {
 }
 
 const slug = Astro.params.slug ?? '';
+
+if (slug === 'iiko') {
+  return Astro.redirect('/services/uchet', 301);
+}
+
 const landing = getLanding(slug);
 
 if (!landing) {

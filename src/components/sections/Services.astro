@@ -112,7 +112,7 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
                     <span class="services-bento__title">{service.title}</span>
                     <span class="services-bento__desc">{service.description}</span>
                     <span class="services-bento__cta">
-                      <span>Подробнее</span>
+                      <span>Открыть услугу</span>
                       <ArrowUpRight size={16} stroke-width={2} />
                     </span>
                   </a>
@@ -354,9 +354,9 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
   }
 
   .services-bento__cta svg {
-    opacity: 0;
-    filter: blur(4px);
-    transform: scale(0.25) translate(-2px, 2px);
+    opacity: 0.85;
+    filter: none;
+    transform: scale(1) translate(1px, -1px);
     transition:
       opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
       transform 0.28s cubic-bezier(0.2, 0, 0, 1),
@@ -539,10 +539,10 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
     align-items: flex-start;
     justify-content: center;
     padding-top: 0.1rem;
-    color: var(--color-text-muted);
-    opacity: 0;
-    filter: blur(3px);
-    transform: scale(0.25) translate(-3px, 3px);
+    color: rgb(var(--accent-strong-rgb));
+    opacity: 0.7;
+    filter: none;
+    transform: none;
     transition:
       opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
       transform 0.28s cubic-bezier(0.2, 0, 0, 1),
@@ -570,8 +570,8 @@ const stackServices = SERVICES.filter((s) => s.id !== 'crm' && s.id !== 'website
 
     .services-stack__link:hover .services-stack__arrow {
       opacity: 1;
-      filter: blur(0);
-      transform: scale(1) translate(1px, -1px);
+      filter: none;
+      transform: translate(2px, -1px);
       color: rgb(var(--accent-strong-rgb));
     }
   }

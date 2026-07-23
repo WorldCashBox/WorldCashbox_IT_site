@@ -11,7 +11,7 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 <section class="hero-ledger section-padding relative overflow-hidden">
   <MagneticBoxesBg />
 
-  <div class="container-page relative z-[2]">
+  <div class="container-page relative z-[2] hero-ledger__content">
     <div class="hero-ledger__grid">
       <div class="hero-ledger__pitch">
         <p class="hero-ledger__kicker">
@@ -151,6 +151,17 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   .hero-ledger.section-padding {
     padding-top: clamp(1.25rem, 2.5vw, 2rem);
     padding-bottom: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .hero-ledger__content {
+    pointer-events: none;
+  }
+
+  .hero-ledger__content a,
+  .hero-ledger__content button,
+  .hero-ledger__content [tabindex]:not([tabindex='-1']),
+  .hero-ledger__content canvas {
+    pointer-events: auto;
   }
 
   @media (min-width: 1024px) {

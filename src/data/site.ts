@@ -139,8 +139,9 @@ export const FOOTER_SECTIONS = [
   {
     title: 'Направления',
     links: [
+      { href: '/services/bitrix24', label: 'Bitrix24' },
       { href: '/services/amocrm', label: 'amoCRM' },
-      { href: '/services/iiko', label: 'iiko' },
+      { href: '/services/uchet', label: 'Товароучёт' },
       { href: '/services/markirovka', label: 'Маркировка' },
       { href: '/services/1c', label: 'Интеграция 1С' },
       { href: '/regions/', label: 'Города' },
@@ -161,7 +162,7 @@ export const PROOF_STATS = [
 ] as const;
 
 export const HERO_DIRECTIONS = [
-  { label: 'CRM', href: '/services/crm', hint: 'Воронки, лиды и автоматизация продаж' },
+  { label: 'CRM под вас', href: '/services/crm', hint: 'Воронки, лиды и автоматизация продаж' },
   { label: 'Bitrix24', href: '/services/bitrix24', hint: 'Внедрение и настройка под ключ' },
   { label: 'Разработка', href: '/services/development', hint: 'Веб-приложения и внутренние системы' },
   { label: 'Сайты', href: '/services/websites', hint: 'Лендинги, корпоративные сайты, каталоги' },
@@ -174,31 +175,34 @@ export function heroDirectionId(href: string): string {
   return href.split('/').filter(Boolean).pop() ?? href;
 }
 
-/** Короткие подписи для плавающих блоков в hero */
-export const MAGNETIC_BOX_LABELS = [
-  'CRM',
-  'Bitrix24',
-  'amoCRM',
-  'Сайты',
-  'Боты',
-  'ИИ',
-  'API',
-  '1С',
-  'Telegram',
-  'WhatsApp',
-  'Интеграции',
-  'Разработка',
-  'Автоматизация',
-  'MVP',
-  'Webhook',
-  'Поддержка',
+/** Плавающие блоки в hero — подпись и куда ведёт клик */
+export const MAGNETIC_BOXES = [
+  { label: 'CRM', href: '/services/crm' },
+  { label: 'Bitrix24', href: '/services/bitrix24' },
+  { label: 'amoCRM', href: '/services/amocrm' },
+  { label: 'Сайты', href: '/services/websites' },
+  { label: 'Боты', href: '/services/bots' },
+  { label: 'ИИ', href: '/services/ai' },
+  { label: 'API', href: '/services/integrations' },
+  { label: '1С', href: '/services/1c' },
+  { label: 'Telegram', href: '/services/bots' },
+  { label: 'WhatsApp', href: '/services/bots' },
+  { label: 'Интеграции', href: '/services/integrations' },
+  { label: 'Разработка', href: '/services/development' },
+  { label: 'Автоматизация', href: '/services/crm' },
+  { label: 'MVP', href: '/services/development' },
+  { label: 'Webhook', href: '/services/integrations' },
+  { label: 'Учёт', href: '/services/uchet' },
 ] as const;
+
+/** @deprecated Используйте MAGNETIC_BOXES */
+export const MAGNETIC_BOX_LABELS = MAGNETIC_BOXES.map((box) => box.label);
 
 export const SERVICES = [
   {
     id: 'crm',
     href: '/services/crm',
-    title: 'CRM и автоматизация',
+    title: 'CRM под вас',
     description:
       'Внедряем Bitrix24, amoCRM и другие CRM: воронки, роботы, отчётность. Дорабатываем, если коробки не хватает.',
     icon: 'settings' as const,
@@ -354,6 +358,8 @@ export const NOINDEX_PATHS = [
 export const REDIRECTS: Record<string, string> = {
   '/vladivostok': '/regions/vladivostok',
   '/vladivostok/': '/regions/vladivostok',
+  '/services/iiko': '/services/uchet',
+  '/services/iiko/': '/services/uchet',
   '/pustayastranitsa_xduk/': '/projects/websites',
   '/pustayastranitsa_xduk': '/projects/websites',
   '/pustayastranitsa_dvjh/': '/projects/crm',

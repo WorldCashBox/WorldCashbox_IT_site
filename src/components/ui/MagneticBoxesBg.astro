@@ -1,5 +1,5 @@
 ---
-import { MAGNETIC_BOX_LABELS } from '@/data/site';
+import { MAGNETIC_BOXES } from '@/data/site';
 
 interface Props {
   class?: string;
@@ -11,8 +11,9 @@ const { class: className = '' } = Astro.props;
 <div
   class:list={['magnetic-boxes', className]}
   data-magnetic-boxes
-  data-labels={JSON.stringify(MAGNETIC_BOX_LABELS)}
-  aria-hidden="true"
+  data-boxes={JSON.stringify(MAGNETIC_BOXES)}
+  role="navigation"
+  aria-label="Быстрый переход к услугам"
 ></div>
 
 <style is:global>
@@ -46,6 +47,26 @@ const { class: className = '' } = Astro.props;
     box-shadow: var(--magnetic-box-shadow);
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
+    pointer-events: auto;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .magnetic-boxes__box:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .magnetic-boxes__box:hover {
+      border-color: var(--magnetic-box-active-border);
+      box-shadow: var(--magnetic-box-active-shadow);
+    }
   }
 
   .magnetic-boxes__box::after {

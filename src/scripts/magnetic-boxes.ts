@@ -19,6 +19,18 @@ const STATIC_LAYOUT: Array<{ x: number; y: number }> = [
   { x: 0.18, y: 0.84 },
 ];
 
+const FALLBACK_BOXES = [
+  { label: 'CRM', href: '/services/crm' },
+  { label: 'Сайты', href: '/services/websites' },
+  { label: 'Боты', href: '/services/bots' },
+  { label: 'ИИ', href: '/services/ai' },
+] as const;
+
+interface MagneticBoxItem {
+  label: string;
+  href: string;
+}
+
 function isStaticMode() {
   return (
     window.matchMedia('(max-width: 767px)').matches ||
@@ -26,19 +38,34 @@ function isStaticMode() {
   );
 }
 
-function readLabels(container: HTMLElement): string[] {
+function readBoxes(container: HTMLElement): MagneticBoxItem[] {
   try {
-    const raw = container.dataset.labels;
-    if (!raw) return [];
+    const raw = container.dataset.boxes ?? container.dataset.labels;
+    if (!raw) return [...FALLBACK_BOXES];
     const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+    if (!Array.isArray(parsed) || parsed.length === 0) return [...FALLBACK_BOXES];
+
+    if (typeof parsed[0] === 'string') {
+      return (parsed as string[]).map((label) => ({
+        label,
+        href: FALLBACK_BOXES.find((item) => item.label === label)?.href ?? '/services',
+      }));
+    }
+
+    return parsed
+      .filter((item): item is MagneticBoxItem => {
+        if (!item || typeof item !== 'object') return false;
+        const record = item as Record<string, unknown>;
+        return typeof record.label === 'string' && typeof record.href === 'string';
+      })
+      .map((item) => ({ label: item.label, href: item.href }));
   } catch {
-    return [];
+    return [...FALLBACK_BOXES];
   }
 }
 
 interface Box {
-  el: HTMLDivElement;
+  el: HTMLAnchorElement;
   x: number;
   y: number;
   vx: number;
@@ -46,10 +73,24 @@ interface Box {
   active: boolean;
 }
 
-function boxSize(el: HTMLDivElement) {
+function boxSize(el: HTMLElement) {
   const w = el.offsetWidth || BOX_W;
   const h = el.offsetHeight || BOX_H;
   return { w, h };
+}
+
+function createBoxEl(item: MagneticBoxItem): HTMLAnchorElement {
+  const el = document.createElement('a');
+  el.className = 'magnetic-boxes__box';
+  el.href = item.href;
+  el.setAttribute('aria-label', `${item.label} — перейти к услуге`);
+
+  const label = document.createElement('span');
+  label.className = 'magnetic-boxes__label';
+  label.textContent = item.label;
+  el.appendChild(label);
+
+  return el;
 }
 
 function initStaticMagneticBoxes(container: HTMLElement): () => void {
@@ -57,8 +98,7 @@ function initStaticMagneticBoxes(container: HTMLElement): () => void {
   layer.className = 'magnetic-boxes__layer';
   container.appendChild(layer);
 
-  const labels = readLabels(container);
-  const fallback = ['CRM', 'Сайты', 'Боты', 'ИИ'];
+  const boxes = readBoxes(container);
   const count = Math.min(BOX_COUNT, STATIC_LAYOUT.length);
 
   const placeBoxes = () => {
@@ -66,12 +106,12 @@ function initStaticMagneticBoxes(container: HTMLElement): () => void {
     const ch = container.clientHeight;
     if (!cw || !ch) return;
 
-    const sample = layer.querySelector<HTMLDivElement>('.magnetic-boxes__box');
+    const sample = layer.querySelector<HTMLElement>('.magnetic-boxes__box');
     const { w, h } = sample ? boxSize(sample) : { w: BOX_W, h: BOX_H };
     const maxX = Math.max(cw - w, 0);
     const maxY = Math.max(ch - h, 0);
 
-    layer.querySelectorAll<HTMLDivElement>('.magnetic-boxes__box').forEach((el, index) => {
+    layer.querySelectorAll<HTMLElement>('.magnetic-boxes__box').forEach((el, index) => {
       const slot = STATIC_LAYOUT[index % STATIC_LAYOUT.length];
       const x = Math.min(slot.x * maxX, maxX);
       const y = Math.min(slot.y * maxY, maxY);
@@ -80,14 +120,8 @@ function initStaticMagneticBoxes(container: HTMLElement): () => void {
   };
 
   for (let i = 0; i < count; i++) {
-    const el = document.createElement('div');
-    el.className = 'magnetic-boxes__box';
-
-    const label = document.createElement('span');
-    label.className = 'magnetic-boxes__label';
-    label.textContent = labels[i % labels.length] ?? fallback[i % fallback.length] ?? 'CRM';
-    el.appendChild(label);
-    layer.appendChild(el);
+    const item = boxes[i % boxes.length] ?? FALLBACK_BOXES[i % FALLBACK_BOXES.length];
+    layer.appendChild(createBoxEl(item));
   }
 
   placeBoxes();
@@ -126,17 +160,11 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
     };
   };
 
-  const labels = readLabels(container);
-  const fallback = ['CRM', 'Сайты', 'Боты', 'ИИ'];
+  const items = readBoxes(container);
 
   for (let i = 0; i < BOX_COUNT; i++) {
-    const el = document.createElement('div');
-    el.className = 'magnetic-boxes__box';
-
-    const label = document.createElement('span');
-    label.className = 'magnetic-boxes__label';
-    label.textContent = labels[i % labels.length] ?? fallback[i % fallback.length] ?? 'CRM';
-    el.appendChild(label);
+    const item = items[i % items.length] ?? FALLBACK_BOXES[i % FALLBACK_BOXES.length];
+    const el = createBoxEl(item);
     layer.appendChild(el);
 
     boxes.push({

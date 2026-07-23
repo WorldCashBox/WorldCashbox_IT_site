@@ -15,7 +15,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
     subtitle:
       'Офис в городе: очные встречи, выезд на объект и локальная поддержка. Параллельно ведём проекты по всей России: CRM, сайты, боты, 1С и разработка.',
     previewHook: 'Офис, выезд и поддержка в Приморье',
-    platforms: ['Офис', 'Выезд', 'CRM', 'iiko', '1С', 'Кассы'],
+    platforms: ['Офис', 'Выезд', 'CRM', 'Товароучёт', '1С', 'Кассы'],
     intro:
       'Штаб-квартира WorldCashbox во Владивостоке, ул. Толстого, 32А. Кассы, оборудование и маркировка на worldcashbox.ru. На digital.worldcashbox.ru: разработка, CRM, интеграции и цифровые сервисы для бизнеса в регионе и по всей стране.',
     features: [
@@ -61,7 +61,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       },
     ],
     relatedSlugs: ['khabarovsk', 'blagoveshchensk', 'novosibirsk'],
-    serviceLinks: ['crm', 'iiko', 'markirovka', 'development', '1c'],
+    serviceLinks: ['crm', 'uchet', 'markirovka', 'development', '1c'],
     schemaServiceType: 'Автоматизация и разработка во Владивостоке',
   },
 
@@ -77,7 +77,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
     subtitle:
       'Автоматизируем продажи и операции для хабаровского бизнеса: CRM, интеграции, сайты и боты. Штаб во Владивостоке, тот же часовой пояс, быстрые созвоны и понятные сроки.',
     previewHook: 'CRM и интеграции в одном поясе с ДФО',
-    platforms: ['CRM', 'Bitrix24', 'Логистика', '1С', 'iiko'],
+    platforms: ['CRM', 'Bitrix24', 'Логистика', '1С', 'Товароучёт'],
     intro:
       'Хабаровск как логистический и торговый узел ДФО. Закрываем digital-задачи удалённо: воронки продаж, связки с 1С и мессенджерами, сайты под заявки. Оборудование и кассы для точек в регионе через worldcashbox.ru и партнёрскую сеть.',
     features: [
@@ -123,7 +123,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       },
     ],
     relatedSlugs: ['vladivostok', 'blagoveshchensk', 'irkutsk'],
-    serviceLinks: ['crm', 'bitrix24', 'integrations', 'iiko', 'websites'],
+    serviceLinks: ['crm', 'bitrix24', 'integrations', 'uchet', 'websites'],
     schemaServiceType: 'Автоматизация и CRM в Хабаровске',
   },
 
@@ -325,7 +325,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
     subtitle:
       'Помогаем иркутскому бизнесу закрывать заявки и брони быстрее: CRM, сайты, боты и интеграции. Удалённое внедрение с федеральным опытом WorldCashbox.',
     previewHook: 'CRM для туризма, услуг и торговли',
-    platforms: ['CRM', 'Туризм', 'Боты', 'iiko', 'Сайты'],
+    platforms: ['CRM', 'Туризм', 'Боты', 'Товароучёт', 'Сайты'],
     intro:
       'Иркутск и Байкал: сильный сегмент гостеприимства, туруслуг и сезонного спроса плюс классическая розница. Настраиваем цифровые воронки так, чтобы пиковые периоды не ломали учёт заявок, а менеджеры работали в одной системе.',
     features: [
@@ -371,7 +371,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       },
     ],
     relatedSlugs: ['novosibirsk', 'krasnoyarsk', 'khabarovsk', 'vladivostok'],
-    serviceLinks: ['crm', 'websites', 'bots', 'iiko', 'integrations'],
+    serviceLinks: ['crm', 'websites', 'bots', 'uchet', 'integrations'],
     schemaServiceType: 'Автоматизация и CRM в Иркутске',
   },
 

@@ -121,9 +121,8 @@ const heroFootnote = isVladivostokRegion
     ? 'Первая консультация бесплатно · работаем онлайн, офис во Владивостоке'
     : undefined;
 
-const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
-  title: feature.title,
-  text: feature.description,
+const heroDeliverables = landing.deliverables.slice(0, 5).map((item) => ({
+  title: item,
 }));
 ---
 
@@ -150,7 +149,7 @@ const heroFeatures = landing.features.slice(0, 4).map((feature) => ({
         <LandingPlatformTags slot="extra" platforms={landing.platforms} />
       )
     }
-    <PageHeroPanel slot="aside" label={asideLabel} features={heroFeatures} />
+    <PageHeroPanel slot="aside" label={asideLabel} features={heroDeliverables} />
   </PageHero>
 
   {landing.slug === 'bitrix24' && <BitrixPartnerProfile />}

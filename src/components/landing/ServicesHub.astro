@@ -9,7 +9,7 @@ import {
   Puzzle,
   Code,
   Layers,
-  UtensilsCrossed,
+  Package,
   Tag,
   Database,
   ArrowUpRight,
@@ -25,7 +25,7 @@ const icons: Record<string, typeof Settings> = {
   integrations: Puzzle,
   amocrm: Layers,
   '1c': Database,
-  iiko: UtensilsCrossed,
+  uchet: Package,
   markirovka: Tag,
 };
 ---
@@ -60,7 +60,10 @@ const icons: Record<string, typeof Settings> = {
                         {landing.previewHook ?? landing.subtitle}
                       </span>
                     </span>
-                    <ArrowUpRight class="services-hub__arrow" size={18} aria-hidden="true" />
+                    <span class="services-hub__cta" aria-hidden="true">
+                      <span>Открыть</span>
+                      <ArrowUpRight class="services-hub__arrow" size={18} />
+                    </span>
                   </a>
                 </li>
               );
@@ -186,6 +189,16 @@ const icons: Record<string, typeof Settings> = {
       box-shadow 0.25s ease;
   }
 
+  .services-hub__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(var(--accent-strong-rgb));
+    white-space: nowrap;
+  }
+
   @media (min-width: 768px) {
     .services-hub__link {
       padding: 1rem 1.25rem;
@@ -216,8 +229,8 @@ const icons: Record<string, typeof Settings> = {
 
     .services-hub__link:hover .services-hub__arrow {
       opacity: 1;
-      filter: blur(0);
-      transform: scale(1) translate(1px, -1px);
+      filter: none;
+      transform: translate(2px, -1px);
       color: rgb(var(--accent-strong-rgb));
     }
 
@@ -273,10 +286,10 @@ const icons: Record<string, typeof Settings> = {
   }
 
   .services-hub__arrow {
-    color: var(--color-text-muted);
-    opacity: 0.45;
-    filter: blur(1px);
-    transform: scale(0.85);
+    color: rgb(var(--accent-strong-rgb));
+    opacity: 0.65;
+    filter: none;
+    transform: none;
     transition:
       opacity 0.28s cubic-bezier(0.2, 0, 0, 1),
       transform 0.28s cubic-bezier(0.2, 0, 0, 1),
