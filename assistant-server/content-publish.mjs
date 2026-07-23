@@ -6,7 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.join(__dirname, '..');
 const ARTICLES_DIR = path.join(PROJECT_ROOT, 'data', 'articles');
 
-const SECTION_TYPES = new Set(['p', 'h2', 'h3', 'ul']);
+const SECTION_TYPES = new Set(['p', 'h2', 'h3', 'ul', 'image']);
 
 function validateArticle(data) {
   if (!data || typeof data !== 'object') return false;
@@ -20,7 +20,9 @@ function validateArticle(data) {
   for (const section of article.sections) {
     if (!section || typeof section !== 'object') return false;
     if (!SECTION_TYPES.has(section.type)) return false;
-    if (section.type === 'ul') {
+    if (section.type === 'image') {
+      if (typeof section.src !== 'string' || !section.src.trim()) return false;
+    } else if (section.type === 'ul') {
       if (!Array.isArray(section.content)) return false;
     } else if (typeof section.content !== 'string') {
       return false;
