@@ -83,12 +83,19 @@ function createBoxEl(item: MagneticBoxItem): HTMLAnchorElement {
   const el = document.createElement('a');
   el.className = 'magnetic-boxes__box';
   el.href = item.href;
+  el.title = `${item.label} — открыть услугу`;
   el.setAttribute('aria-label', `${item.label} — перейти к услуге`);
 
   const label = document.createElement('span');
   label.className = 'magnetic-boxes__label';
   label.textContent = item.label;
   el.appendChild(label);
+
+  const cue = document.createElement('span');
+  cue.className = 'magnetic-boxes__cue';
+  cue.setAttribute('aria-hidden', 'true');
+  cue.textContent = '→';
+  el.appendChild(cue);
 
   return el;
 }

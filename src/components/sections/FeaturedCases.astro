@@ -4,17 +4,35 @@ import CaseSpotlightCard from '@/components/ui/CaseSpotlightCard.astro';
 import SectionShell from '@/components/ui/SectionShell.astro';
 import { ArrowRight } from '@lucide/astro';
 
+interface Props {
+  /** Более заметный блок на хабе услуг */
+  spotlight?: boolean;
+}
+
+const { spotlight = false } = Astro.props;
 const featured = crmProjects.slice(0, 2);
 ---
 
-<SectionShell id="cases-preview">
+<SectionShell id="cases-preview" class={spotlight ? 'featured-cases featured-cases--spotlight' : 'featured-cases'}>
   <div class="container-page relative z-[1]">
     <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div data-reveal>
+        {spotlight && <p class="featured-cases__eyebrow">Практика</p>}
         <h2 class="section-title">Наши кейсы</h2>
-        <p class="section-subtitle">Примеры из нашей практики</p>
+        <p class="section-subtitle">
+          {spotlight
+            ? 'Реальные внедрения — смотрите результаты до разговора о вашей задаче'
+            : 'Примеры из нашей практики'}
+        </p>
       </div>
-      <a href="/projects/crm" class="btn-secondary inline-flex items-center gap-2 self-start text-sm" data-reveal>
+      <a
+        href="/projects/crm"
+        class:list={[
+          'inline-flex items-center gap-2 self-start text-sm',
+          spotlight ? 'btn-primary' : 'btn-secondary',
+        ]}
+        data-reveal
+      >
         Все кейсы
         <ArrowRight size={16} aria-hidden="true" />
       </a>
@@ -31,3 +49,28 @@ const featured = crmProjects.slice(0, 2);
     </div>
   </div>
 </SectionShell>
+
+<style>
+  .featured-cases--spotlight {
+    position: relative;
+  }
+
+  .featured-cases--spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 55% at 12% 20%, rgb(var(--accent-rgb) / 0.1), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 88% 80%, rgb(var(--accent-rgb) / 0.07), transparent 55%);
+  }
+
+  .featured-cases__eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(var(--accent-strong-rgb));
+  }
+</style>

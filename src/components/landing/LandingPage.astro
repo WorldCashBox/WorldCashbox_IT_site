@@ -99,7 +99,14 @@ const serviceLinksTitle =
       : `Услуги для ${regionForPhrase(landing.slug)}`
     : 'Услуги для этой отрасли';
 
-const scopeTitle = isRegion ? `Что делаем ${regionInPhrase(landing.slug)}` : 'Что делаем';
+const scopeTitle =
+  section === 'services'
+    ? 'Направления работ'
+    : isRegion
+      ? `Что делаем ${regionInPhrase(landing.slug)}`
+      : 'Что делаем';
+
+const scopeIntro = section === 'services' ? undefined : landing.intro;
 
 const scopeStackLabel =
   section === 'services'
@@ -156,7 +163,7 @@ const heroDeliverables = landing.deliverables.slice(0, 5).map((item) => ({
 
   <ServiceScope
     title={scopeTitle}
-    intro={landing.intro}
+    intro={scopeIntro}
     features={landing.features}
     stackLabel={scopeStackLabel}
   />

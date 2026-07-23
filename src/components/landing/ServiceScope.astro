@@ -3,7 +3,7 @@ import type { LandingFeature } from '@/data/landings';
 import SectionShell from '@/components/ui/SectionShell.astro';
 
 interface Props {
-  intro: string;
+  intro?: string;
   features: readonly LandingFeature[];
   title?: string;
   stackLabel?: string;
@@ -21,7 +21,7 @@ const {
   <div class="container-page service-scope relative z-[1]">
     <header class="service-scope__header" data-reveal>
       <h2 class="section-title-display">{title}</h2>
-      <p class="service-scope__intro">{intro}</p>
+      {intro && <p class="service-scope__intro">{intro}</p>}
     </header>
 
     <ul class="service-scope__grid" role="list" aria-label={stackLabel}>
@@ -80,7 +80,7 @@ const {
   .service-scope__grid {
     display: grid;
     gap: 0.875rem;
-    margin: 2rem 0 0;
+    margin: 1.75rem 0 0;
     padding: 0;
     list-style: none;
   }
@@ -94,8 +94,12 @@ const {
 
   @media (min-width: 1024px) {
     .service-scope__grid {
-      margin-top: 2.5rem;
+      margin-top: 2rem;
       gap: 1.125rem;
+    }
+
+    .service-scope__header:has(.service-scope__intro) + .service-scope__grid {
+      margin-top: 2.5rem;
     }
   }
 

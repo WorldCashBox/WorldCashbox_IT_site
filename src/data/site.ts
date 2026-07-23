@@ -139,7 +139,7 @@ export const FOOTER_SECTIONS = [
   {
     title: 'Направления',
     links: [
-      { href: '/services/bitrix24', label: 'Bitrix24' },
+      { href: '/services/bitrix24', label: 'Битрикс24' },
       { href: '/services/amocrm', label: 'amoCRM' },
       { href: '/services/uchet', label: 'Товароучёт' },
       { href: '/services/markirovka', label: 'Маркировка' },
