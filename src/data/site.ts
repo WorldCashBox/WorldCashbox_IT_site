@@ -175,7 +175,7 @@ export function heroDirectionId(href: string): string {
   return href.split('/').filter(Boolean).pop() ?? href;
 }
 
-/** Плавающие блоки в hero — подпись и куда ведёт клик */
+/** Плавающие блоки в hero — один ярлык на уникальный URL услуги */
 export const MAGNETIC_BOXES = [
   { label: 'CRM', href: '/services/crm' },
   { label: 'Bitrix24', href: '/services/bitrix24' },
@@ -183,16 +183,11 @@ export const MAGNETIC_BOXES = [
   { label: 'Сайты', href: '/services/websites' },
   { label: 'Боты', href: '/services/bots' },
   { label: 'ИИ', href: '/services/ai' },
-  { label: 'API', href: '/services/integrations' },
-  { label: '1С', href: '/services/1c' },
-  { label: 'Telegram', href: '/services/bots' },
-  { label: 'WhatsApp', href: '/services/bots' },
   { label: 'Интеграции', href: '/services/integrations' },
+  { label: '1С', href: '/services/1c' },
   { label: 'Разработка', href: '/services/development' },
-  { label: 'Автоматизация', href: '/services/crm' },
-  { label: 'MVP', href: '/services/development' },
-  { label: 'Webhook', href: '/services/integrations' },
   { label: 'Учёт', href: '/services/uchet' },
+  { label: 'Маркировка', href: '/services/markirovka' },
 ] as const;
 
 /** @deprecated Используйте MAGNETIC_BOXES */

@@ -85,6 +85,8 @@ function createBoxEl(item: MagneticBoxItem): HTMLAnchorElement {
   el.href = item.href;
   el.title = `${item.label} — открыть услугу`;
   el.setAttribute('aria-label', `${item.label} — перейти к услуге`);
+  // Pointer/click affordance only — primary keyboard nav is header + direction chips.
+  el.tabIndex = -1;
 
   const label = document.createElement('span');
   label.className = 'magnetic-boxes__label';
@@ -106,7 +108,7 @@ function initStaticMagneticBoxes(container: HTMLElement): () => void {
   container.appendChild(layer);
 
   const boxes = readBoxes(container);
-  const count = Math.min(BOX_COUNT, STATIC_LAYOUT.length);
+  const count = Math.min(BOX_COUNT, boxes.length, STATIC_LAYOUT.length);
 
   const placeBoxes = () => {
     const cw = container.clientWidth;
@@ -127,7 +129,7 @@ function initStaticMagneticBoxes(container: HTMLElement): () => void {
   };
 
   for (let i = 0; i < count; i++) {
-    const item = boxes[i % boxes.length] ?? FALLBACK_BOXES[i % FALLBACK_BOXES.length];
+    const item = boxes[i] ?? FALLBACK_BOXES[i % FALLBACK_BOXES.length];
     layer.appendChild(createBoxEl(item));
   }
 
@@ -168,9 +170,10 @@ export function initMagneticBoxes(container: HTMLElement): () => void {
   };
 
   const items = readBoxes(container);
+  const count = Math.min(BOX_COUNT, items.length);
 
-  for (let i = 0; i < BOX_COUNT; i++) {
-    const item = items[i % items.length] ?? FALLBACK_BOXES[i % FALLBACK_BOXES.length];
+  for (let i = 0; i < count; i++) {
+    const item = items[i] ?? FALLBACK_BOXES[i % FALLBACK_BOXES.length];
     const el = createBoxEl(item);
     layer.appendChild(el);
 

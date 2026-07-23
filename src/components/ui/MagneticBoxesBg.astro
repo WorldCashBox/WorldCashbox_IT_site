@@ -12,7 +12,7 @@ const { class: className = '' } = Astro.props;
   class:list={['magnetic-boxes', className]}
   data-magnetic-boxes
   data-boxes={JSON.stringify(MAGNETIC_BOXES)}
-  role="navigation"
+  role="group"
   aria-label="Быстрый переход к услугам"
 ></div>
 
@@ -155,22 +155,27 @@ const { class: className = '' } = Astro.props;
 
   @media (max-width: 767px) {
     .magnetic-boxes {
-      opacity: 0.5;
+      opacity: 0.62;
       mask-image: radial-gradient(ellipse 100% 52% at 50% 14%, black 10%, transparent 62%);
       -webkit-mask-image: radial-gradient(ellipse 100% 52% at 50% 14%, black 10%, transparent 62%);
     }
 
     .magnetic-boxes__box {
-      width: 96px;
-      height: 44px;
+      width: 104px;
+      height: 48px;
       border-radius: 10px;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
 
     .magnetic-boxes__label {
-      font-size: 0.5rem;
+      font-size: 0.5625rem;
       letter-spacing: 0.04em;
+    }
+
+    .magnetic-boxes__cue {
+      opacity: 0.55;
+      transform: none;
     }
   }
 
