@@ -21,6 +21,9 @@ function withoutTrailingSlash(url) {
 
 export default defineConfig({
   site: 'https://digital.worldcashbox.ru',
+  build: {
+    format: 'file',
+  },
   trailingSlash: 'never',
   adapter: node({ mode: 'standalone' }),
   integrations: [

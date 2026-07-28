@@ -118,8 +118,11 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
     # Не fallback на index.html — иначе soft-404 (200 + контент главной).
+    # Astro trailingSlash never: отдаём /path → /path/index.html без 301 на /path/
+    # (раньше $uri/ заставлял nginx редиректить на trailing slash).
+    rewrite ^/(?!api/)(.+)/$ /$1 permanent;
     location / {
-        try_files $uri $uri/ $uri.html =404;
+        try_files $uri $uri.html $uri/index.html =404;
     }
 
     error_page 404 /404.html;
