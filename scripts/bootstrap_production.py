@@ -117,8 +117,9 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
+    # Не fallback на index.html — иначе soft-404 (200 + контент главной).
     location / {
-        try_files $uri $uri/ /index.html;
+        try_files $uri $uri/ $uri.html =404;
     }
 
     error_page 404 /404.html;
