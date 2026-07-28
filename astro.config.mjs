@@ -6,19 +6,37 @@ import { NOINDEX_PATHS } from './src/data/site.ts';
 
 const noindexSet = new Set(NOINDEX_PATHS);
 
+/** Canonical policy: no trailing slash except site root. Keep sitemap in sync. */
+function withoutTrailingSlash(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.pathname !== '/' && u.pathname.endsWith('/')) {
+      u.pathname = u.pathname.replace(/\/+$/, '') || '/';
+    }
+    return u.href;
+  } catch {
+    return url.replace(/\/+$/, '');
+  }
+}
+
 export default defineConfig({
   site: 'https://digital.worldcashbox.ru',
+  trailingSlash: 'never',
   adapter: node({ mode: 'standalone' }),
   integrations: [
     sitemap({
       customPages: ['https://digital.worldcashbox.ru/blog'],
       filter: (page) => {
         try {
-          const pathname = new URL(page).pathname;
-          return !noindexSet.has(pathname);
+          const pathname = new URL(page).pathname.replace(/\/+$/, '') || '/';
+          return !noindexSet.has(pathname) && !noindexSet.has(`${pathname}/`);
         } catch {
           return true;
         }
+      },
+      serialize(item) {
+        item.url = withoutTrailingSlash(item.url);
+        return item;
       },
     }),
   ],
