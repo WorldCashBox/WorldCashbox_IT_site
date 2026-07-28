@@ -7,7 +7,7 @@ import { NOINDEX_PATHS } from './src/data/site.ts';
 const noindexSet = new Set(NOINDEX_PATHS);
 
 /** Canonical policy: no trailing slash except site root. Keep sitemap in sync. */
-function withoutTrailingSlash(url: string): string {
+function withoutTrailingSlash(url) {
   try {
     const u = new URL(url);
     if (u.pathname !== '/' && u.pathname.endsWith('/')) {
