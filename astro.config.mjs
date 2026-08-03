@@ -3,21 +3,9 @@ import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { NOINDEX_PATHS } from './src/data/site.ts';
+import { toCanonicalUrl } from './src/lib/canonical.ts';
 
 const noindexSet = new Set(NOINDEX_PATHS);
-
-/** Canonical policy: no trailing slash except site root. Keep sitemap in sync. */
-function withoutTrailingSlash(url) {
-  try {
-    const u = new URL(url);
-    if (u.pathname !== '/' && u.pathname.endsWith('/')) {
-      u.pathname = u.pathname.replace(/\/+$/, '') || '/';
-    }
-    return u.href;
-  } catch {
-    return url.replace(/\/+$/, '');
-  }
-}
 
 export default defineConfig({
   site: 'https://digital.worldcashbox.ru',
@@ -38,7 +26,7 @@ export default defineConfig({
         }
       },
       serialize(item) {
-        item.url = withoutTrailingSlash(item.url);
+        item.url = toCanonicalUrl(item.url);
         return item;
       },
     }),

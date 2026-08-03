@@ -13,6 +13,7 @@ interface Props {
 }
 
 import { SITE } from '@/data/site';
+import { toCanonicalUrl } from '@/lib/canonical';
 
 const {
   title = SITE.title,
@@ -27,16 +28,8 @@ const {
   noindex = false,
 } = Astro.props;
 
-function toCanonical(href: string): string {
-  const u = new URL(href);
-  if (u.pathname !== '/' && u.pathname.endsWith('/')) {
-    u.pathname = u.pathname.replace(/\/+$/, '') || '/';
-  }
-  return u.href;
-}
-
 const rawCanonical = canonical ?? new URL(Astro.url.pathname, SITE.url).href;
-const canonicalUrl = toCanonical(rawCanonical);
+const canonicalUrl = toCanonicalUrl(rawCanonical);
 const fullOgImage = new URL(ogImage, SITE.url).href;
 ---
 
