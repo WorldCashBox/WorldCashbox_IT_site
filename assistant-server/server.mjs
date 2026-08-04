@@ -8,6 +8,7 @@ import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
 import { sendContactEmail, isMailConfigured } from './mail.mjs';
 import { handleHealthGet, handleContentPublishPost } from './content-publish.mjs';
+import { createSabyLeadFromContact, isSabyConfigured } from './saby-lead.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -348,6 +349,16 @@ async function dispatchContactLead(payload) {
   const channels = [];
 
   if (isMailConfigured()) channels.push(['email', () => sendContactEmail(payload)]);
+  if (isSabyConfigured()) {
+    channels.push([
+      'saby',
+      async () => {
+        const result = await createSabyLeadFromContact(payload);
+        if (!result.ok) throw new Error(result.error || 'Saby failed');
+        return true;
+      },
+    ]);
+  }
   if (BITRIX24_WEBHOOK_URL) channels.push(['bitrix', () => forwardToBitrix(payload)]);
   if (CONTACT_WEBHOOK_URL) channels.push(['webhook', () => forwardToGenericWebhook(payload)]);
 
