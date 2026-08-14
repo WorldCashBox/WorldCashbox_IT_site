@@ -14,6 +14,12 @@ async function readArticleFile(fileName: string): Promise<Article | null> {
     const keywords = Array.isArray(raw.keywords) ? raw.keywords.filter((k) => typeof k === 'string') : [];
     const faq = Array.isArray(raw.faq) ? raw.faq : undefined;
 
+    const coverRaw = raw.coverImage as { src?: unknown; alt?: unknown; focus?: { x?: unknown; y?: unknown } } | undefined;
+    const coverSrc = typeof coverRaw?.src === 'string' ? coverRaw.src.trim() : '';
+    const coverFocus = coverRaw?.focus;
+    const focusX = typeof coverFocus?.x === 'number' ? coverFocus.x : undefined;
+    const focusY = typeof coverFocus?.y === 'number' ? coverFocus.y : undefined;
+
     return {
       slug: raw.slug,
       title: raw.title,
@@ -23,19 +29,15 @@ async function readArticleFile(fileName: string): Promise<Article | null> {
       keywords,
       sections,
       faq,
-      coverImage:
-        raw.coverImage &&
-        typeof raw.coverImage === 'object' &&
-        typeof (raw.coverImage as { src?: unknown }).src === 'string' &&
-        (raw.coverImage as { src: string }).src.trim()
-          ? {
-              src: (raw.coverImage as { src: string }).src.trim(),
-              alt:
-                typeof (raw.coverImage as { alt?: unknown }).alt === 'string'
-                  ? (raw.coverImage as { alt: string }).alt
-                  : undefined,
-            }
-          : undefined,
+      coverImage: coverSrc
+        ? {
+            src: coverSrc,
+            alt: typeof coverRaw?.alt === 'string' ? coverRaw.alt : undefined,
+            ...(focusX !== undefined || focusY !== undefined
+              ? { focus: { x: focusX ?? 50, y: focusY ?? 50 } }
+              : {}),
+          }
+        : undefined,
       ogImage: typeof raw.ogImage === 'string' && raw.ogImage.trim() ? raw.ogImage.trim() : undefined,
     };
   } catch {

@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import { getArticlesServer } from '@/lib/articles-server';
+import { coverObjectPosition } from '@/lib/articles';
 import { formatBlogDate } from '@/lib/blog-format';
 import { BLOG_COPY } from '@/data/blog-copy';
 import { SITE } from '@/data/site';
@@ -66,6 +67,7 @@ const breadcrumbSchema = {
                         src={article.coverImage.src}
                         alt={article.coverImage.alt || article.title}
                         loading={index < 2 ? 'eager' : 'lazy'}
+                        style={`object-position: ${coverObjectPosition(article.coverImage) ?? '50% 50%'}`}
                       />
                     </span>
                   )}
