@@ -14,11 +14,19 @@ async function readArticleFile(fileName: string): Promise<Article | null> {
     const keywords = Array.isArray(raw.keywords) ? raw.keywords.filter((k) => typeof k === 'string') : [];
     const faq = Array.isArray(raw.faq) ? raw.faq : undefined;
 
-    const coverRaw = raw.coverImage as { src?: unknown; alt?: unknown; focus?: { x?: unknown; y?: unknown } } | undefined;
+    const coverRaw = raw.coverImage as {
+      src?: unknown;
+      alt?: unknown;
+      focus?: { x?: unknown; y?: unknown; zoom?: unknown };
+    } | undefined;
     const coverSrc = typeof coverRaw?.src === 'string' ? coverRaw.src.trim() : '';
     const coverFocus = coverRaw?.focus;
     const focusX = typeof coverFocus?.x === 'number' ? coverFocus.x : undefined;
     const focusY = typeof coverFocus?.y === 'number' ? coverFocus.y : undefined;
+    const focusZoom =
+      typeof coverFocus?.zoom === 'number' && Number.isFinite(coverFocus.zoom)
+        ? Math.min(3, Math.max(1, coverFocus.zoom))
+        : undefined;
 
     return {
       slug: raw.slug,
@@ -33,8 +41,14 @@ async function readArticleFile(fileName: string): Promise<Article | null> {
         ? {
             src: coverSrc,
             alt: typeof coverRaw?.alt === 'string' ? coverRaw.alt : undefined,
-            ...(focusX !== undefined || focusY !== undefined
-              ? { focus: { x: focusX ?? 50, y: focusY ?? 50 } }
+            ...(focusX !== undefined || focusY !== undefined || focusZoom !== undefined
+              ? {
+                  focus: {
+                    x: focusX ?? 50,
+                    y: focusY ?? 50,
+                    ...(focusZoom !== undefined ? { zoom: focusZoom } : {}),
+                  },
+                }
               : {}),
           }
         : undefined,

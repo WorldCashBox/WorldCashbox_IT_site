@@ -6,16 +6,51 @@ export interface FaqItem {
 export interface ArticleCoverImage {
   src: string;
   alt?: string;
-  focus?: { x: number; y: number };
+  focus?: { x: number; y: number; zoom?: number };
+}
+
+type CoverFocusStyle = {
+  objectPosition: string;
+  transformOrigin: string;
+  transform?: string;
+};
+
+function clampPct(value: unknown, fallback = 50): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(100, Math.max(0, value))
+    : fallback;
+}
+
+function clampCoverZoom(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(3, Math.max(1, value))
+    : 1;
+}
+
+export function coverFocusStyle(cover?: ArticleCoverImage | null): CoverFocusStyle | undefined {
+  const focus = cover?.focus;
+  if (!focus) return undefined;
+  const hasPoint = typeof focus.x === 'number' || typeof focus.y === 'number';
+  const zoom = clampCoverZoom(focus.zoom);
+  if (!hasPoint && zoom <= 1.001) return undefined;
+  const origin = `${clampPct(focus.x)}% ${clampPct(focus.y)}%`;
+  return {
+    objectPosition: origin,
+    transformOrigin: origin,
+    ...(zoom > 1.001 ? { transform: `scale(${zoom})` } : {}),
+  };
 }
 
 export function coverObjectPosition(cover?: ArticleCoverImage | null): string | undefined {
-  const x = cover?.focus?.x;
-  const y = cover?.focus?.y;
-  if (typeof x !== 'number' && typeof y !== 'number') return undefined;
-  const fx = typeof x === 'number' && Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50;
-  const fy = typeof y === 'number' && Number.isFinite(y) ? Math.min(100, Math.max(0, y)) : 50;
-  return `${fx}% ${fy}%`;
+  return coverFocusStyle(cover)?.objectPosition;
+}
+
+export function coverFocusCss(cover?: ArticleCoverImage | null): string | undefined {
+  const style = coverFocusStyle(cover);
+  if (!style) return undefined;
+  const parts = [`object-position: ${style.objectPosition}`, `transform-origin: ${style.transformOrigin}`];
+  if (style.transform) parts.push(`transform: ${style.transform}`);
+  return parts.join('; ');
 }
 
 export interface ArticleSection {

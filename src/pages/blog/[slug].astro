@@ -10,7 +10,7 @@ import BlogNotFound from '@/components/blog/BlogNotFound.astro';
 import RelatedArticles from '@/components/blog/RelatedArticles.astro';
 import FaqBlock from '@/components/ui/FaqBlock.astro';
 import { getArticleBySlugServer, getArticlesServer } from '@/lib/articles-server';
-import { coverObjectPosition } from '@/lib/articles';
+import { coverFocusCss } from '@/lib/articles';
 import { ARTICLE_OG_SIZE, getArticleOgImagePath, getArticleOgImageUrl } from '@/lib/article-og';
 import { getRelatedArticles } from '@/lib/blog-related';
 import { buildArticleToc } from '@/lib/blog-toc';
@@ -127,7 +127,7 @@ const schemaGraph =
                 src={article.coverImage.src}
                 alt={article.coverImage.alt || article.title}
                 loading="eager"
-                style={`object-position: ${coverObjectPosition(article.coverImage) ?? '50% 50%'}`}
+                style={coverFocusCss(article.coverImage) ?? 'object-position: 50% 50%'}
               />
             </figure>
           )}
