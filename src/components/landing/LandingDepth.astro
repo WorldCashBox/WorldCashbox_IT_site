@@ -1,0 +1,245 @@
+---
+import type {
+  LandingAudienceItem,
+  LandingCaseHighlight,
+  LandingRelatedArticle,
+} from '@/data/landings';
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { ArrowUpRight } from '@lucide/astro';
+
+interface Props {
+  audience?: readonly LandingAudienceItem[];
+  timelineNote?: string;
+  pricingHint?: string;
+  caseHighlights?: readonly LandingCaseHighlight[];
+  relatedArticles?: readonly LandingRelatedArticle[];
+  alt?: boolean;
+}
+
+const {
+  audience = [],
+  timelineNote,
+  pricingHint,
+  caseHighlights = [],
+  relatedArticles = [],
+  alt = false,
+} = Astro.props;
+
+const hasDepth =
+  audience.length > 0 ||
+  Boolean(timelineNote) ||
+  Boolean(pricingHint) ||
+  caseHighlights.length > 0 ||
+  relatedArticles.length > 0;
+---
+
+{
+  hasDepth && (
+    <SectionShell class:list={[alt && 'section-alt']}>
+      <div class="container-page landing-depth relative z-[1]">
+        {(timelineNote || pricingHint) && (
+          <div class="landing-depth__meta" data-reveal>
+            {timelineNote && (
+              <div class="landing-depth__chip">
+                <span class="landing-depth__chip-label">Сроки</span>
+                <p class="landing-depth__chip-text">{timelineNote}</p>
+              </div>
+            )}
+            {pricingHint && (
+              <div class="landing-depth__chip">
+                <span class="landing-depth__chip-label">Бюджет</span>
+                <p class="landing-depth__chip-text">{pricingHint}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {audience.length > 0 && (
+          <div class="landing-depth__block" data-reveal>
+            <h2 class="section-title-display">Кому подходит</h2>
+            <ul class="landing-depth__audience" role="list">
+              {audience.map((item) => (
+                <li class="landing-depth__audience-item list-none">
+                  <h3 class="landing-depth__audience-title">{item.title}</h3>
+                  <p class="landing-depth__audience-desc">{item.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {caseHighlights.length > 0 && (
+          <div class="landing-depth__block" data-reveal>
+            <h2 class="section-title-display">Результаты на практике</h2>
+            <ul class="landing-depth__cases" role="list">
+              {caseHighlights.map((item) => (
+                <li class="list-none">
+                  <a href={item.href} class="landing-depth__case">
+                    <span class="landing-depth__case-title">{item.title}</span>
+                    <span class="landing-depth__case-result">{item.result}</span>
+                    <ArrowUpRight class="landing-depth__case-arrow" size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {relatedArticles.length > 0 && (
+          <div class="landing-depth__block" data-reveal>
+            <h2 class="section-title-display">Читайте также</h2>
+            <ul class="landing-depth__articles" role="list">
+              {relatedArticles.map((item) => (
+                <li class="list-none">
+                  <a href={item.href} class="landing-depth__article">
+                    <span class="landing-depth__article-title">{item.title}</span>
+                    {item.description && (
+                      <span class="landing-depth__article-desc">{item.description}</span>
+                    )}
+                    <ArrowUpRight class="landing-depth__article-arrow" size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </SectionShell>
+  )
+}
+
+<style>
+  .landing-depth__meta {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .landing-depth__meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .landing-depth__chip {
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+  }
+
+  .landing-depth__chip-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  .landing-depth__chip-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .landing-depth__block + .landing-depth__block {
+    margin-top: 2.75rem;
+    padding-top: 2.75rem;
+    border-top: 1px solid rgb(var(--accent-rgb) / 0.12);
+  }
+
+  .landing-depth__audience,
+  .landing-depth__cases,
+  .landing-depth__articles {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .landing-depth__audience {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .landing-depth__audience-item {
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+  }
+
+  .landing-depth__audience-title {
+    margin: 0 0 0.375rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .landing-depth__audience-desc {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+
+  .landing-depth__case,
+  .landing-depth__article {
+    min-height: 2.75rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.75rem;
+    align-items: start;
+    padding: 1rem 1.125rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    text-decoration: none;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0, 0, 1),
+      border-color 0.2s ease;
+  }
+
+  .landing-depth__case-title,
+  .landing-depth__article-title {
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  .landing-depth__case-result,
+  .landing-depth__article-desc {
+    grid-column: 1;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .landing-depth__case-arrow,
+  .landing-depth__article-arrow {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    color: rgb(var(--accent-strong-rgb));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .landing-depth__case:hover,
+    .landing-depth__article:hover {
+      transform: translateY(-2px);
+      border-color: rgb(var(--accent-rgb) / 0.35);
+    }
+  }
+
+  .landing-depth__case:focus-visible,
+  .landing-depth__article:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+</style>

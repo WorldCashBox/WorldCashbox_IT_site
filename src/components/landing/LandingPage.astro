@@ -21,6 +21,7 @@ import ServiceScope from '@/components/landing/ServiceScope.astro';
 import ServicePeers from '@/components/landing/ServicePeers.astro';
 import BitrixPartnerProfile from '@/components/landing/BitrixPartnerProfile.astro';
 import RegionAtmosphere from '@/components/landing/RegionAtmosphere.astro';
+import LandingDepth from '@/components/landing/LandingDepth.astro';
 
 interface Props {
   landing: LandingPage;
@@ -39,7 +40,7 @@ const hub =
     ? { href: '/services', label: 'Услуги' }
     : section === 'industries'
       ? { href: '/industries', label: 'Отрасли' }
-      : { href: '/regions/', label: 'Города' };
+      : { href: '/regions', label: 'Города' };
 
 const isVladivostokRegion = isRegion && landing.slug === 'vladivostok';
 
@@ -169,6 +170,14 @@ const heroDeliverables = landing.deliverables.slice(0, 5).map((item) => ({
   />
 
   <StepsTimeline title="Этапы работы" contactHref={contactHref} />
+
+  <LandingDepth
+    audience={landing.audience}
+    timelineNote={landing.timelineNote}
+    pricingHint={landing.pricingHint}
+    caseHighlights={landing.caseHighlights}
+    relatedArticles={landing.relatedArticles}
+  />
 
   <ServicePeers
     related={related}

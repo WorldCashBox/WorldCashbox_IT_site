@@ -1,0 +1,129 @@
+---
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { HOMEPAGE_BLOG_LINKS } from '@/data/blog-clusters';
+import { ArrowUpRight } from '@lucide/astro';
+---
+
+<SectionShell>
+  <div class="container-page blog-preview relative z-[1]">
+    <header class="blog-preview__header" data-reveal>
+      <h2 class="section-title-display">Читайте в блоге</h2>
+      <p class="blog-preview__lede">
+        Практические материалы по CRM, сайтам, ИИ-консультанту и разработке — в связке с нашими услугами.
+      </p>
+      <a href="/blog" class="blog-preview__all inline-flex min-h-11 items-center gap-2">
+        Все статьи
+        <ArrowUpRight size={18} aria-hidden="true" />
+      </a>
+    </header>
+
+    <ul class="blog-preview__grid" role="list">
+      {
+        HOMEPAGE_BLOG_LINKS.map((item, index) => (
+          <li class="list-none" data-reveal style={`--reveal-delay: ${index * 50}ms`}>
+            <article class="blog-preview__card">
+              <a href={item.href} class="blog-preview__link">
+                <h3 class="blog-preview__title">{item.title}</h3>
+                <p class="blog-preview__desc">{item.description}</p>
+              </a>
+              {item.serviceHref && item.serviceLabel && (
+                <a href={item.serviceHref} class="blog-preview__service">
+                  {item.serviceLabel}
+                </a>
+              )}
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</SectionShell>
+
+<style>
+  .blog-preview__header {
+    max-width: 40rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .blog-preview__lede {
+    margin: 0.875rem 0 1rem;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .blog-preview__all {
+    font-weight: 600;
+    color: rgb(var(--accent-strong-rgb));
+    text-decoration: none;
+  }
+
+  .blog-preview__all:hover {
+    text-decoration: underline;
+  }
+
+  .blog-preview__grid {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .blog-preview__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .blog-preview__card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.125rem 1.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+  }
+
+  .blog-preview__link {
+    text-decoration: none;
+    color: inherit;
+    flex: 1;
+  }
+
+  .blog-preview__title {
+    margin: 0 0 0.375rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    text-wrap: pretty;
+  }
+
+  .blog-preview__desc {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+
+  .blog-preview__service {
+    align-self: flex-start;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(var(--accent-strong-rgb));
+    text-decoration: none;
+  }
+
+  .blog-preview__service:hover {
+    text-decoration: underline;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .blog-preview__card:has(.blog-preview__link:hover) {
+      border-color: rgb(var(--accent-rgb) / 0.35);
+    }
+  }
+</style>
