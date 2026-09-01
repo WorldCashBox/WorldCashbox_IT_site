@@ -18,6 +18,9 @@ chown -R www-data:www-data "$ARTICLES_DIR"
 echo "==> Permissions"
 chown -R www-data:www-data dist assistant-server
 
+echo "==> SSR sitemap-index (drop static file from @astrojs/sitemap)"
+rm -f dist/client/sitemap-index.xml
+
 echo "==> Restart assistant"
 systemctl restart worldcashbox-assistant
 sleep 2

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:lan": "astro dev --host",
-    "build": "astro build",
+    "build": "astro build && node scripts/remove-static-sitemap-index.mjs",
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "assistant:dev": "node assistant-server/server.mjs",
