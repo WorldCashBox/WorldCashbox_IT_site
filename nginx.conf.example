@@ -15,6 +15,8 @@ server {
     root /var/www/digital.worldcashbox.ru/dist/client;
     index index.html;
 
+    charset utf-8;
+
     gzip on;
     gzip_types text/plain text/css application/javascript application/json image/svg+xml;
 
@@ -96,6 +98,15 @@ server {
         proxy_send_timeout 60s;
     }
 
+    location = /sitemap-index.xml {
+        proxy_pass http://127.0.0.1:4321/sitemap-index.xml;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
     location = /sitemap-articles.xml {
         proxy_pass http://127.0.0.1:4321/sitemap-articles.xml;
         proxy_http_version 1.1;
@@ -122,6 +133,8 @@ server {
     location = /pustayastranitsa_ujfg/ { return 301 /cases/online-school; }
 }
 
-# После SSL (certbot --nginx):
-# server { listen 443 ssl http2; server_name digital.worldcashbox.ru; ... }
+# После SSL (certbot --nginx) в HTTPS-блоке digital.worldcashbox.ru:
+#   charset utf-8;
+#   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+#   location = /sitemap-index.xml { proxy_pass http://127.0.0.1:4321/sitemap-index.xml; ... }
 # server { listen 443 ssl; server_name worldcashbox24.ru www.worldcashbox24.ru; return 301 https://digital.worldcashbox.ru$request_uri; }

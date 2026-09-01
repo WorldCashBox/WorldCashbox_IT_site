@@ -44,7 +44,7 @@ export const SITE = {
   },
   metrikaId: import.meta.env.PUBLIC_YANDEX_METRIKA_ID ?? '110560112',
   gaMeasurementId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '',
-  ogImage: '/images/og-default.svg',
+  ogImage: '/images/og-default.png',
 } as const;
 
 export const ASSISTANT = {

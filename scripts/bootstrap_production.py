@@ -110,12 +110,15 @@ server {
     root /var/www/digital.worldcashbox.ru/dist/client;
     index index.html;
 
+    charset utf-8;
+
     gzip on;
     gzip_types text/plain text/css application/javascript application/json image/svg+xml;
 
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
     # Не fallback на index.html — иначе soft-404 (200 + контент главной).
     # Astro trailingSlash never: отдаём /path → /path/index.html без 301 на /path/
@@ -189,6 +192,15 @@ server {
         proxy_read_timeout 60s;
         proxy_connect_timeout 15s;
         proxy_send_timeout 60s;
+    }
+
+    location = /sitemap-index.xml {
+        proxy_pass http://127.0.0.1:4321/sitemap-index.xml;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location = /sitemap-articles.xml {
