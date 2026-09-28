@@ -1,0 +1,512 @@
+---
+/**
+ * Disposable prototype — Flagship fold (shape brief 2026-09-16).
+ * Not production. Real 3D avatar + Red Collar–inspired presentation
+ * inside constrained width (no ultrawide stretch).
+ */
+import { ASSISTANT } from '@/data/site';
+
+const claim = 'Операционный контур для бизнеса: CRM, сайты и автоматизация как одна система';
+const lede =
+  'Внедряем Bitrix24 и смежный контур под задачу — от пилота на одной воронке до сопровождения. Офис во Владивостоке, работаем по России.';
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Прототип — Flagship fold · WorldCashbox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f2ec;
+        --bg-deep: #e8e4d8;
+        --ink: #14181c;
+        --muted: #5a6169;
+        --line: color-mix(in oklab, var(--ink) 12%, transparent);
+        --lime: #b6f000;
+        --lime-ink: #1a2a00;
+        --stage: #1a222c;
+        --stage-glow: #2a3848;
+        --shell: 72rem;
+        --pad: clamp(1rem, 3vw, 2rem);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1216;
+          --bg-deep: #161c22;
+          --ink: #eef1f4;
+          --muted: #9aa3ad;
+          --line: color-mix(in oklab, var(--ink) 14%, transparent);
+          --stage: #0a0e12;
+          --stage-glow: #1c2834;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .banner {
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-deep);
+        padding: 0.65rem var(--pad);
+        font-size: 0.8125rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .banner strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .banner a {
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+      }
+
+      .shell {
+        width: min(100% - 2 * var(--pad), var(--shell));
+        margin-inline: auto;
+      }
+
+      /* —— chrome —— */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+        font-size: 1rem;
+      }
+
+      .brand em {
+        font-style: normal;
+        color: color-mix(in oklab, var(--lime-ink) 70%, var(--ink));
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .brand em {
+          color: var(--lime);
+        }
+      }
+
+      .nav {
+        display: none;
+        gap: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--muted);
+      }
+
+      .nav a {
+        text-decoration: none;
+      }
+
+      .nav a:hover {
+        color: var(--ink);
+      }
+
+      @media (min-width: 800px) {
+        .nav {
+          display: flex;
+        }
+      }
+
+      /* —— fold —— */
+      .fold {
+        display: grid;
+        gap: 1.5rem;
+        padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(2.5rem, 6vw, 4rem);
+        align-items: end;
+        min-height: calc(100svh - 7rem);
+      }
+
+      @media (min-width: 900px) {
+        .fold {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: clamp(1.5rem, 4vw, 3rem);
+          align-items: stretch;
+        }
+      }
+
+      .pitch {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.25rem;
+        max-width: 34rem;
+        padding-block: 0.5rem;
+      }
+
+      .claim {
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(2rem, 4.2vw, 3.15rem);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      .lede {
+        margin: 0;
+        color: var(--muted);
+        font-size: clamp(1rem, 1.4vw, 1.125rem);
+        max-width: 32rem;
+        text-wrap: pretty;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.85rem 1.25rem;
+        margin-top: 0.25rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 600;
+        font-size: 0.9375rem;
+        text-decoration: none;
+        border: none;
+      }
+
+      .btn:hover {
+        background: color-mix(in oklab, var(--ink) 88%, var(--lime));
+      }
+
+      .link-quiet {
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-decoration: none;
+        border-bottom: 1px solid color-mix(in oklab, var(--muted) 45%, transparent);
+      }
+
+      .link-quiet:hover {
+        color: var(--ink);
+      }
+
+      .note {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      /* —— avatar stage (Red Collar–ish: character in a world, not a card) —— */
+      .stage {
+        position: relative;
+        isolation: isolate;
+        border-radius: 1.25rem;
+        background:
+          radial-gradient(120% 80% at 50% 100%, var(--stage-glow), transparent 55%),
+          var(--stage);
+        min-height: min(68svh, 36rem);
+        overflow: hidden;
+        display: grid;
+        align-items: end;
+        justify-items: center;
+      }
+
+      .stage::before {
+        content: '';
+        position: absolute;
+        inset: auto 12% 12%;
+        height: 18%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.45), transparent 70%);
+        filter: blur(8px);
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .stage__caption {
+        position: absolute;
+        z-index: 3;
+        left: 1rem;
+        top: 1rem;
+        right: 1rem;
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+        color: rgb(255 255 255 / 0.72);
+        pointer-events: none;
+      }
+
+      .stage__caption span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .stage__dot {
+        width: 0.4rem;
+        height: 0.4rem;
+        border-radius: 50%;
+        background: var(--lime);
+        box-shadow: 0 0 0 3px rgb(182 240 0 / 0.25);
+      }
+
+      .avatar-wrap {
+        position: relative;
+        z-index: 2;
+        width: min(100%, 26rem);
+        aspect-ratio: 3 / 4;
+        max-height: min(62svh, 34rem);
+      }
+
+      .avatar-wrap[data-loading='true'] .avatar-fallback {
+        opacity: 1;
+      }
+
+      .avatar-wrap[data-avatar-ready='true'] .avatar-fallback {
+        opacity: 0;
+      }
+
+      .avatar-wrap[data-avatar-fallback='true'] .avatar-fallback {
+        opacity: 1;
+      }
+
+      .avatar-fallback {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-family: 'Instrument Serif', Georgia, serif;
+        font-size: 5rem;
+        color: rgb(255 255 255 / 0.35);
+        transition: opacity 0.35s ease;
+        pointer-events: none;
+      }
+
+      .avatar-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+
+      .hint {
+        position: absolute;
+        z-index: 3;
+        bottom: 0.85rem;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.7rem;
+        color: rgb(255 255 255 / 0.45);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hint {
+          display: none;
+        }
+      }
+
+      /* —— proof strip (H-scroll gesture) —— */
+      .proof {
+        border-top: 1px solid var(--line);
+        padding: 1.5rem 0 2.5rem;
+      }
+
+      .proof__label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 0.85rem;
+      }
+
+      .strip {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .strip::-webkit-scrollbar {
+        height: 4px;
+      }
+
+      .strip::-webkit-scrollbar-thumb {
+        background: var(--line);
+        border-radius: 99px;
+      }
+
+      .chip {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+        min-width: 11.5rem;
+        max-width: 16rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.85rem;
+        background: color-mix(in oklab, var(--bg-deep) 65%, transparent);
+        text-decoration: none;
+      }
+
+      .chip strong {
+        display: block;
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.2rem;
+      }
+
+      .chip span {
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      .meta {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        font-size: 0.8125rem;
+        color: var(--muted);
+        display: grid;
+        gap: 0.35rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <strong>Прототип · Flagship fold</strong>
+      — disposable, noindex ·
+      <a href="/prototypes">все прототипы</a>
+      ·
+      <a href="/">текущая главная</a>
+    </div>
+
+    <div class="shell" data-flagship-proto>
+      <header class="top">
+        <a class="brand" href="/">WorldCashbox <em>Digital</em></a>
+        <nav class="nav" aria-label="Прототип-навигация">
+          <a href="#proof">Работы</a>
+          <a href="/method">Метод</a>
+          <a href="/try">Демо</a>
+        </nav>
+      </header>
+
+      <section class="fold" aria-label="Первый экран">
+        <div class="pitch">
+          <h1 class="claim">{claim}</h1>
+          <p class="lede">{lede}</p>
+          <div class="actions">
+            <a class="btn" href="#lead">Обсудить задачу</a>
+            <a class="link-quiet" href="#proof">Смотреть результаты</a>
+          </div>
+          <p class="note">Первая консультация бесплатно · ответ в рабочий день</p>
+        </div>
+
+        <aside class="stage" aria-label={`${ASSISTANT.name}, 3D-консультант`}>
+          <div class="stage__caption">
+            <span><i class="stage__dot" aria-hidden="true"></i>{ASSISTANT.name} · на связи</span>
+            <span>3D</span>
+          </div>
+
+          <div
+            class="avatar-wrap"
+            data-flagship-avatar-wrap
+            data-loading="true"
+            role="img"
+            aria-label={`${ASSISTANT.name}, 3D-аватар. Можно чуть повернуть мышью.`}
+          >
+            <div class="avatar-fallback" aria-hidden="true">А</div>
+            <canvas class="avatar-canvas" data-flagship-avatar-canvas width="512" height="682"
+            ></canvas>
+            <p class="hint">потяните мышью</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="proof" id="proof">
+        <p class="proof__label">Доказательства · горизонтальная лента</p>
+        <div class="strip" tabindex="0" aria-label="Кейсы и результаты">
+          <a class="chip" href="/projects/crm">
+            <strong>−40% потерь заявок</strong>
+            <span>дистрибьютор · методика в кейсе</span>
+          </a>
+          <a class="chip" href="/projects/crm">
+            <strong>4 недели до пилота</strong>
+            <span>розница · одна воронка</span>
+          </a>
+          <a class="chip" href="/projects/crm">
+            <strong>Bitrix24 партнёр</strong>
+            <span>внедрение и доработки</span>
+          </a>
+          <a class="chip" href="/vladivostok">
+            <strong>Владивосток</strong>
+            <span>офис · Толстого 32А</span>
+          </a>
+          <a class="chip" href="/try">
+            <strong>Живое демо</strong>
+            <span>спросить {ASSISTANT.nameAccusative}</span>
+          </a>
+        </div>
+
+        <div class="meta" id="lead">
+          <div>Тезис прототипа: claim + 1 CTA + 3D в «сцене», не в карточке-гиде; ширина shell 72rem.</div>
+          <div>
+            Не вошло намеренно: metrics в fold, magnetic boxes, fill+outline twin, chips-навигация по
+            услугам, eager WebGL.
+          </div>
+          <div>
+            Следующий слой brief: Method scrub · product Linear-язык — не в этом прототипе.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      import '@/scripts/prototypes/flagship-avatar.ts';
+    </script>
+  </body>
+</html>
