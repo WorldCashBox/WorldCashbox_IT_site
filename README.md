@@ -192,7 +192,7 @@ npm run dev
 ```env
 # SMTP_USER=worldcashbox24@mail.ru
 # SMTP_PASS=пароль_приложения_mail.ru
-# CONTACT_TO=worldcashbox24@mail.ru
+# CONTACT_TO=vl@worldcashbox.ru
 # OLLAMA_URL=http://155.212.132.213:11434
 # OLLAMA_MODEL=qwen2.5:3b
 ```

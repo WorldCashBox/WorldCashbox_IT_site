@@ -7,7 +7,7 @@ export const SITE = {
   locale: 'ru_RU',
   phone: '+74232799759',
   phoneDisplay: '+7 (423) 279-97-59',
-  email: 'worldcashbox24@mail.ru',
+  email: 'vl@worldcashbox.ru',
   address: {
     locality: 'Владивосток',
     street: 'ул. Толстого, 32А',

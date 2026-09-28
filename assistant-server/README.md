@@ -54,7 +54,7 @@ npm run dev                   # Astro + прокси /api/assistant
 3. Перезапустите `npm run assistant:dev`
 
 ```env
-CONTACT_TO=worldcashbox24@mail.ru
+CONTACT_TO=vl@worldcashbox.ru
 SMTP_HOST=smtp.mail.ru
 SMTP_PORT=465
 SMTP_USER=worldcashbox24@mail.ru
@@ -139,7 +139,7 @@ OLLAMA_MODEL=qwen2.5:3b
 ASSISTANT_ORIGINS=https://digital.worldcashbox.ru
 SMTP_USER=worldcashbox24@mail.ru
 SMTP_PASS=пароль_приложения
-CONTACT_TO=worldcashbox24@mail.ru
+CONTACT_TO=vl@worldcashbox.ru
 ```
 
 3. nginx: статика из `dist/`, прокси `/api/assistant` и `/api/contact` → `127.0.0.1:3100`

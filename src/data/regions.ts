@@ -52,7 +52,7 @@ export const REGION_PAGES: Record<string, LandingPage> = {
       {
         question: 'Где офис и как связаться?',
         answer:
-          'Владивосток, ул. Толстого, 32А, офис 308. Телефон +7 (423) 279-97-59, почта worldcashbox24@mail.ru. Для касс и каталога: vl@worldcashbox.ru.',
+          'Владивосток, ул. Толстого, 32А, офис 308. Телефон +7 (423) 279-97-59, почта vl@worldcashbox.ru.',
       },
       {
         question: 'Чем отличается digital.worldcashbox.ru от worldcashbox.ru?',
