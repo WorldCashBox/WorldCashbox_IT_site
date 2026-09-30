@@ -36,6 +36,16 @@ const FIELD_LIMITS = {
   email: 254,
   message: 2000,
   source: 200,
+  topic: 40,
+  topicDetail: 240,
+};
+
+const CONTACT_TOPICS = {
+  website: 'Сайт',
+  crm: 'CRM',
+  bot: 'Бот',
+  custom: 'Своя разработка',
+  other: 'Другое',
 };
 
 const faq = JSON.parse(fs.readFileSync(path.join(__dirname, 'faq.json'), 'utf8'));
@@ -255,10 +265,12 @@ async function forwardToBitrix(payload) {
   if (!bitrixBase) return false;
 
   const fields = {
-    TITLE: `Заявка с сайта: ${payload.name}`,
+    TITLE: `Заявка с сайта: ${payload.name}${payload.topicLabel ? ` — ${payload.topicLabel}` : ''}`,
     NAME: payload.name,
     PHONE: [{ VALUE: payload.phone, VALUE_TYPE: 'WORK' }],
     COMMENTS: [
+      payload.topicLabel ? `Тема: ${payload.topicLabel}` : '',
+      payload.topicDetail ? `Уточнение: ${payload.topicDetail}` : '',
       payload.source ? `Страница: ${payload.source}` : '',
       payload.message,
       payload.email ? `Email: ${payload.email}` : '',
@@ -300,6 +312,9 @@ async function forwardToGenericWebhook(payload) {
     body: JSON.stringify({
       source: payload.source ?? 'digital.worldcashbox.ru',
       page: payload.source,
+      topic: payload.topic,
+      topicLabel: payload.topicLabel,
+      topicDetail: payload.topicDetail,
       name: payload.name,
       phone: payload.phone,
       email: payload.email,
@@ -320,6 +335,8 @@ function validateContactPayload(data) {
   const email = trimField(data.email, FIELD_LIMITS.email);
   const message = trimField(data.message, FIELD_LIMITS.message);
   const source = trimField(data.source, FIELD_LIMITS.source);
+  const topicRaw = trimField(data.topic, FIELD_LIMITS.topic);
+  const topicDetail = trimField(data.topicDetail, FIELD_LIMITS.topicDetail);
   const website = trimField(data.website, 200);
 
   const errors = [];
@@ -327,6 +344,8 @@ function validateContactPayload(data) {
   if (!name) errors.push('name');
   if (!phone || phone.length < 6) errors.push('phone');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.push('email');
+  if (!topicRaw || !Object.prototype.hasOwnProperty.call(CONTACT_TOPICS, topicRaw)) errors.push('topic');
+  if ((topicRaw === 'custom' || topicRaw === 'other') && !topicDetail) errors.push('topicDetail');
 
   if (errors.length > 0) {
     return { ok: false, errors };
@@ -339,6 +358,10 @@ function validateContactPayload(data) {
       phone,
       email: email || undefined,
       message: message || undefined,
+      topic: topicRaw,
+      topicLabel: CONTACT_TOPICS[topicRaw],
+      topicDetail:
+        topicRaw === 'custom' || topicRaw === 'other' ? topicDetail || undefined : undefined,
       source: source || undefined,
       website,
     },

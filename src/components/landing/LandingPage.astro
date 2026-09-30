@@ -10,6 +10,7 @@ import {
   regionForPhrase,
   regionInPhrase,
 } from '@/data/regions';
+import { defaultTopicForServiceSlug } from '@/data/contact-topics';
 import { resolveContactHref } from '@/data/site';
 import PageHero from '@/components/ui/PageHero.astro';
 import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
@@ -56,6 +57,8 @@ const contactSource =
     : section === 'industries'
       ? `Отрасль: ${landing.navLabel}`
       : `Регион: ${landing.navLabel}`;
+
+const defaultTopic = section === 'services' ? defaultTopicForServiceSlug(landing.slug) : undefined;
 
 const caseStudyHref = resolveCaseStudyHref(landing);
 
@@ -195,7 +198,7 @@ const heroDeliverables = landing.deliverables.slice(0, 5).map((item) => ({
     alt={!(related.length > 0 && serviceLinks.length > 0)}
   />
 
-  <Contact source={contactSource} />
+  <Contact source={contactSource} defaultTopic={defaultTopic} />
 </div>
 
 <style is:global>

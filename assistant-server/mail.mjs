@@ -50,6 +50,10 @@ function buildPlainText(payload) {
     `Телефон: ${payload.phone}`,
   ];
 
+  if (payload.topicLabel || payload.topic) {
+    lines.push(`Тема: ${payload.topicLabel || payload.topic}`);
+  }
+  if (payload.topicDetail) lines.push(`Уточнение: ${payload.topicDetail}`);
   if (payload.email) lines.push(`Email: ${payload.email}`);
   if (payload.source) lines.push(`Страница: ${payload.source}`);
   if (payload.message) lines.push('', 'Комментарий:', payload.message);
@@ -72,7 +76,12 @@ export async function sendContactEmail(payload) {
     from: contactFrom,
     to: contactTo,
     replyTo: payload.email || undefined,
-    subject: payload.source ? `${contactSubject} — ${payload.source}` : contactSubject,
+    subject: (() => {
+      const parts = [contactSubject];
+      if (payload.topicLabel) parts.push(payload.topicLabel);
+      else if (payload.source) parts.push(payload.source);
+      return parts.join(' — ');
+    })(),
     text,
     html,
   });

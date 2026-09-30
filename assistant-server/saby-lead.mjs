@@ -127,7 +127,7 @@ async function getReglamentId(sessionId) {
 }
 
 /**
- * @param {{ name: string, phone: string, email?: string, message?: string, source?: string }} payload
+ * @param {{ name: string, phone: string, email?: string, message?: string, source?: string, topic?: string, topicLabel?: string, topicDetail?: string }} payload
  * @returns {Promise<{ ok: true, leadId?: string|number } | { ok: false, error: string }>}
  */
 export async function createSabyLeadFromContact(payload) {
@@ -142,6 +142,8 @@ export async function createSabyLeadFromContact(payload) {
 
   const noteParts = [
     'Источник: digital.worldcashbox.ru',
+    (payload.topicLabel || payload.topic) && `Тема: ${payload.topicLabel || payload.topic}`,
+    payload.topicDetail && `Уточнение: ${payload.topicDetail}`,
     payload.source && `Страница: ${payload.source}`,
     payload.message && `Сообщение: ${payload.message}`,
   ].filter(Boolean);

@@ -1,3 +1,8 @@
+import {
+  isContactTopicId,
+  topicDetailCopy,
+  topicNeedsDetail,
+} from '@/data/contact-topics';
 import { submitContactForm } from '@/scripts/contact-form';
 import { METRIKA_GOALS, reachMetrikaGoal } from '@/scripts/metrika';
 
@@ -9,18 +14,28 @@ export interface BindContactFormOptions {
   requireEmail?: boolean;
   requireMessage?: boolean;
   requireConsent?: boolean;
+  requireTopic?: boolean;
   defaultSubmitLabel?: string;
 }
 
-type ValidatedField = 'name' | 'phone' | 'email' | 'message' | 'consent';
+type ValidatedField = 'topic' | 'topicDetail' | 'name' | 'phone' | 'email' | 'message' | 'consent';
 
-const FIELD_ORDER: ValidatedField[] = ['name', 'phone', 'email', 'message', 'consent'];
+const FIELD_ORDER: ValidatedField[] = [
+  'topic',
+  'topicDetail',
+  'name',
+  'phone',
+  'email',
+  'message',
+  'consent',
+];
 
 const FIELD_LIMITS = {
   name: 120,
   phone: 18,
   email: 254,
   message: 2000,
+  topicDetail: 240,
 } as const;
 
 const PHONE_MASK_EMPTY = '+7(';
@@ -96,6 +111,10 @@ function getErrorId(formId: string, field: ValidatedField): string {
   return `${formId}-${field}-error`;
 }
 
+function getSelectedTopic(form: HTMLFormElement): string {
+  return form.querySelector<HTMLInputElement>('input[name="topic"]:checked')?.value.trim() ?? '';
+}
+
 export function bindContactForm(options: BindContactFormOptions) {
   const form = document.getElementById(options.formId) as HTMLFormElement | null;
   if (!form) return;
@@ -109,14 +128,52 @@ export function bindContactForm(options: BindContactFormOptions) {
   const requireEmail = options.requireEmail ?? false;
   const requireMessage = options.requireMessage ?? false;
   const requireConsent = options.requireConsent ?? true;
+  const requireTopic = options.requireTopic ?? Boolean(form.elements.namedItem('topic'));
   const defaultLabel = options.defaultSubmitLabel ?? submitButton?.textContent ?? 'Отправить';
 
+  const topicDetailWrap = form.querySelector<HTMLElement>('[data-topic-detail]');
+  const topicDetailLabel = form.querySelector<HTMLLabelElement>('#contact-topic-detail-label');
+  const topicDetailInput = form.elements.namedItem('topicDetail');
+
   let submitting = false;
+
+  const syncTopicDetail = () => {
+    const topic = getSelectedTopic(form);
+    const needsDetail = topicNeedsDetail(topic);
+    const copy = topicDetailCopy(topic);
+
+    if (topicDetailWrap) {
+      topicDetailWrap.hidden = !needsDetail;
+      topicDetailWrap.classList.toggle('hidden', !needsDetail);
+    }
+    if (topicDetailLabel) topicDetailLabel.textContent = copy.label;
+    if (topicDetailInput instanceof HTMLInputElement) {
+      topicDetailInput.placeholder = copy.placeholder;
+      topicDetailInput.required = needsDetail;
+      if (!needsDetail) {
+        topicDetailInput.value = '';
+        setFieldInvalid('topicDetail', false);
+        const err = document.getElementById(getErrorId(form.id, 'topicDetail'));
+        err?.classList.add('hidden');
+      }
+    }
+  };
 
   const ensureFieldA11y = (field: ValidatedField) => {
     const control = getFieldControl(form, field);
     const errorId = getErrorId(form.id, field);
     if (!control) return;
+
+    if (field === 'topic') {
+      const group = form.querySelector('[role="radiogroup"][aria-labelledby]');
+      if (group) {
+        const describedBy = group.getAttribute('aria-describedby');
+        if (!describedBy?.split(/\s+/).includes(errorId)) {
+          group.setAttribute('aria-describedby', describedBy ? `${describedBy} ${errorId}` : errorId);
+        }
+      }
+      return;
+    }
 
     const describedBy = control.getAttribute('aria-describedby');
     if (!describedBy?.split(/\s+/).includes(errorId)) {
@@ -134,7 +191,20 @@ export function bindContactForm(options: BindContactFormOptions) {
     bindPhoneInput(phoneInput);
   }
 
+  form.querySelectorAll<HTMLInputElement>('input[name="topic"]').forEach((input) => {
+    input.addEventListener('change', syncTopicDetail);
+  });
+  syncTopicDetail();
+
   function setFieldInvalid(field: ValidatedField, invalid: boolean) {
+    if (field === 'topic') {
+      const group = form.querySelector<HTMLElement>('.contact-topic-group');
+      if (!group) return;
+      if (invalid) group.setAttribute('aria-invalid', 'true');
+      else group.removeAttribute('aria-invalid');
+      return;
+    }
+
     const control = getFieldControl(form, field);
     if (!control) return;
     if (invalid) control.setAttribute('aria-invalid', 'true');
@@ -178,6 +248,9 @@ export function bindContactForm(options: BindContactFormOptions) {
     const consentEl = form.elements.namedItem('consent') as HTMLInputElement | null;
     const sourceField = form.elements.namedItem('source') as HTMLInputElement | null;
     const honeypotEl = form.elements.namedItem('website') as HTMLInputElement | null;
+    const topicDetailEl = form.elements.namedItem('topicDetail') as HTMLInputElement | null;
+    const topic = getSelectedTopic(form);
+    const topicDetail = topicDetailEl?.value.trim() ?? '';
 
     const email = emailEl?.value.trim() ?? '';
     const message = messageEl?.value.trim() ?? '';
@@ -186,6 +259,23 @@ export function bindContactForm(options: BindContactFormOptions) {
     const website = honeypotEl?.value.trim() ?? '';
 
     const invalidFields: ValidatedField[] = [];
+
+    if (requireTopic) {
+      if (!topic || !isContactTopicId(topic)) {
+        showError('topic', 'Выберите вариант');
+        invalidFields.push('topic');
+      }
+    }
+
+    if (topicNeedsDetail(topic)) {
+      if (!topicDetail) {
+        showError('topicDetail', topic === 'custom' ? 'Напишите, что разработать' : 'Уточните, о чём речь');
+        invalidFields.push('topicDetail');
+      } else if (topicDetail.length > FIELD_LIMITS.topicDetail) {
+        showError('topicDetail', `Не более ${FIELD_LIMITS.topicDetail} символов`);
+        invalidFields.push('topicDetail');
+      }
+    }
 
     if (!name) {
       showError('name', 'Укажите имя');
@@ -229,8 +319,11 @@ export function bindContactForm(options: BindContactFormOptions) {
 
     if (invalidFields.length > 0) {
       const first = FIELD_ORDER.find((field) => invalidFields.includes(field));
-      const control = first ? getFieldControl(form, first) : null;
-      control?.focus();
+      if (first === 'topic') {
+        form.querySelector<HTMLInputElement>('input[name="topic"]')?.focus();
+      } else {
+        getFieldControl(form, first!)?.focus();
+      }
       return;
     }
 
@@ -245,17 +338,31 @@ export function bindContactForm(options: BindContactFormOptions) {
         phone,
         email: email || undefined,
         message: message || undefined,
+        topic: topic || undefined,
+        topicDetail: topicNeedsDetail(topic) ? topicDetail : undefined,
         source,
         website: website || undefined,
       });
       form.reset();
-      const phoneInput = form.elements.namedItem('phone');
-      if (phoneInput instanceof HTMLInputElement) {
-        phoneInput.value = PHONE_MASK_EMPTY;
+      const phoneAfterReset = form.elements.namedItem('phone');
+      if (phoneAfterReset instanceof HTMLInputElement) {
+        phoneAfterReset.value = PHONE_MASK_EMPTY;
       }
+      const topicGroup = form.querySelector<HTMLElement>('.contact-topic-group');
+      const defaultTopic = topicGroup?.dataset.defaultTopic?.trim();
+      if (defaultTopic) {
+        const defaultInput = form.querySelector<HTMLInputElement>(
+          `input[name="topic"][value="${CSS.escape(defaultTopic)}"]`,
+        );
+        if (defaultInput) defaultInput.checked = true;
+      }
+      syncTopicDetail();
       success?.classList.remove('hidden');
       success?.focus();
-      reachMetrikaGoal(METRIKA_GOALS.LEAD_FORM, { source: source ?? 'contact-form' });
+      reachMetrikaGoal(METRIKA_GOALS.LEAD_FORM, {
+        source: source ?? 'contact-form',
+        topic: topic || undefined,
+      });
     } catch (error) {
       const messageText =
         error instanceof Error && error.message === 'NOT_CONFIGURED'

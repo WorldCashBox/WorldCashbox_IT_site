@@ -3,6 +3,10 @@ export interface ContactFormPayload {
   phone: string;
   email?: string;
   message?: string;
+  /** Тема заявки: сайт / CRM / бот / разработка / другое */
+  topic?: string;
+  /** Уточнение для «Своя разработка» / «Другое» */
+  topicDetail?: string;
   /** Страница или услуга, с которой пришла заявка */
   source?: string;
   /** Honeypot — должно оставаться пустым */

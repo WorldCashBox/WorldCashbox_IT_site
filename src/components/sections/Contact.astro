@@ -1,14 +1,18 @@
 ---
 import { SITE } from '@/data/site';
+import { CONTACT_TOPICS, type ContactTopicId, isContactTopicId } from '@/data/contact-topics';
 import { MapPin, Phone, Mail } from '@lucide/astro';
 import SectionShell from '@/components/ui/SectionShell.astro';
 
 interface Props {
   /** Контекст страницы для CRM-заявки, напр. «Услуга: CRM» */
   source?: string;
+  /** Предвыбранная тема (можно сменить) */
+  defaultTopic?: ContactTopicId;
 }
 
-const { source } = Astro.props;
+const { source, defaultTopic } = Astro.props;
+const selectedTopic = isContactTopicId(defaultTopic) ? defaultTopic : undefined;
 ---
 
 <SectionShell id="contact">
@@ -58,6 +62,64 @@ const { source } = Astro.props;
             <label for="website">Website</label>
             <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
+
+          <fieldset class="contact-topic-group m-0 min-w-0 border-0 p-0" data-default-topic={selectedTopic ?? ''}>
+            <legend id="contact-topic-legend" class="mb-2 block text-sm font-medium text-text-secondary">
+              По какому вопросу? *
+            </legend>
+            <div
+              class="contact-topic-options"
+              role="radiogroup"
+              aria-labelledby="contact-topic-legend"
+              aria-describedby="contact-form-topic-error"
+            >
+              {
+                CONTACT_TOPICS.map((topic) => (
+                  <label class="contact-topic-chip">
+                    <input
+                      type="radio"
+                      name="topic"
+                      value={topic.id}
+                      checked={selectedTopic === topic.id}
+                      required
+                    />
+                    <span>{topic.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+            <p id="contact-form-topic-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+
+            <div
+              id="contact-topic-detail"
+              class="mt-3"
+              data-topic-detail
+              hidden={!(selectedTopic === 'custom' || selectedTopic === 'other')}
+            >
+              <label
+                for="topicDetail"
+                id="contact-topic-detail-label"
+                class="mb-1 block text-sm font-medium text-text-secondary"
+              >
+                {selectedTopic === 'custom' ? 'Что разработать? *' : 'О чём речь? *'}
+              </label>
+              <input
+                id="topicDetail"
+                name="topicDetail"
+                type="text"
+                maxlength="240"
+                class="form-input"
+                placeholder={
+                  selectedTopic === 'custom'
+                    ? 'Например: личный кабинет, обмен с 1С, мобильное приложение…'
+                    : 'В двух словах — что нужно'
+                }
+                aria-describedby="contact-form-topicDetail-error"
+              />
+              <p id="contact-form-topicDetail-error" class="mt-1 hidden text-sm text-red-400" role="alert"></p>
+            </div>
+          </fieldset>
+
           <div>
             <label for="name" class="mb-1 block text-sm font-medium text-text-secondary">Имя *</label>
             <input
@@ -155,6 +217,69 @@ const { source } = Astro.props;
     </div>
   </div>
 </SectionShell>
+
+<style>
+  .contact-topic-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .contact-topic-chip {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+  }
+
+  .contact-topic-chip input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .contact-topic-chip span {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    border: 1px solid var(--input-border);
+    border-radius: 9999px;
+    background: var(--input-bg);
+    padding: 0.5rem 0.95rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .contact-topic-chip:hover span {
+    border-color: rgb(var(--accent-rgb) / 0.35);
+    color: var(--color-text-primary);
+  }
+
+  .contact-topic-chip input:checked + span {
+    border-color: rgb(var(--accent-rgb) / 0.55);
+    background: rgb(var(--accent-rgb) / 0.1);
+    color: var(--color-text-primary);
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.2);
+  }
+
+  .contact-topic-chip input:focus-visible + span {
+    box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.28);
+  }
+
+  .contact-topic-group[aria-invalid='true'] .contact-topic-chip span {
+    border-color: rgb(248 113 113 / 0.45);
+  }
+</style>
 
 <script>
   import { bindContactForm } from '@/scripts/bind-contact-form';
