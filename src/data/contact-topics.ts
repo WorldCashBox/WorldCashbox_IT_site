@@ -39,6 +39,7 @@ export function defaultTopicForServiceSlug(slug: string | undefined): ContactTop
 /** Темы, где просим коротко уточнить задачу. */
 export function topicNeedsDetail(id: string | undefined | null): boolean {
   return id === 'custom' || id === 'other';
+}
 
 export function topicDetailCopy(id: string | undefined | null): {
   label: string;
