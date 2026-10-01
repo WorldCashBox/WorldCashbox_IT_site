@@ -146,6 +146,11 @@ export async function createSabyLeadFromContact(payload) {
     payload.topicDetail && `Уточнение: ${payload.topicDetail}`,
     payload.source && `Страница: ${payload.source}`,
     payload.message && `Сообщение: ${payload.message}`,
+    payload.builderBrief?.length &&
+      `AI-бриф:\n${payload.builderBrief
+        .map((turn) => `${turn.role === 'user' ? 'Клиент' : 'AI'}: ${turn.content}`)
+        .join('\n')}`,
+    payload.builderDraft && `JSON черновика:\n${JSON.stringify(payload.builderDraft)}`,
   ].filter(Boolean);
 
   const contactD = {

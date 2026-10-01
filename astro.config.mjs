@@ -71,6 +71,10 @@ export default defineConfig({
           target: 'http://127.0.0.1:3100',
           changeOrigin: true,
         },
+        '/api/site-builder': {
+          target: 'http://127.0.0.1:3100',
+          changeOrigin: true,
+        },
       },
     },
   },

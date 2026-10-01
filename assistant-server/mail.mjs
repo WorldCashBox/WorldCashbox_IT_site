@@ -57,6 +57,18 @@ function buildPlainText(payload) {
   if (payload.email) lines.push(`Email: ${payload.email}`);
   if (payload.source) lines.push(`Страница: ${payload.source}`);
   if (payload.message) lines.push('', 'Комментарий:', payload.message);
+  if (payload.builderBrief?.length) {
+    lines.push(
+      '',
+      'AI-бриф:',
+      ...payload.builderBrief.map(
+        (turn) => `${turn.role === 'user' ? 'Клиент' : 'AI'}: ${turn.content}`,
+      ),
+    );
+  }
+  if (payload.builderDraft) {
+    lines.push('', 'JSON черновика:', JSON.stringify(payload.builderDraft, null, 2));
+  }
 
   lines.push('', `Время: ${new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Vladivostok' })}`);
   return lines.join('\n');
@@ -69,7 +81,14 @@ export async function sendContactEmail(payload) {
   const text = buildPlainText(payload);
   const html = text
     .split('\n')
-    .map((line) => (line ? `<p>${line.replace(/</g, '&lt;')}</p>` : '<br>'))
+    .map((line) =>
+      line
+        ? `<p>${line
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')}</p>`
+        : '<br>',
+    )
     .join('');
 
   await getTransporter().sendMail({

@@ -9,6 +9,11 @@ import { synthesizeSpeech } from './tts.mjs';
 import { sendContactEmail, isMailConfigured } from './mail.mjs';
 import { handleHealthGet, handleContentPublishPost } from './content-publish.mjs';
 import { createSabyLeadFromContact, isSabyConfigured } from './saby-lead.mjs';
+import {
+  buildConversationReply,
+  buildLandingDraft,
+  sanitizeBuilderLead,
+} from './site-builder.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,6 +29,8 @@ const CONTACT_WEBHOOK_URL = (process.env.CONTACT_WEBHOOK_URL ?? '').trim();
 
 const RATE_LIMITS = {
   '/api/assistant/chat': { windowMs: 60_000, max: 30 },
+  '/api/site-builder/chat': { windowMs: 60_000, max: 12 },
+  '/api/site-builder/generate': { windowMs: 60_000, max: 5 },
   '/api/contact': { windowMs: 60_000, max: 10 },
   '/api/content/publish': { windowMs: 60_000, max: 30 },
 };
@@ -230,6 +237,22 @@ function trimField(value, max) {
   return value.trim().slice(0, max);
 }
 
+function formatBuilderLead(payload) {
+  const lines = [];
+  if (payload.builderBrief?.length) {
+    lines.push(
+      'AI-бриф:',
+      ...payload.builderBrief.map(
+        (turn) => `${turn.role === 'user' ? 'Клиент' : 'AI'}: ${turn.content}`,
+      ),
+    );
+  }
+  if (payload.builderDraft) {
+    lines.push('JSON черновика:', JSON.stringify(payload.builderDraft));
+  }
+  return lines.join('\n');
+}
+
 function isRateLimited(key, pathname) {
   const rule = RATE_LIMITS[pathname];
   if (!rule) return false;
@@ -273,6 +296,7 @@ async function forwardToBitrix(payload) {
       payload.topicDetail ? `Уточнение: ${payload.topicDetail}` : '',
       payload.source ? `Страница: ${payload.source}` : '',
       payload.message,
+      formatBuilderLead(payload),
       payload.email ? `Email: ${payload.email}` : '',
     ]
       .filter(Boolean)
@@ -319,6 +343,8 @@ async function forwardToGenericWebhook(payload) {
       phone: payload.phone,
       email: payload.email,
       message: payload.message,
+      builderBrief: payload.builderBrief,
+      builderDraft: payload.builderDraft,
     }),
   });
 
@@ -338,6 +364,7 @@ function validateContactPayload(data) {
   const topicRaw = trimField(data.topic, FIELD_LIMITS.topic);
   const topicDetail = trimField(data.topicDetail, FIELD_LIMITS.topicDetail);
   const website = trimField(data.website, 200);
+  const builder = sanitizeBuilderLead(data);
 
   const errors = [];
 
@@ -364,6 +391,7 @@ function validateContactPayload(data) {
         topicRaw === 'custom' || topicRaw === 'other' ? topicDetail || undefined : undefined,
       source: source || undefined,
       website,
+      ...builder,
     },
   };
 }
@@ -543,6 +571,54 @@ const server = http.createServer(async (req, res) => {
         res,
         isOllamaDown ? 503 : 500,
         { error: message },
+        origin,
+      );
+    }
+    return;
+  }
+
+  if (
+    (url.pathname === '/api/site-builder/chat' ||
+      url.pathname === '/api/site-builder/generate') &&
+    req.method === 'POST'
+  ) {
+    if (isRateLimited(clientIp, url.pathname)) {
+      json(res, 429, { error: 'Слишком много запросов. Подождите минуту.' }, origin);
+      return;
+    }
+
+    try {
+      const raw = await readBody(req);
+      const data = raw ? JSON.parse(raw) : {};
+      const result =
+        url.pathname === '/api/site-builder/chat'
+          ? await buildConversationReply(data)
+          : await buildLandingDraft(data);
+
+      json(
+        res,
+        200,
+        url.pathname === '/api/site-builder/chat'
+          ? { ok: true, ...result.data, model: result.model }
+          : { ok: true, ...result },
+        origin,
+      );
+    } catch (error) {
+      const code = error instanceof Error ? error.message : 'BUILDER_FAILED';
+      const clientError = ['EMPTY_MESSAGE', 'EMPTY_BRIEF', 'INVALID_DRAFT'].includes(code);
+      const notConfigured = code === 'GROQ_NOT_CONFIGURED';
+      console.error('Site builder error:', code, error?.failures ?? '');
+      json(
+        res,
+        clientError ? 400 : notConfigured ? 503 : 502,
+        {
+          error: notConfigured
+            ? 'AI-конструктор пока не настроен'
+            : clientError
+              ? 'Не хватает данных для черновика'
+              : 'Не удалось получить ответ от моделей',
+          code,
+        },
         origin,
       );
     }

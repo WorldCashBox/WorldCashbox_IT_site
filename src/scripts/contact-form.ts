@@ -9,6 +9,10 @@ export interface ContactFormPayload {
   topicDetail?: string;
   /** Страница или услуга, с которой пришла заявка */
   source?: string;
+  /** Переписка из AI-конструктора; принимается и очищается сервером */
+  builderBrief?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  /** Структурированный черновик лендинга */
+  builderDraft?: unknown;
   /** Honeypot — должно оставаться пустым */
   website?: string;
 }

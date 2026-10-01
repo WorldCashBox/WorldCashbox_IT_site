@@ -3,7 +3,7 @@ import { ASSISTANT, HERO_DIRECTIONS, heroDirectionId } from '@/data/site';
 import { HERO_GUIDE } from '@/data/hero-guide';
 import HeroMetrics from '@/components/ui/HeroMetrics.astro';
 import MagneticBoxesBg from '@/components/ui/MagneticBoxesBg.astro';
-import { ArrowRight } from '@lucide/astro';
+import { ArrowRight, Sparkles } from '@lucide/astro';
 
 const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
 ---
@@ -30,6 +30,16 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
         <div class="hero-ledger__ctas">
           <a href="#lead" class="btn-primary-glow min-w-[200px]">Обсудить задачу</a>
           <a href="/projects/crm" class="btn-secondary min-w-[200px]">Смотреть кейсы</a>
+          <a href="/create" class="hero-ledger__create-link">
+            <span class="hero-ledger__create-icon" aria-hidden="true">
+              <Sparkles size={18} stroke-width={2} />
+            </span>
+            <span class="hero-ledger__create-copy">
+              <strong>Создать свой сайт</strong>
+              <small>AI-черновик бесплатно</small>
+            </span>
+            <ArrowRight class="hero-ledger__create-arrow" size={17} stroke-width={2} aria-hidden="true" />
+          </a>
         </div>
         <p class="hero-ledger__footnote text-sm text-text-muted">
           Первая консультация бесплатно · ответим в рабочий день
@@ -283,6 +293,92 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
     flex-wrap: wrap;
     gap: 0.875rem;
     margin-top: 2rem;
+  }
+
+  .hero-ledger__create-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.625rem;
+    width: min(100%, 424px);
+    min-height: 58px;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid rgb(var(--accent-rgb) / 0.42);
+    border-radius: 0.65rem;
+    color: var(--color-brand-900);
+    background: color-mix(in srgb, var(--color-brand-100) 84%, var(--color-surface-800));
+    box-shadow:
+      0 10px 28px rgb(var(--accent-rgb) / 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    transition:
+      transform 180ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .hero-ledger__create-link:hover {
+    color: var(--color-brand-900);
+    border-color: var(--color-brand-500);
+    box-shadow: 0 12px 30px rgb(var(--accent-rgb) / 0.2);
+    transform: translateY(-2px);
+  }
+
+  .hero-ledger__create-icon {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 0.5rem;
+    color: white;
+    background: var(--color-brand-600);
+  }
+
+  .hero-ledger__create-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .hero-ledger__create-copy strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+  }
+
+  .hero-ledger__create-copy small {
+    margin-top: 0.2rem;
+    color: var(--color-brand-700);
+    font-size: 0.7rem;
+    font-weight: 650;
+  }
+
+  .hero-ledger__create-arrow {
+    flex: 0 0 auto;
+    color: var(--color-brand-700);
+    transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hero-ledger__create-link:hover .hero-ledger__create-arrow {
+    transform: translateX(3px);
+  }
+
+  .hero-ledger__create-link:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 4px;
+    border-radius: 0.375rem;
+  }
+
+  @media (max-width: 640px) {
+    .hero-ledger__ctas > a {
+      width: 100%;
+    }
+
+    .hero-ledger__create-link {
+      min-height: 56px;
+    }
   }
 
   .hero-ledger__footnote {
@@ -757,6 +853,20 @@ const mobileHiddenChips = new Set<string>(HERO_GUIDE.mobileHiddenChips);
   }
 
   html[data-theme='dark'] .hero-ledger__chip-link {
+    color: var(--color-brand-300);
+  }
+
+  html[data-theme='dark'] .hero-ledger__create-link {
+    color: var(--color-brand-100);
+    border-color: rgb(var(--accent-rgb) / 0.5);
+    background: rgb(var(--accent-rgb) / 0.18);
+    box-shadow:
+      0 12px 34px rgb(var(--accent-rgb) / 0.2),
+      inset 0 1px 0 rgb(var(--accent-rgb) / 0.18);
+  }
+
+  html[data-theme='dark'] .hero-ledger__create-copy small,
+  html[data-theme='dark'] .hero-ledger__create-arrow {
     color: var(--color-brand-300);
   }
 

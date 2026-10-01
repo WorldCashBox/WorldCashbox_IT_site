@@ -9,12 +9,14 @@
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "assistant:dev": "node assistant-server/server.mjs",
-    "assistant:knowledge": "node assistant-server/build-knowledge.mjs"
+    "assistant:knowledge": "node assistant-server/build-knowledge.mjs",
+    "test:builder": "node --test assistant-server/site-builder.test.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.0.2",
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource/onest": "^5.2.11",
+    "@fontsource/prata": "^5.3.0",
     "@lucide/astro": "^1.23.0",
     "astro": "^7.0.6",
     "edge-tts-universal": "^1.4.0",
@@ -27,5 +29,9 @@
     "playwright": "^1.61.1",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "sharp@0.34.5": true
   }
 }
