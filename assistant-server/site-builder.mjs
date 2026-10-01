@@ -1,4 +1,9 @@
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+function groqCompletionsUrl() {
+  const base = (process.env.GROQ_API_BASE ?? 'https://api.groq.com/openai/v1')
+    .trim()
+    .replace(/\/$/, '');
+  return `${base}/chat/completions`;
+}
 
 const DEFAULT_MODELS = [
   'qwen/qwen3.8-27b',
@@ -148,7 +153,7 @@ function models() {
 }
 
 async function callModel(model, messages, signal) {
-  const response = await fetch(GROQ_URL, {
+  const response = await fetch(groqCompletionsUrl(), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${(process.env.GROQ_API_KEY ?? '').trim()}`,
