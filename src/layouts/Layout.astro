@@ -19,6 +19,7 @@ interface Props {
 import '@/styles/global.css';
 import Meta from '@/components/seo/Meta.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
+import YandexMetrika from '@/components/seo/YandexMetrika.astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import CookieBanner from '@/components/ui/CookieBanner.astro';
@@ -37,6 +38,7 @@ const showStickyCta = props.showStickyCta ?? true;
   <head>
     <Meta {...props} />
     <JsonLd type={props.schemaType} data={props.schema} />
+    <YandexMetrika />
     <script is:inline>
       (function () {
         var key = 'wcb-theme';

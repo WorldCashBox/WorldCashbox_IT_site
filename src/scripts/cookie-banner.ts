@@ -1,7 +1,6 @@
 import {
   COOKIE_CONSENT_KEY,
   getCookieConsent,
-  initAnalyticsIfConsented,
   initYandexMetrika,
 } from '@/scripts/metrika.ts';
 import { initGaIfConsented, initGoogleAnalytics } from '@/scripts/ga4.ts';
@@ -35,9 +34,12 @@ export function initCookieBanner(metrikaId: string, gaMeasurementId?: string) {
   const declineSettings = document.getElementById('cookie-decline-settings');
   const acceptAllSettings = document.getElementById('cookie-accept-all-settings');
   const enableAll = document.getElementById('cookie-enable-all');
-  const analyticsToggle = document.getElementById('cookie-analytics-metrika') as HTMLInputElement | null;
+  const analyticsToggle = document.getElementById('cookie-analytics-ga') as HTMLInputElement | null;
 
   if (!banner || !settings || !fab || !settingsPanel) return;
+
+  // Метрика всегда — для Директа/Вебмастера; баннер управляет только GA4.
+  if (metrikaId) initYandexMetrika(metrikaId);
 
   let settingsOpenedFromBanner = false;
   let previouslyFocused: HTMLElement | null = null;
@@ -60,7 +62,7 @@ export function initCookieBanner(metrikaId: string, gaMeasurementId?: string) {
   const syncAnalyticsToggle = () => {
     if (!analyticsToggle) return;
     const consent = getCookieConsent();
-    analyticsToggle.checked = consent !== 'declined';
+    analyticsToggle.checked = consent === 'accepted';
   };
 
   const setBannerVisible = (visible: boolean) => {
@@ -109,9 +111,8 @@ export function initCookieBanner(metrikaId: string, gaMeasurementId?: string) {
     setFabVisible(true);
     settingsOpenedFromBanner = false;
 
-    if (accepted) {
-      initYandexMetrika(metrikaId);
-      if (gaMeasurementId) initGoogleAnalytics(gaMeasurementId);
+    if (accepted && gaMeasurementId) {
+      initGoogleAnalytics(gaMeasurementId);
     }
   };
 
@@ -173,7 +174,6 @@ export function initCookieBanner(metrikaId: string, gaMeasurementId?: string) {
     document.addEventListener('keydown', onBannerKeyDown);
   } else {
     setFabVisible(true);
-    initAnalyticsIfConsented(metrikaId);
     if (gaMeasurementId) initGaIfConsented(gaMeasurementId);
   }
 

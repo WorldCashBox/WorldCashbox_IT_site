@@ -25,7 +25,7 @@ import { Cookie, X, ChevronDown } from '@lucide/astro';
 >
   <h2 id="cookie-banner-title" class="cookie-banner__title">Cookie-файлы</h2>
   <p class="cookie-banner__desc">
-    Используем cookie для работы сайта и Яндекс.Метрику для статистики — только с вашего согласия.
+    Яндекс.Метрика работает для статистики и рекламы. Google Analytics подключаем только с вашего согласия.
   </p>
   <div class="cookie-banner__actions">
     <button type="button" id="cookie-accept" class="btn-primary-glow cookie-banner__btn">
@@ -70,8 +70,8 @@ import { Cookie, X, ChevronDown } from '@lucide/astro';
             повторном визите браузер передаёт их сайту, чтобы запомнить ваши настройки.
           </p>
           <p>
-            При первом посещении вы можете принять аналитику или оставить только необходимые cookie.
-            Решение можно изменить через кнопку с иконкой «печенье» в углу сайта.
+            Яндекс.Метрика включена по умолчанию. Google Analytics можно принять или отклонить —
+            решение меняется через кнопку с иконкой «печенье» в углу сайта.
           </p>
           <p>
             <a href="/privacy" class="inline-text-link">Политика использования cookie</a>
@@ -82,22 +82,20 @@ import { Cookie, X, ChevronDown } from '@lucide/astro';
       <section class="cookie-settings__group" aria-labelledby="cookie-analytics-heading">
         <div class="cookie-settings__group-head">
           <h3 id="cookie-analytics-heading" class="cookie-settings__group-title">Аналитические cookie</h3>
-          <button type="button" id="cookie-enable-all" class="cookie-settings__enable-all">
-            Включить все
-          </button>
+          {SITE.gaMeasurementId ? (
+            <button type="button" id="cookie-enable-all" class="cookie-settings__enable-all">
+              Включить все
+            </button>
+          ) : null}
         </div>
         <p class="cookie-settings__group-lede">
           Помогают понять, как посетители пользуются сайтом. Данные не позволяют идентифицировать вас лично.
         </p>
 
-        <div class="cookie-settings__vendor">
+        <div class="cookie-settings__vendor cookie-settings__vendor--locked">
           <div class="cookie-settings__vendor-head">
             <span class="cookie-settings__vendor-name">Яндекс.Метрика</span>
-            <label class="cookie-toggle">
-              <input type="checkbox" id="cookie-analytics-metrika" class="cookie-toggle__input" />
-              <span class="cookie-toggle__track" aria-hidden="true"></span>
-              <span class="sr-only">Яндекс.Метрика</span>
-            </label>
+            <span class="cookie-settings__always-on">Всегда активна</span>
           </div>
           <details class="cookie-settings__disclosure cookie-settings__disclosure--nested">
             <summary class="cookie-settings__disclosure-btn cookie-settings__disclosure-btn--sm">
@@ -107,7 +105,7 @@ import { Cookie, X, ChevronDown } from '@lucide/astro';
             <div class="cookie-settings__disclosure-body cookie-settings__disclosure-body--nested">
               <p>
                 Сайт использует сервис веб-аналитики Яндекс.Метрика (ООО «ЯНДЕКС», 119021, Москва, ул. Л. Толстого,
-                16). Сервис применяет cookie для анализа действий на сайте.
+                16). Сервис применяет cookie для анализа действий на сайте и работы рекламы в Яндекс.Директе.
               </p>
               <p>
                 Собранная информация не идентифицирует вас, но помогает улучшать сайт. Данные могут передаваться
@@ -125,6 +123,31 @@ import { Cookie, X, ChevronDown } from '@lucide/astro';
             </div>
           </details>
         </div>
+
+        {SITE.gaMeasurementId ? (
+          <div class="cookie-settings__vendor">
+            <div class="cookie-settings__vendor-head">
+              <span class="cookie-settings__vendor-name">Google Analytics</span>
+              <label class="cookie-toggle">
+                <input type="checkbox" id="cookie-analytics-ga" class="cookie-toggle__input" />
+                <span class="cookie-toggle__track" aria-hidden="true"></span>
+                <span class="sr-only">Google Analytics</span>
+              </label>
+            </div>
+            <details class="cookie-settings__disclosure cookie-settings__disclosure--nested">
+              <summary class="cookie-settings__disclosure-btn cookie-settings__disclosure-btn--sm">
+                <span>Подробнее о Google Analytics</span>
+                <ChevronDown class="cookie-settings__disclosure-icon" size={15} stroke-width={2} aria-hidden="true" />
+              </summary>
+              <div class="cookie-settings__disclosure-body cookie-settings__disclosure-body--nested">
+                <p>
+                  Google Analytics помогает считать посещения и источники трафика. Подключается только после согласия
+                  в этом окне.
+                </p>
+              </div>
+            </details>
+          </div>
+        ) : null}
       </section>
 
       <section class="cookie-settings__group" aria-labelledby="cookie-necessary-heading">
@@ -154,7 +177,7 @@ import { Cookie, X, ChevronDown } from '@lucide/astro';
         </button>
       </div>
       <p id="cookie-settings-footer-hint" class="cookie-settings__footer-hint">
-        «Подтвердить выбор» применит состояние переключателя Яндекс.Метрики.
+        «Подтвердить выбор» применит состояние переключателя Google Analytics. Яндекс.Метрика всегда активна.
       </p>
     </footer>
   </div>

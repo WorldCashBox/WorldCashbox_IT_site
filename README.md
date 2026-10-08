@@ -89,7 +89,8 @@ curl -X POST https://digital.worldcashbox.ru/api/content/publish \
 - Meta-теги, Open Graph, canonical на каждой странице
 - JSON-LD: LocalBusiness, Article, BreadcrumbList
 - `robots.txt`, sitemap через `@astrojs/sitemap`
-- Яндекс.Метрика: `PUBLIC_YANDEX_METRIKA_ID` в `.env`
+- Яндекс.Метрика: `PUBLIC_YANDEX_METRIKA_ID` в `.env` (грузится всегда — для Директа/Вебмастера)
+- Google Analytics: `PUBLIC_GA_MEASUREMENT_ID` — только после согласия в cookie-баннере
 
 ## Деплой на VPS (digital.worldcashbox.ru)
 
