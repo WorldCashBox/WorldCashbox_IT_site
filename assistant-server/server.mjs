@@ -12,8 +12,15 @@ import { createSabyLeadFromContact, isSabyConfigured } from './saby-lead.mjs';
 import {
   buildConversationReply,
   buildLandingDraft,
+  completeRawJson,
   sanitizeBuilderLead,
 } from './site-builder.mjs';
+import {
+  dispatchWizard,
+  loadSessionStore,
+  saveSessionStore,
+  syncOutbox,
+} from './prompt-wizard.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -31,6 +38,7 @@ const RATE_LIMITS = {
   '/api/assistant/chat': { windowMs: 60_000, max: 30 },
   '/api/site-builder/chat': { windowMs: 60_000, max: 12 },
   '/api/site-builder/generate': { windowMs: 60_000, max: 5 },
+  '/api/site-builder/sessions': { windowMs: 60_000, max: 8 },
   '/api/contact': { windowMs: 60_000, max: 10 },
   '/api/content/publish': { windowMs: 60_000, max: 30 },
 };
@@ -484,6 +492,59 @@ async function handleContactPost(req, res, origin) {
   }
 }
 
+const WIZARD_STORE_FILE = path.join(__dirname, '..', 'data', 'builder-sessions.json');
+const wizardStore = loadSessionStore(WIZARD_STORE_FILE);
+
+function persistWizard() {
+  saveSessionStore(WIZARD_STORE_FILE, wizardStore);
+}
+
+async function wizardTurnstileOk(token) {
+  const secret = (process.env.TURNSTILE_SECRET ?? '').trim();
+  if (!secret) return true;
+  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ secret, response: typeof token === 'string' ? token : '' }),
+  });
+  const data = await response.json();
+  return Boolean(data.success);
+}
+
+async function sendWizardLead(lead) {
+  const bitrixBase = getBitrixWebhookBase();
+  if (!bitrixBase) throw new Error('NOT_CONFIGURED');
+  const contactLine = lead.contact ? `Контакт ${lead.contact.channel}: ${lead.contact.value}` : '';
+  const fields = {
+    TITLE: `Конструктор: ${lead.payload.companyName || lead.payload.niche}`,
+    NAME: lead.payload.companyName || lead.payload.niche,
+    COMMENTS: [JSON.stringify(lead.payload), contactLine].filter(Boolean).join('\n'),
+    SOURCE_ID: 'WEB',
+    SOURCE_DESCRIPTION: 'digital.worldcashbox.ru/create',
+  };
+  if (lead.contact?.channel === 'phone') {
+    fields.PHONE = [{ VALUE: lead.contact.value, VALUE_TYPE: 'WORK' }];
+  }
+  if (lead.contact?.channel === 'email') {
+    fields.EMAIL = [{ VALUE: lead.contact.value, VALUE_TYPE: 'WORK' }];
+  }
+  const response = await fetch(`${bitrixBase}crm.lead.add.json`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields }),
+  });
+  if (!response.ok) throw new Error(`Bitrix24: HTTP ${response.status}`);
+  const data = await response.json();
+  if (data.error) throw new Error(data.error_description ?? data.error);
+  return true;
+}
+
+async function flushWizardLeads() {
+  if (!BITRIX24_WEBHOOK_URL) return;
+  await syncOutbox({ store: wizardStore, now: new Date(), send: sendWizardLead });
+  persistWizard();
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin ?? '';
   const url = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
@@ -571,6 +632,47 @@ const server = http.createServer(async (req, res) => {
         res,
         isOllamaDown ? 503 : 500,
         { error: message },
+        origin,
+      );
+    }
+    return;
+  }
+
+  if (
+    url.pathname.startsWith('/api/site-builder/sessions') ||
+    url.pathname.startsWith('/api/site-builder/share/')
+  ) {
+    if (isRateLimited(clientIp, '/api/site-builder/sessions')) {
+      json(res, 429, { error: 'Слишком много запросов. Подождите минуту.', code: 'RATE_LIMIT' }, origin);
+      return;
+    }
+
+    try {
+      const raw = req.method === 'GET' ? '' : await readBody(req);
+      const body = raw ? JSON.parse(raw) : {};
+      const checkingCaptcha = req.method === 'POST' && url.pathname === '/api/site-builder/sessions';
+      const result = await dispatchWizard({
+        method: req.method ?? 'GET',
+        pathname: url.pathname,
+        body,
+        store: wizardStore,
+        now: new Date(),
+        turnstileOk: checkingCaptcha ? await wizardTurnstileOk(body.turnstileToken) : true,
+        complete: completeRawJson,
+      });
+      if (!result) {
+        json(res, 404, { code: 'NOT_FOUND' }, origin);
+        return;
+      }
+      persistWizard();
+      if (checkingCaptcha) void flushWizardLeads();
+      json(res, result.status, result.payload, origin);
+    } catch (error) {
+      const tooLarge = error instanceof Error && error.message === 'BODY_TOO_LARGE';
+      json(
+        res,
+        tooLarge ? 413 : 500,
+        { error: tooLarge ? 'Слишком большой запрос' : 'Не удалось собрать черновик', code: 'BUILDER_FAILED' },
         origin,
       );
     }

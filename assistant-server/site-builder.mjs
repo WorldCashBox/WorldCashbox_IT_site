@@ -266,3 +266,11 @@ export async function buildLandingDraft({ history, instruction, currentDraft }) 
     validateLandingDraft,
   );
 }
+
+export async function completeRawJson(messages) {
+  const result = await requestWithFallback(messages, (raw) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('INVALID_DRAFT');
+    return raw;
+  });
+  return result.data;
+}
