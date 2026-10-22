@@ -15,6 +15,16 @@ export interface ContactFormPayload {
   builderDraft?: unknown;
   /** Honeypot — должно оставаться пустым */
   website?: string;
+  /** IANA-зона из браузера; подставляется автоматически */
+  timeZone?: string;
+}
+
+function detectTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const CONTACT_API = import.meta.env.PUBLIC_CONTACT_API_URL ?? '/api/contact';
@@ -29,7 +39,7 @@ export async function submitContactForm(payload: ContactFormPayload): Promise<vo
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, timeZone: payload.timeZone ?? detectTimeZone() }),
   });
 
   if (response.status === 503) {

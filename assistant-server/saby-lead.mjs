@@ -145,6 +145,7 @@ export async function createSabyLeadFromContact(payload) {
     (payload.topicLabel || payload.topic) && `Тема: ${payload.topicLabel || payload.topic}`,
     payload.topicDetail && `Уточнение: ${payload.topicDetail}`,
     payload.source && `Страница: ${payload.source}`,
+    payload.clientTime && `У клиента сейчас: ${payload.clientTime}`,
     payload.message && `Сообщение: ${payload.message}`,
     payload.builderBrief?.length &&
       `AI-бриф:\n${payload.builderBrief

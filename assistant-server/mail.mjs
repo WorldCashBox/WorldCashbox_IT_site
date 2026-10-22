@@ -56,6 +56,7 @@ function buildPlainText(payload) {
   if (payload.topicDetail) lines.push(`Уточнение: ${payload.topicDetail}`);
   if (payload.email) lines.push(`Email: ${payload.email}`);
   if (payload.source) lines.push(`Страница: ${payload.source}`);
+  if (payload.clientTime) lines.push(`У клиента сейчас: ${payload.clientTime}`);
   if (payload.message) lines.push('', 'Комментарий:', payload.message);
   if (payload.builderBrief?.length) {
     lines.push(

@@ -9,6 +9,7 @@ import { synthesizeSpeech } from './tts.mjs';
 import { sendContactEmail, isMailConfigured } from './mail.mjs';
 import { handleHealthGet, handleContentPublishPost } from './content-publish.mjs';
 import { createSabyLeadFromContact, isSabyConfigured } from './saby-lead.mjs';
+import { describeClientTime } from './client-time.mjs';
 import {
   buildConversationReply,
   buildLandingDraft,
@@ -303,6 +304,7 @@ async function forwardToBitrix(payload) {
       payload.topicLabel ? `Тема: ${payload.topicLabel}` : '',
       payload.topicDetail ? `Уточнение: ${payload.topicDetail}` : '',
       payload.source ? `Страница: ${payload.source}` : '',
+      payload.clientTime ? `У клиента сейчас: ${payload.clientTime}` : '',
       payload.message,
       formatBuilderLead(payload),
       payload.email ? `Email: ${payload.email}` : '',
@@ -351,6 +353,8 @@ async function forwardToGenericWebhook(payload) {
       phone: payload.phone,
       email: payload.email,
       message: payload.message,
+      clientTime: payload.clientTime,
+      timeZone: payload.timeZone,
       builderBrief: payload.builderBrief,
       builderDraft: payload.builderDraft,
     }),
@@ -373,6 +377,7 @@ function validateContactPayload(data) {
   const topicDetail = trimField(data.topicDetail, FIELD_LIMITS.topicDetail);
   const website = trimField(data.website, 200);
   const builder = sanitizeBuilderLead(data);
+  const clientTime = describeClientTime(trimField(data.timeZone, 64));
 
   const errors = [];
 
@@ -398,6 +403,8 @@ function validateContactPayload(data) {
       topicDetail:
         topicRaw === 'custom' || topicRaw === 'other' ? topicDetail || undefined : undefined,
       source: source || undefined,
+      clientTime,
+      timeZone: clientTime ? trimField(data.timeZone, 64) : undefined,
       website,
       ...builder,
     },
