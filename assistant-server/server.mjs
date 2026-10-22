@@ -304,8 +304,8 @@ async function forwardToBitrix(payload) {
       payload.topicLabel ? `Тема: ${payload.topicLabel}` : '',
       payload.topicDetail ? `Уточнение: ${payload.topicDetail}` : '',
       payload.source ? `Страница: ${payload.source}` : '',
-      payload.clientTime ? `У клиента сейчас: ${payload.clientTime}` : '',
-      payload.message,
+      payload.clientTime ? `Время клиента на момент заявки: ${payload.clientTime}` : '',
+      payload.message ? `Комментарий: ${payload.message}` : '',
       formatBuilderLead(payload),
       payload.email ? `Email: ${payload.email}` : '',
     ]
