@@ -9,7 +9,17 @@ type SlotDraft = {
 };
 
 const root = document.querySelector<HTMLElement>('[data-site-builder]');
-const KEY = 'wcb-wizard-idempotency';
+const KEY = 'wcb-wizard-state-v1';
+const fields = ['niche', 'city', 'offerings', 'prompt', 'companyName'] as const;
+type Brief = Record<typeof fields[number], string> & { siteType: string };
+type SavedState = { fields: Brief; attempt?: { key: string; brief: Brief; sessionId: string } };
+type SessionView = {
+  generationStatus: string;
+  draft: SlotDraft;
+  expiresAt: string;
+  requiresContactForShare: boolean;
+  lead?: { contact?: { channel: string; value: string } };
+};
 
 if (root) {
   const form = root.querySelector<HTMLFormElement>('[data-wizard-form]')!;
@@ -22,10 +32,53 @@ if (root) {
   const leadResult = root.querySelector<HTMLElement>('[data-builder-lead-result]')!;
   const shareButton = root.querySelector<HTMLButtonElement>('[data-builder-share]')!;
   const timer = root.querySelector<HTMLElement>('[data-builder-timer]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-wizard-submit]')!;
+  let attempt: SavedState['attempt'];
+  let busy = false;
   let sessionId = '';
   let expiresAt = 0;
   let hasContact = false;
   let lastFailed = false;
+
+  function readBrief(): Brief {
+    const data = new FormData(form);
+    return { siteType: 'landing_services', ...Object.fromEntries(fields.map((name) => [name, String(data.get(name) ?? '')])) } as Brief;
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ fields: readBrief(), attempt }));
+    } catch {
+      // Storage can be unavailable; generation still works in this tab.
+    }
+  }
+
+  function setBusy(value: boolean) {
+    busy = value;
+    submit.disabled = value;
+    form.setAttribute('aria-busy', String(value));
+  }
+
+  function showSession(demo: SessionView) {
+    hasContact = !demo.requiresContactForShare;
+    expiresAt = new Date(demo.expiresAt).getTime();
+    shareButton.hidden = !hasContact;
+    if (demo.lead?.contact) {
+      (lead.elements.namedItem('channel') as HTMLSelectElement).value = demo.lead.contact.channel;
+      (lead.elements.namedItem('value') as HTMLInputElement).value = demo.lead.contact.value;
+    } else {
+      lead.reset();
+    }
+    leadResult.textContent = '';
+    render(demo.draft);
+    tick();
+  }
+
+  async function getSession(id: string): Promise<SessionView> {
+    const response = await fetch(`/api/site-builder/sessions/${encodeURIComponent(id)}`);
+    if (!response.ok) throw new Error(String(response.status));
+    return response.json();
+  }
 
   function setError(message = '') {
     errorBox.hidden = !message;
@@ -101,46 +154,85 @@ if (root) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (busy) return;
+    setBusy(true);
     setError();
-    const data = new FormData(form);
+    const brief = readBrief();
+    const sameBrief = attempt && JSON.stringify(attempt.brief) === JSON.stringify(brief);
+    if (!sameBrief) {
+      attempt = { key: crypto.randomUUID(), brief, sessionId: '' };
+      lastFailed = false;
+    }
+    persist();
     empty.hidden = true;
     loading.hidden = false;
-    const idempotencyKey = localStorage.getItem(KEY) ?? crypto.randomUUID();
-    localStorage.setItem(KEY, idempotencyKey);
+    preview.hidden = true;
+    lead.hidden = true;
     try {
-      const result = sessionId && lastFailed
-        ? await post(`/api/site-builder/sessions/${sessionId}/retry-generate`, {})
+      const result = attempt!.sessionId && lastFailed
+        ? await post(`/api/site-builder/sessions/${attempt!.sessionId}/retry-generate`, {})
         : await post('/api/site-builder/sessions', {
-            idempotencyKey,
+            idempotencyKey: attempt!.key,
             turnstileToken: '',
-            brief: {
-              siteType: 'landing_services',
-              niche: String(data.get('niche') ?? ''),
-              city: String(data.get('city') ?? ''),
-              offerings: String(data.get('offerings') ?? ''),
-              prompt: String(data.get('prompt') ?? ''),
-              companyName: String(data.get('companyName') ?? ''),
-            },
+            brief,
           });
       sessionId = result.sessionId;
+      attempt!.sessionId = sessionId;
+      persist();
       if (result.generationStatus !== 'ready') {
-        lastFailed = true;
+        lastFailed = result.generationStatus === 'failed';
         loading.hidden = true;
         empty.hidden = false;
         setError('Черновик не собрался. Заявка уже записана, можно нажать «Собрать» ещё раз.');
         return;
       }
       lastFailed = false;
-      const demo = await fetch(`/api/site-builder/sessions/${sessionId}/demo`).then((response) => response.json());
-      expiresAt = new Date(demo.expiresAt).getTime();
-      render(demo.draft);
-      tick();
+      showSession(await getSession(sessionId));
     } catch {
       loading.hidden = true;
       empty.hidden = false;
       setError('Не получилось собрать черновик. Попробуйте ещё раз.');
+    } finally {
+      setBusy(false);
     }
   });
+
+  form.addEventListener('input', persist);
+
+  async function restore() {
+    try {
+      const saved: SavedState | null = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (!saved?.fields || fields.some((name) => typeof saved.fields[name] !== 'string')) return;
+      for (const name of fields) {
+        (form.elements.namedItem(name) as HTMLInputElement).value = saved.fields[name];
+      }
+      if (saved.attempt?.key && saved.attempt.brief && typeof saved.attempt.sessionId === 'string') {
+        attempt = saved.attempt;
+      }
+    } catch {
+      return;
+    }
+    if (!attempt?.sessionId) return;
+    setBusy(true);
+    empty.hidden = true;
+    loading.hidden = false;
+    try {
+      const demo = await getSession(attempt.sessionId);
+      sessionId = attempt.sessionId;
+      lastFailed = demo.generationStatus === 'failed';
+      if (demo.generationStatus === 'ready' && demo.draft) showSession(demo);
+      else empty.hidden = false;
+    } catch (error) {
+      if (error instanceof Error && error.message === '404') {
+        attempt = undefined;
+        persist();
+      }
+      empty.hidden = false;
+    } finally {
+      loading.hidden = true;
+      setBusy(false);
+    }
+  }
 
   lead.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -171,4 +263,5 @@ if (root) {
   });
 
   window.setInterval(tick, 1000);
+  void restore();
 }
