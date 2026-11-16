@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import './load-env.mjs';
-import { chatWithOllama, checkOllamaHealth, warmupOllama } from './ollama.mjs';
+import { chatWithAssistant, checkAssistantHealth, warmupAssistant } from './assistant-ai.mjs';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
 import { sendContactEmail, sendWizardLeadEmail, isMailConfigured } from './mail.mjs';
@@ -154,7 +154,7 @@ function matchFaqMessage(message) {
 async function generateAssistantReply(message, history = []) {
   try {
     const answer = trimAssistantAnswer(
-      await chatWithOllama({
+      await chatWithAssistant({
         system: SYSTEM_PROMPT,
         user: buildUserMessage(knowledgeBase, message),
         history,
@@ -176,7 +176,7 @@ async function generateAssistantReply(message, history = []) {
 
     return reply;
   } catch (error) {
-    console.warn('Ollama unavailable, FAQ fallback:', error instanceof Error ? error.message : error);
+    console.warn('Assistant unavailable, FAQ fallback:', error instanceof Error ? error.message : error);
     const entry = matchFaqMessage(message);
     return {
       id: entry.id,
@@ -580,14 +580,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (url.pathname === '/health' && req.method === 'GET') {
-    const ollama = await checkOllamaHealth();
+  if ((url.pathname === '/health' || url.pathname === '/api/assistant/health') && req.method === 'GET') {
+    const assistant = await checkAssistantHealth();
     json(
       res,
-      ollama.ok ? 200 : 503,
+      assistant.ok ? 200 : 503,
       {
-        ok: ollama.ok,
-        ollama,
+        ok: assistant.ok,
+        assistant,
       },
       origin,
     );
@@ -791,6 +791,6 @@ server.listen(PORT, '127.0.0.1', () => {
   void flushWizardEmails();
   setInterval(() => void flushWizardEmails(), 60_000).unref();
   if ((process.env.OLLAMA_WARMUP ?? 'true').toLowerCase() !== 'false') {
-    void warmupOllama();
+    void warmupAssistant();
   }
 });
