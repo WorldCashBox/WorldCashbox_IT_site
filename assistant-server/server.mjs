@@ -6,10 +6,11 @@ import './load-env.mjs';
 import { chatWithOllama, checkOllamaHealth, warmupOllama } from './ollama.mjs';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
-import { sendContactEmail, isMailConfigured } from './mail.mjs';
+import { sendContactEmail, sendWizardLeadEmail, isMailConfigured } from './mail.mjs';
 import { handleHealthGet, handleContentPublishPost } from './content-publish.mjs';
 import { createSabyLeadFromContact, isSabyConfigured } from './saby-lead.mjs';
 import { describeClientTime } from './client-time.mjs';
+import { createWizardEmailQueue } from './wizard-email.mjs';
 import {
   buildConversationReply,
   buildLandingDraft,
@@ -546,6 +547,16 @@ async function sendWizardLead(lead) {
   return true;
 }
 
+// Лид из опросника уходит на почту, когда клиент оставил контакт (раньше контакта нечем отвечать).
+// Повторная отправка — только если контакт изменился.
+const drainWizardEmails = createWizardEmailQueue({
+  store: wizardStore,
+  send: sendWizardLeadEmail,
+  persist: persistWizard,
+});
+async function flushWizardEmails() {
+  if (isMailConfigured()) await drainWizardEmails();
+}
 async function flushWizardLeads() {
   if (!BITRIX24_WEBHOOK_URL) return;
   await syncOutbox({ store: wizardStore, now: new Date(), send: sendWizardLead });
@@ -673,6 +684,10 @@ const server = http.createServer(async (req, res) => {
       }
       persistWizard();
       if (checkingCaptcha) void flushWizardLeads();
+      if (req.method === 'POST' && /\/sessions\/[^/]+\/contact$/.test(url.pathname) && result.status === 200) {
+        void flushWizardEmails();
+  setInterval(() => void flushWizardEmails(), 60_000).unref();
+      }
       json(res, result.status, result.payload, origin);
     } catch (error) {
       const tooLarge = error instanceof Error && error.message === 'BODY_TOO_LARGE';
@@ -773,6 +788,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Assistant API listening on http://127.0.0.1:${PORT}`);
+  void flushWizardEmails();
+  setInterval(() => void flushWizardEmails(), 60_000).unref();
   if ((process.env.OLLAMA_WARMUP ?? 'true').toLowerCase() !== 'false') {
     void warmupOllama();
   }

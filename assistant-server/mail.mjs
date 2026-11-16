@@ -75,12 +75,8 @@ function buildPlainText(payload) {
   return lines.join('\n');
 }
 
-export async function sendContactEmail(payload) {
-  if (!isMailConfigured()) return false;
-
-  const { contactTo, contactFrom, contactSubject } = getMailConfig();
-  const text = buildPlainText(payload);
-  const html = text
+function toHtml(text) {
+  return text
     .split('\n')
     .map((line) =>
       line
@@ -91,21 +87,76 @@ export async function sendContactEmail(payload) {
         : '<br>',
     )
     .join('');
+}
 
+async function deliver({ subject, text, replyTo }) {
+  const { contactTo, contactFrom } = getMailConfig();
   await getTransporter().sendMail({
     from: contactFrom,
     to: contactTo,
-    replyTo: payload.email || undefined,
-    subject: (() => {
-      const parts = [contactSubject];
-      if (payload.topicLabel) parts.push(payload.topicLabel);
-      else if (payload.source) parts.push(payload.source);
-      return parts.join(' — ');
-    })(),
+    replyTo: replyTo || undefined,
+    subject,
     text,
-    html,
+    html: toHtml(text),
+  });
+}
+
+export async function sendContactEmail(payload) {
+  if (!isMailConfigured()) return false;
+
+  const { contactSubject } = getMailConfig();
+  const parts = [contactSubject];
+  if (payload.topicLabel) parts.push(payload.topicLabel);
+  else if (payload.source) parts.push(payload.source);
+
+  await deliver({
+    subject: parts.join(' — '),
+    text: buildPlainText(payload),
+    replyTo: payload.email,
   });
 
+  return true;
+}
+
+const WIZARD_CHANNELS = {
+  phone: 'Телефон',
+  telegram: 'Telegram',
+  max: 'MAX',
+  vk: 'VK',
+  email: 'Email',
+};
+
+export function buildWizardLeadText({ brief, contact, draft }) {
+  const lines = [
+    'Новая заявка из конструктора сайта digital.worldcashbox.ru/create',
+    '',
+    `Контакт (${WIZARD_CHANNELS[contact.channel] ?? contact.channel}): ${contact.value}`,
+    '',
+    `Компания: ${brief.companyName || '—'}`,
+    `Сфера: ${brief.niche || '—'}`,
+    `Город: ${brief.city || '—'}`,
+    `Услуги: ${brief.offerings || '—'}`,
+  ];
+  if (brief.prompt) lines.push('', 'Описание от клиента:', brief.prompt);
+  if (draft?.hero?.headline) {
+    lines.push('', `Черновик: «${draft.hero.headline}»`);
+    if (draft.hero.subheadline) lines.push(draft.hero.subheadline);
+  }
+  lines.push('', `Время: ${new Date().toLocaleString('ru-RU', { timeZone: 'Asia/Vladivostok' })}`);
+  return lines.join('\n');
+}
+
+export async function sendWizardLeadEmail(session) {
+  if (!isMailConfigured()) return false;
+  const { brief, lead, draft } = session;
+  const contact = lead?.contact;
+  if (!contact) return false;
+
+  await deliver({
+    subject: `Заявка из конструктора сайта — ${brief?.companyName || brief?.niche || 'без названия'}`,
+    text: buildWizardLeadText({ brief: brief ?? {}, contact, draft }),
+    replyTo: contact.channel === 'email' ? contact.value : undefined,
+  });
   return true;
 }
 
