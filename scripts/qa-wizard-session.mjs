@@ -103,6 +103,11 @@ try {
     await ready('Тест кофе');
     assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), 'premium');
     if (width > 980) {
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const layout = await page.evaluate(() => {
         const rect = (s) => document.querySelector(s).getBoundingClientRect();
         const frame = document.querySelector('[data-builder-preview]');
