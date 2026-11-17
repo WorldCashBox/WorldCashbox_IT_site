@@ -17,7 +17,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
       <a href="/" class="builder-back">← На главную</a>
       <div>
         <h1>Соберите черновик <span>своего сайта</span></h1>
-        <p>Выберите визитку, коротко опишите дело и посмотрите, как это может выглядеть. Контакт можно оставить потом.</p>
+        <p>Заполните анкету, соберите черновик и выберите оформление. Контакт можно оставить потом.</p>
       </div>
       <div class="builder-status" aria-label="Статус конструктора">
         <span class="builder-status__dot"></span>
@@ -67,8 +67,9 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
       <section class="builder-stage" aria-labelledby="builder-preview-title">
         <header class="builder-stage__header">
           <div>
-            <h2 id="builder-preview-title">Предпросмотр</h2>
-            <p data-builder-stage-note>Появится после короткого диалога</p>
+            <h2 id="builder-preview-title" tabindex="-1">Предпросмотр</h2>
+            <p data-builder-stage-note>Появится после заполнения анкеты</p>
+            <p class="sr-only" data-builder-announcement role="status" aria-atomic="true"></p>
           </div>
         </header>
 
@@ -108,7 +109,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
         <div class="builder-loading" data-builder-loading hidden>
           <LoaderCircle size={28} />
           <h3>Сайт собирается</h3>
-          <p data-builder-waiting>Мы делаем сайты, CRM и кассы. Черновик появится здесь, даже если заявка в CRM доедет чуть позже.</p>
+          <p data-builder-waiting>Собираем страницу по вашей анкете. Черновик появится здесь.</p>
         </div>
 
         <div class="draft-frame" data-builder-preview hidden>
@@ -145,7 +146,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
           <form class="builder-lead" data-builder-lead hidden>
             <div>
               <h3>Оставьте контакт, если хотите продолжить</h3>
-              <p data-builder-timer>Без контакта черновик открыт несколько минут. Потом картинка потускнеет, пока не напишете, как с вами связаться.</p>
+              <p data-builder-timer>Без контакта черновик доступен пять минут. Оставьте контакт, чтобы продлить просмотр.</p>
             </div>
             <div class="builder-lead__fields">
               <label>
@@ -191,6 +192,8 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
     align-items: end;
     margin-bottom: 1.5rem;
   }
+
+  #builder-preview-title { scroll-margin-top: 6rem; }
 
   .builder-back {
     align-self: start;
@@ -246,11 +249,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
     overflow: hidden;
     border: 1px solid var(--card-border);
     border-radius: 1.25rem;
-    background:
-      linear-gradient(var(--card-border) 1px, transparent 1px),
-      linear-gradient(90deg, var(--card-border) 1px, transparent 1px),
-      var(--color-surface-900);
-    background-size: 24px 24px;
+    background: var(--color-surface-900);
     box-shadow: 0 20px 60px rgba(15, 23, 42, 0.1);
   }
 
@@ -300,7 +299,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
     padding: 0.55rem 0.9rem;
     border: 0;
     border-radius: 999px;
-    background: var(--color-brand-600);
+    background: #3f6212;
     color: white;
     font-weight: 650;
   }
@@ -553,6 +552,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
   }
 
   .builder-stylebar {
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.875rem;
     padding: 0.65rem 1rem;
@@ -572,12 +572,13 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
 
   .builder-stylebar__group > span {
     color: var(--color-text-muted);
-    font-size: 0.66rem;
+    font-size: 0.8125rem;
     font-weight: 700;
   }
 
   .builder-segmented {
     display: flex;
+    flex-wrap: wrap;
     padding: 0.18rem;
     border: 1px solid var(--card-border);
     border-radius: 0.55rem;
@@ -585,13 +586,14 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
   }
 
   .builder-segmented button {
-    min-height: 32px;
+    min-height: 44px;
+    flex: 1 1 auto;
     padding: 0.35rem 0.6rem;
     border: 0;
     border-radius: 0.38rem;
     color: var(--color-text-muted);
     background: transparent;
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
   }
@@ -608,8 +610,9 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
   }
 
   .builder-palettes button {
-    width: 1.65rem;
-    height: 1.65rem;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
     padding: 0;
     border: 2px solid var(--card-bg);
     border-radius: 50%;
@@ -620,7 +623,6 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
 
   .builder-palettes button[aria-pressed='true'] {
     box-shadow: 0 0 0 2px var(--color-brand-500);
-    transform: scale(1.08);
   }
 
   .builder-palettes .is-lime { --swatch: #84cc16; }
@@ -631,16 +633,16 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
 
   .builder-next-look {
     display: inline-flex;
-    min-height: 36px;
+    min-height: 44px;
     align-items: center;
     gap: 0.4rem;
     margin-left: auto;
     padding: 0.4rem 0.65rem;
     border: 1px solid rgb(var(--accent-rgb) / 0.28);
     border-radius: 0.5rem;
-    color: var(--color-brand-700);
+    color: var(--color-text-primary);
     background: rgb(var(--accent-rgb) / 0.06);
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 800;
     cursor: pointer;
   }
@@ -939,7 +941,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
     border: 0;
     border-radius: 0.5rem;
     color: white;
-    background: var(--color-brand-600);
+    background: #3f6212;
     font-weight: 800;
     cursor: pointer;
   }
@@ -1027,19 +1029,19 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
     }
 
     .builder-segmented button {
-      flex: 1;
-      min-height: 40px;
-      font-size: 0.8rem;
+      flex: 1 1 auto;
+      min-height: 44px;
+      font-size: 0.8125rem;
     }
 
     .builder-next-look {
-      min-height: 40px;
-      font-size: 0.78rem;
+      min-height: 44px;
+      font-size: 0.8125rem;
     }
 
     .builder-palettes button {
-      width: 2.25rem;
-      height: 2.25rem;
+      width: 44px;
+      height: 44px;
     }
 
     .builder-stylebar__group > span {

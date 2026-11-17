@@ -8,7 +8,7 @@ const base = process.env.QA_BASE_URL || 'http://127.0.0.1:4321';
 const browser = await chromium.launch({ headless: true, channel: process.env.QA_BROWSER_CHANNEL || 'chrome' });
 const results = [];
 try {
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 390, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 } });
     const page = await context.newPage();
     const errors = [];
@@ -45,6 +45,7 @@ try {
       }, name);
     };
     await page.goto(`${base}/create`);
+    await page.locator('#cookie-decline').click().catch(() => {});
     await fill('niche', 'Кофейня');
     await fill('city', 'Пермь');
     await fill('offerings', 'Кофе и десерты');
@@ -55,6 +56,28 @@ try {
     assert.equal(await page.locator('[name="companyName"]').inputValue(), 'Тест кофе');
     await submit();
     await ready('Тест кофе');
+    assert.equal(await page.locator('#builder-preview-title').evaluate((el) => el === document.activeElement), true);
+    const headingTop = await page.locator('#builder-preview-title').evaluate((el) => el.getBoundingClientRect().top);
+    assert.ok(headingTop >= 70 && headingTop < 250, 'result heading must appear below the fixed header');
+    assert.match(await page.locator('[data-builder-announcement]').textContent(), /готов/);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((value) => document.documentElement.dataset.theme = value, theme);
+      const check = await page.evaluate(() => {
+        const lum = (rgb) => rgb.map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+          .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+        const style = getComputedStyle(document.querySelector('[data-wizard-submit]'));
+        const parse = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const a = lum(parse(style.color)), b = lum(parse(style.backgroundColor));
+        return { contrast: (Math.max(a,b)+.05)/(Math.min(a,b)+.05),
+          sizes: [...document.querySelectorAll('[data-builder-stylebar] button')].map(el => {
+            const box = el.getBoundingClientRect(); return [box.width, box.height];
+          }), grid: getComputedStyle(document.querySelector('.builder-workspace')).backgroundImage };
+      });
+      assert.ok(check.contrast >= 4.5);
+      assert.ok(check.sizes.every(([w,h]) => w >= 44 && h >= 44));
+      assert.equal(check.grid, 'none');
+    }
+    await page.evaluate(() => document.documentElement.dataset.theme = 'light');
     const firstId = [...store.keys()][0];
     const initialGenerations = generations;
     const backgrounds = new Set();
@@ -138,6 +161,7 @@ try {
     assert.equal(await guest.locator('.draft-site').getAttribute('data-draft-template'), 'premium');
     assert.equal(await guest.locator('.draft-site').getAttribute('data-draft-palette'), 'violet');
     assert.equal(await guest.locator('[data-builder-lead]').isVisible(), false);
+    assert.equal(await guest.locator('[data-draft-cta]:visible').count(), 0);
     assert.equal(await guest.locator('[data-wizard-form]').isVisible(), false);
     assert.equal(guestRequests.every((url) => url.includes('/share/')), true);
     assert.equal(await guest.evaluate(() => localStorage.getItem('wcb-wizard-state-v1')), ownerState);

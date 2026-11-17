@@ -45,6 +45,7 @@ if (root) {
   let sharedView = false;
   let design: Design = { template: 'business', palette: 'lime' };
   const stylebar = root.querySelector<HTMLElement>('[data-builder-stylebar]')!;
+  const announcement = root.querySelector<HTMLElement>('[data-builder-announcement]')!;
 
   function applyDesign(value: Partial<Design>) {
     design = {
@@ -124,6 +125,7 @@ if (root) {
   }
 
   function setError(message = '') {
+    if (message) announcement.textContent = '';
     errorBox.hidden = !message;
     errorBox.textContent = message;
   }
@@ -150,6 +152,7 @@ if (root) {
     if (highlightWrap) highlightWrap.hidden = !draft.highlight;
     root.querySelectorAll<HTMLElement>('[data-draft-cta]').forEach((node) => {
       node.textContent = draft.hero.cta;
+      node.hidden = sharedView;
     });
     const services = root.querySelector<HTMLElement>('[data-draft-services]')!;
     services.replaceChildren(
@@ -209,6 +212,7 @@ if (root) {
     event.preventDefault();
     if (busy) return;
     setBusy(true);
+    announcement.textContent = 'Собираем черновик.';
     setError();
     const brief = readBrief();
     const sameBrief = attempt && JSON.stringify(attempt.brief) === JSON.stringify(brief);
@@ -242,6 +246,10 @@ if (root) {
       }
       lastFailed = false;
       showSession(await getSession(sessionId));
+      announcement.textContent = 'Черновик готов. Выберите оформление.';
+      const heading = root.querySelector<HTMLElement>('#builder-preview-title')!;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ behavior: 'instant', block: 'start' });
     } catch {
       loading.hidden = true;
       empty.hidden = false;
