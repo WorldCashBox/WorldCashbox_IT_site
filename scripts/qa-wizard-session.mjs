@@ -72,7 +72,7 @@ try {
         const parse = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
         const a = lum(parse(style.color)), b = lum(parse(style.backgroundColor));
         return { contrast: (Math.max(a,b)+.05)/(Math.min(a,b)+.05),
-          sizes: [...document.querySelectorAll('[data-builder-stylebar] button')].map(el => {
+          sizes: [...document.querySelectorAll('[data-builder-stylebar] button,[data-builder-stylebar] select')].map(el => {
             const box = el.getBoundingClientRect(); return [box.width, box.height];
           }), grid: getComputedStyle(document.querySelector('.builder-workspace')).backgroundImage };
       });
@@ -85,9 +85,9 @@ try {
     const initialGenerations = generations;
     const backgrounds = new Set();
     for (const template of ['business', 'tech', 'premium']) {
-      await page.locator(`[data-builder-template="${template}"]`).click();
+      await page.locator('[data-builder-template-select]').selectOption(template);
       for (const palette of ['lime', 'ocean', 'amber', 'violet', 'graphite']) {
-        await page.locator(`[data-builder-palette="${palette}"]`).click();
+        await page.locator('[data-builder-palette-select]').selectOption(palette);
         assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), template);
         backgrounds.add(await page.locator('.draft-site').evaluate((el) => getComputedStyle(el).backgroundColor));
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -97,11 +97,28 @@ try {
     assert.equal(generations, initialGenerations, 'style changes must not call the model');
     await page.locator('[data-builder-next-look]').click();
     assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), 'business');
-    await page.locator('[data-builder-template="premium"]').click();
-    await page.locator('[data-builder-palette="violet"]').click();
+    await page.locator('[data-builder-template-select]').selectOption('premium');
+    await page.locator('[data-builder-palette-select]').selectOption('violet');
     await page.reload();
     await ready('Тест кофе');
     assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), 'premium');
+    if (width > 980) {
+      const layout = await page.evaluate(() => {
+        const rect = (s) => document.querySelector(s).getBoundingClientRect();
+        const frame = document.querySelector('[data-builder-preview]');
+        return { leftTop: rect('.builder-chat').top, rightTop: rect('.builder-stage').top,
+          leftTitle: rect('#builder-chat-title').top, rightTitle: rect('#builder-preview-title').top,
+          leftHeight: rect('.builder-chat').height, rightHeight: rect('.builder-stage').height,
+          canScroll: frame.scrollHeight > frame.clientHeight };
+      });
+      assert.ok(Math.abs(layout.leftTop - layout.rightTop) < 2);
+      assert.ok(Math.abs(layout.leftTitle - layout.rightTitle) < 2);
+      assert.ok(Math.abs(layout.leftHeight - layout.rightHeight) < 2);
+      assert.equal(layout.canScroll, true);
+      const formTop = await page.locator('.builder-chat').evaluate(el => el.getBoundingClientRect().top);
+      await page.locator('[data-builder-preview]').evaluate(el => el.scrollTop = 500);
+      assert.equal(await page.locator('.builder-chat').evaluate(el => el.getBoundingClientRect().top), formTop);
+    }
     assert.equal(await page.locator('.draft-site').getAttribute('data-draft-palette'), 'violet');
     if (process.env.BB_THREAD_STORAGE) await page.screenshot({ path: `${process.env.BB_THREAD_STORAGE}/preview-${width}.png`, fullPage: true });
     const originalExpiry = store.get(firstId).expiresAt;

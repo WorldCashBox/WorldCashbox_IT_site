@@ -74,26 +74,21 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
         </header>
 
         <div class="builder-stylebar" data-builder-stylebar hidden>
-          <div class="builder-stylebar__group" aria-label="Шаблон сайта">
-            <span>Шаблон</span>
-            <div class="builder-segmented">
-              <button type="button" data-builder-template="business" aria-pressed="true">Деловой</button>
-              <button type="button" data-builder-template="tech" aria-pressed="false">Технологичный</button>
-              <button type="button" data-builder-template="premium" aria-pressed="false">Премиальный</button>
-            </div>
-          </div>
-          <div class="builder-stylebar__group" aria-label="Цветовая палитра">
-            <span>Цвет</span>
-            <div class="builder-palettes">
-              <button type="button" class="is-lime" data-builder-palette="lime" aria-label="Лайм" aria-pressed="true"></button>
-              <button type="button" class="is-ocean" data-builder-palette="ocean" aria-label="Океан" aria-pressed="false"></button>
-              <button type="button" class="is-amber" data-builder-palette="amber" aria-label="Янтарь" aria-pressed="false"></button>
-              <button type="button" class="is-violet" data-builder-palette="violet" aria-label="Фиолетовый, тёмный" aria-pressed="false"></button>
-              <button type="button" class="is-graphite" data-builder-palette="graphite" aria-label="Графитовый, тёмный" aria-pressed="false"></button>
-            </div>
-          </div>
+          <label class="builder-stylebar__field">Шаблон
+            <select data-builder-template-select>
+              <option value="business">Деловой</option>
+              <option value="tech">Технологичный</option>
+              <option value="premium">Премиальный</option>
+            </select>
+          </label>
+          <label class="builder-stylebar__field">Цвет
+            <select data-builder-palette-select>
+              <option value="lime">Лайм</option><option value="ocean">Океан</option>
+              <option value="amber">Янтарь</option><option value="violet">Фиолетовый, тёмный</option>
+              <option value="graphite">Графитовый, тёмный</option>
+            </select>
+          </label>
           <button type="button" class="builder-next-look" data-builder-next-look>
-            <Sparkles size={15} />
             Другой вариант
           </button>
         </div>
@@ -112,7 +107,7 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
           <p data-builder-waiting>Собираем страницу по вашей анкете. Черновик появится здесь.</p>
         </div>
 
-        <div class="draft-frame" data-builder-preview hidden>
+        <div class="draft-frame" data-builder-preview tabindex="0" aria-label="Предпросмотр сайта" hidden>
           <div class="draft-site" id="draft-home">
             <section class="draft-hero">
               <div class="draft-hero__copy">
@@ -309,13 +304,60 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
   }
 
   @media (min-width: 981px) {
-    .builder-chat {
-      position: sticky;
-      top: 1rem;
-      height: 560px;
-      align-self: start;
+    .builder-workspace {
+      height: min(760px, 80dvh);
+      min-height: 560px;
+      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     }
+    .builder-chat {
+      position: static;
+      height: 100%;
+      overflow-y: auto;
+      border-bottom: 0;
+      border-radius: 0;
+    }
+    .builder-chat__header { position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
+    .builder-stage { display: flex; flex-direction: column; min-height: 0; }
+    .builder-stage__header, .builder-stylebar { flex-shrink: 0; }
+    .draft-frame { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; }
+    .builder-workspace .builder-empty, .builder-workspace .builder-loading { min-height: 0; flex: 1; }
+    .builder-lead { grid-template-columns: 1fr; }
+    .builder-lead__fields { min-width: 0; }
+    .builder-lead__fields input { min-width: 0; width: 100%; }
+    .builder-chat__header, .builder-stage__header { height: 80px; flex-shrink: 0; }
+    .builder-workspace .builder-chat__header, .builder-workspace .builder-stage__header { align-items: flex-start; }
   }
+
+  .builder-stylebar__field {
+    display: grid;
+    gap: 0.15rem;
+    flex: 1 1 130px;
+    min-width: 0;
+    max-width: 220px;
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .builder-stylebar__field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--card-border);
+    border-radius: 0.4rem;
+    background: var(--card-bg);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 0.8125rem;
+  }
+  .builder-stylebar .builder-next-look {
+    align-self: end;
+    margin-left: 0;
+  }
+  @media (max-width: 640px) {
+    .builder-stylebar__field { flex: 1 1 calc(50% - 0.5rem); max-width: none; }
+    .builder-stylebar .builder-next-look { margin-left: auto; }
+    }
 
   .builder-chat__header,
   .builder-stage__header {

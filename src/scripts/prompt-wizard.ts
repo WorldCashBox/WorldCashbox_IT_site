@@ -55,13 +55,16 @@ if (root) {
     const site = root!.querySelector<HTMLElement>('.draft-site')!;
     site.dataset.draftTemplate = design.template;
     site.dataset.draftPalette = design.palette;
-    stylebar.querySelectorAll<HTMLButtonElement>('[data-builder-template]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.builderTemplate === design.template));
-    });
-    stylebar.querySelectorAll<HTMLButtonElement>('[data-builder-palette]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.builderPalette === design.palette));
-    });
+    stylebar.querySelector<HTMLSelectElement>('[data-builder-template-select]')!.value = design.template;
+    stylebar.querySelector<HTMLSelectElement>('[data-builder-palette-select]')!.value = design.palette;
   }
+
+  stylebar.addEventListener('change', () => {
+    applyDesign({ template: stylebar.querySelector<HTMLSelectElement>('[data-builder-template-select]')!.value,
+      palette: stylebar.querySelector<HTMLSelectElement>('[data-builder-palette-select]')!.value });
+    persist();
+    leadResult.replaceChildren();
+  });
 
   stylebar.addEventListener('click', (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
@@ -170,6 +173,7 @@ if (root) {
     empty.hidden = true;
     loading.hidden = true;
     preview.hidden = false;
+    preview.scrollTop = 0;
     lead.hidden = false;
   }
 
