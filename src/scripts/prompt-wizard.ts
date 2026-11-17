@@ -268,6 +268,7 @@ if (root) {
       const link = document.createElement('a');
       link.href = shared.shareUrl;
       link.textContent = shared.shareUrl;
+      link.style.overflowWrap = 'anywhere';
       const copy = document.createElement('button');
       copy.type = 'button';
       copy.textContent = 'Копировать ссылку';

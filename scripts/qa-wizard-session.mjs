@@ -97,6 +97,7 @@ try {
     await page.locator('[data-builder-share]').click();
     const sharedLink = page.locator('[data-builder-lead-result] a');
     await sharedLink.waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     const sharedUrl = new URL(await sharedLink.getAttribute('href'));
     const guest = await context.newPage();
     // Context routing also applies to new tabs; page routing does not. Forward
