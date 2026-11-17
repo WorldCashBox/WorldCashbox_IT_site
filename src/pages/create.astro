@@ -737,6 +737,36 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
     text-transform: uppercase;
   }
 
+  .draft-site[data-draft-palette="lime"] {
+    --draft-accent: #3f6212; --draft-ink: #243219; --draft-paper: #f5f8ef; --draft-muted: #526044; --draft-panel: #d9e8bf;
+  }
+  .draft-site[data-draft-palette="ocean"] {
+    --draft-accent: #075985; --draft-ink: #173448; --draft-paper: #eff7fa; --draft-muted: #496575; --draft-panel: #c8e2ee;
+  }
+  .draft-site[data-draft-palette="amber"] {
+    --draft-accent: #92400e; --draft-ink: #392b1d; --draft-paper: #fff8ed; --draft-muted: #756048; --draft-panel: #eedab6;
+  }
+  .draft-site[data-draft-palette="violet"] {
+    --draft-accent: #c4b5fd; --draft-ink: #f1edff; --draft-paper: #262138; --draft-muted: #c4bbd8; --draft-panel: #413754;
+  }
+  .draft-site[data-draft-palette="graphite"] {
+    --draft-accent: #cbd5e1; --draft-ink: #f1f5f9; --draft-paper: #202a35; --draft-muted: #b8c5d2; --draft-panel: #354353;
+  }
+  .draft-site[data-draft-palette] .draft-service,
+  .draft-site[data-draft-palette] .draft-about { background: color-mix(in srgb, var(--draft-paper), var(--draft-panel) 25%); }
+  .draft-site[data-draft-palette] .draft-highlight { background: var(--draft-panel); }
+  .draft-site[data-draft-palette] .draft-hero__panel { background: var(--draft-panel); }
+  .draft-site[data-draft-palette] button { color: var(--draft-paper); }
+  .draft-site[data-draft-template="business"] .draft-hero { grid-template-columns: 1fr; min-height: auto; }
+  .draft-site[data-draft-template="business"] .draft-hero__panel { display: none; }
+  .draft-site[data-draft-template="business"] .draft-hero h3 { max-width: 18ch; line-height: 1.08; }
+  .draft-site[data-draft-template="tech"] { border-radius: 0.25rem; }
+  .draft-site[data-draft-template="tech"] .draft-service,
+  .draft-site[data-draft-template="tech"] .draft-hero__panel { border-radius: 0.25rem; }
+  .draft-site[data-draft-template="premium"] .draft-hero h3,
+  .draft-site[data-draft-template="premium"] h4 { font-family: 'Prata', Georgia, serif; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
+  .draft-site[data-draft-template="premium"] .draft-service { padding-block: 2rem; }
+
   .draft-hero h3 {
     max-width: 12ch;
     margin: 0;

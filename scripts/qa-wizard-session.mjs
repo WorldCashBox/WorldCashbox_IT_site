@@ -56,6 +56,28 @@ try {
     await submit();
     await ready('Тест кофе');
     const firstId = [...store.keys()][0];
+    const initialGenerations = generations;
+    const backgrounds = new Set();
+    for (const template of ['business', 'tech', 'premium']) {
+      await page.locator(`[data-builder-template="${template}"]`).click();
+      for (const palette of ['lime', 'ocean', 'amber', 'violet', 'graphite']) {
+        await page.locator(`[data-builder-palette="${palette}"]`).click();
+        assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), template);
+        backgrounds.add(await page.locator('.draft-site').evaluate((el) => getComputedStyle(el).backgroundColor));
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      }
+    }
+    assert.equal(backgrounds.size, 5, 'palettes must visibly change the canvas');
+    assert.equal(generations, initialGenerations, 'style changes must not call the model');
+    await page.locator('[data-builder-next-look]').click();
+    assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), 'business');
+    await page.locator('[data-builder-template="premium"]').click();
+    await page.locator('[data-builder-palette="violet"]').click();
+    await page.reload();
+    await ready('Тест кофе');
+    assert.equal(await page.locator('.draft-site').getAttribute('data-draft-template'), 'premium');
+    assert.equal(await page.locator('.draft-site').getAttribute('data-draft-palette'), 'violet');
+    if (process.env.BB_THREAD_STORAGE) await page.screenshot({ path: `${process.env.BB_THREAD_STORAGE}/preview-${width}.png`, fullPage: true });
     const originalExpiry = store.get(firstId).expiresAt;
     await submit();
     await ready('Тест кофе');
@@ -113,6 +135,8 @@ try {
     await guest.goto(`${base}/create${sharedUrl.search}`);
     await guest.locator('[data-builder-preview]').waitFor({ state: 'visible' });
     assert.equal(await guest.locator('[data-draft-name]').textContent(), 'Тест хлеб');
+    assert.equal(await guest.locator('.draft-site').getAttribute('data-draft-template'), 'premium');
+    assert.equal(await guest.locator('.draft-site').getAttribute('data-draft-palette'), 'violet');
     assert.equal(await guest.locator('[data-builder-lead]').isVisible(), false);
     assert.equal(await guest.locator('[data-wizard-form]').isVisible(), false);
     assert.equal(guestRequests.every((url) => url.includes('/share/')), true);

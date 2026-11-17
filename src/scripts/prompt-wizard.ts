@@ -12,7 +12,10 @@ const root = document.querySelector<HTMLElement>('[data-site-builder]');
 const KEY = 'wcb-wizard-state-v1';
 const fields = ['niche', 'city', 'offerings', 'prompt', 'companyName'] as const;
 type Brief = Record<typeof fields[number], string> & { siteType: string };
-type SavedState = { fields: Brief; attempt?: { key: string; brief: Brief; sessionId: string } };
+type Design = { template: string; palette: string };
+const templates = ['business', 'tech', 'premium'];
+const palettes = ['lime', 'ocean', 'amber', 'violet', 'graphite'];
+type SavedState = { fields: Brief; design?: Design; attempt?: { key: string; brief: Brief; sessionId: string } };
 type SessionView = {
   generationStatus: string;
   draft: SlotDraft;
@@ -40,6 +43,44 @@ if (root) {
   let hasContact = false;
   let lastFailed = false;
   let sharedView = false;
+  let design: Design = { template: 'business', palette: 'lime' };
+  const stylebar = root.querySelector<HTMLElement>('[data-builder-stylebar]')!;
+
+  function applyDesign(value: Partial<Design>) {
+    design = {
+      template: templates.includes(value.template ?? '') ? value.template! : 'business',
+      palette: palettes.includes(value.palette ?? '') ? value.palette! : 'lime',
+    };
+    const site = root!.querySelector<HTMLElement>('.draft-site')!;
+    site.dataset.draftTemplate = design.template;
+    site.dataset.draftPalette = design.palette;
+    stylebar.querySelectorAll<HTMLButtonElement>('[data-builder-template]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.builderTemplate === design.template));
+    });
+    stylebar.querySelectorAll<HTMLButtonElement>('[data-builder-palette]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.builderPalette === design.palette));
+    });
+  }
+
+  stylebar.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!button) return;
+    if (button.dataset.builderTemplate) applyDesign({ ...design, template: button.dataset.builderTemplate });
+    else if (button.dataset.builderPalette) applyDesign({ ...design, palette: button.dataset.builderPalette });
+    else if (button.hasAttribute('data-builder-next-look')) {
+      applyDesign({ template: templates[(templates.indexOf(design.template) + 1) % templates.length],
+        palette: palettes[(palettes.indexOf(design.palette) + 1) % palettes.length] });
+    }
+    persist();
+    leadResult.replaceChildren();
+  });
+
+  preview.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest('[data-draft-cta]');
+    if (!button) return;
+    const target = button.closest('.draft-visit') && !sharedView ? lead : root!.querySelector('#draft-contact');
+    target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+  });
 
   function readBrief(): Brief {
     const data = new FormData(form);
@@ -47,8 +88,9 @@ if (root) {
   }
 
   function persist() {
+    if (sharedView) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ fields: readBrief(), attempt }));
+      localStorage.setItem(KEY, JSON.stringify({ fields: readBrief(), attempt, design }));
     } catch {
       // Storage can be unavailable; generation still works in this tab.
     }
@@ -87,6 +129,9 @@ if (root) {
   }
 
   function render(draft: SlotDraft) {
+    applyDesign(design);
+    stylebar.hidden = sharedView;
+    root!.querySelector<HTMLElement>('[data-builder-stage-note]')!.textContent = sharedView ? 'Просмотр по ссылке' : 'Выберите оформление черновика';
     const text = (selector: string, value: string) => {
       const node = root!.querySelector<HTMLElement>(selector);
       if (node) node.textContent = value;
@@ -175,6 +220,7 @@ if (root) {
     empty.hidden = true;
     loading.hidden = false;
     preview.hidden = true;
+    stylebar.hidden = true;
     lead.hidden = true;
     try {
       const result = attempt!.sessionId && lastFailed
@@ -211,6 +257,7 @@ if (root) {
     try {
       const saved: SavedState | null = JSON.parse(localStorage.getItem(KEY) ?? 'null');
       if (!saved?.fields || fields.some((name) => typeof saved.fields[name] !== 'string')) return;
+      applyDesign(saved.design ?? {});
       for (const name of fields) {
         (form.elements.namedItem(name) as HTMLInputElement).value = saved.fields[name];
       }
@@ -265,6 +312,10 @@ if (root) {
     shareButton.disabled = true;
     try {
       const shared = await post(`/api/site-builder/sessions/${sessionId}/share`, {});
+      const url = new URL(shared.shareUrl);
+      url.searchParams.set('template', design.template);
+      url.searchParams.set('palette', design.palette);
+      shared.shareUrl = url.href;
       const link = document.createElement('a');
       link.href = shared.shareUrl;
       link.textContent = shared.shareUrl;
@@ -290,6 +341,8 @@ if (root) {
 
   async function openShared(slug: string) {
     sharedView = true;
+    const params = new URLSearchParams(location.search);
+    applyDesign({ template: params.get('template') ?? undefined, palette: params.get('palette') ?? undefined });
     form.hidden = true;
     root!.querySelector('#builder-chat-title')!.textContent = 'Общий черновик';
     const note = root!.querySelector<HTMLElement>('[data-builder-stage-note]')!;
