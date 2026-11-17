@@ -1,86 +1,61 @@
 name: Deploy to production
-
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '*.md']
   workflow_dispatch:
-
 concurrency:
   group: production-deploy
-  cancel-in-progress: true
-
+  cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '22'
           cache: npm
-
-      - name: Install and build
+      - name: Test and build
         env:
           PUBLIC_GA_MEASUREMENT_ID: G-BMQB4D2E78
         run: |
-          npm install
+          npm ci
+          npm run test:builder
           npm run build
-
-      - name: Pack release
+          npm prune --omit=dev
+      - name: Package release
         run: |
-          tar czf deploy.tar.gz \
-            dist \
-            assistant-server \
-            package.json \
-            package-lock.json \
-            scripts/ci-deploy.sh \
-            scripts/worldcashbox-web.service.example \
-            data/articles/.gitkeep
-
-      - name: Upload bundle
-        uses: appleboy/scp-action@v1.0.0
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          source: deploy.tar.gz
-          target: /tmp
-
-      - name: Deploy on server
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script_stop: true
-          script: |
-            set -euo pipefail
-            APP=/var/www/digital.worldcashbox.ru
-            mkdir -p "$APP"
-            cd "$APP"
-            tar xzf /tmp/deploy.tar.gz
-            sed -i 's/\r$//' scripts/ci-deploy.sh
-            chmod +x scripts/ci-deploy.sh
-            bash scripts/ci-deploy.sh
-            rm -f /tmp/deploy.tar.gz
-
-      - name: Smoke test
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            curl -sf http://127.0.0.1:3100/health
-            curl -sf http://127.0.0.1:3100/api/health
-            curl -sf -o /dev/null -w 'site:%{http_code}\n' https://digital.worldcashbox.ru/
-            curl -sf -o /dev/null -w 'blog:%{http_code}\n' https://digital.worldcashbox.ru/blog
-
+          tar -czf /tmp/digital-release.tar.gz dist assistant-server node_modules package.json package-lock.json
+      - name: Configure SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Transfer and install
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          ssh -o StrictHostKeyChecking=yes "$USER@$HOST" "mkdir -m 700 /tmp/digital-release-$SHA"
+          scp -o StrictHostKeyChecking=yes /tmp/digital-release.tar.gz scripts/deploy-timeweb.sh "$USER@$HOST:/tmp/digital-release-$SHA/"
+          ssh -o StrictHostKeyChecking=yes "$USER@$HOST" "bash /tmp/digital-release-$SHA/deploy-timeweb.sh $SHA"
+      - name: External smoke tests
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 https://digital.worldcashbox.ru/api/health
+          curl -fsS --retry 5 --retry-delay 5 -o /dev/null https://digital.worldcashbox.ru/
+          curl -fsS --retry 5 --retry-delay 5 -o /dev/null https://digital.worldcashbox.ru/create
+          curl -fsS --retry 5 --retry-delay 5 -o /dev/null https://digital.worldcashbox.ru/blog
       - name: Trigger Hub article sync
         if: success()
         continue-on-error: true
