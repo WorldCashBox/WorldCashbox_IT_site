@@ -39,6 +39,7 @@ if (root) {
   let expiresAt = 0;
   let hasContact = false;
   let lastFailed = false;
+  let sharedView = false;
 
   function readBrief(): Brief {
     const data = new FormData(form);
@@ -127,6 +128,13 @@ if (root) {
   function tick() {
     if (!expiresAt) return;
     const left = expiresAt - Date.now();
+    if (sharedView) {
+      if (left <= 0) {
+        preview.hidden = true;
+        setError('Срок действия ссылки истёк. Попросите владельца продлить просмотр и отправить ссылку снова.');
+      }
+      return;
+    }
     frame.classList.toggle('is-blurred', left <= 0 && !hasContact);
     if (hasContact) {
       timer.textContent = 'Контакт сохранён. Черновик можно смотреть дальше и отправить ссылку.';
@@ -254,14 +262,64 @@ if (root) {
   });
 
   shareButton.addEventListener('click', async () => {
+    shareButton.disabled = true;
     try {
       const shared = await post(`/api/site-builder/sessions/${sessionId}/share`, {});
-      leadResult.textContent = shared.shareUrl;
+      const link = document.createElement('a');
+      link.href = shared.shareUrl;
+      link.textContent = shared.shareUrl;
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.textContent = 'Копировать ссылку';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(shared.shareUrl);
+          copy.textContent = 'Ссылка скопирована';
+        } catch {
+          copy.textContent = 'Скопируйте ссылку выше';
+        }
+      });
+      leadResult.replaceChildren(link, document.createTextNode(' '), copy);
     } catch {
       leadResult.textContent = 'Ссылка появится после контакта.';
+    } finally {
+      shareButton.disabled = false;
     }
   });
 
+  async function openShared(slug: string) {
+    sharedView = true;
+    form.hidden = true;
+    root!.querySelector('#builder-chat-title')!.textContent = 'Общий черновик';
+    const note = root!.querySelector<HTMLElement>('[data-builder-stage-note]')!;
+    note.textContent = 'Просмотр по ссылке';
+    const own = document.createElement('a');
+    own.href = '/create';
+    own.textContent = 'Собрать свой черновик';
+    form.before(own);
+    empty.hidden = true;
+    loading.hidden = false;
+    try {
+      const response = await fetch(`/api/site-builder/share/${encodeURIComponent(slug)}`);
+      if (!response.ok) throw new Error(String(response.status));
+      const demo = await response.json();
+      expiresAt = new Date(demo.expiresAt).getTime();
+      render(demo.draft);
+      lead.hidden = true;
+      tick();
+    } catch (error) {
+      setError(error instanceof Error && error.message === '410'
+        ? 'Срок действия ссылки истёк. Попросите владельца продлить просмотр и отправить ссылку снова.'
+        : error instanceof Error && error.message === '404'
+          ? 'Черновик по этой ссылке не найден. Проверьте ссылку у отправителя.'
+          : 'Не удалось открыть черновик. Обновите страницу, чтобы попробовать снова.');
+    } finally {
+      loading.hidden = true;
+    }
+  }
+
   window.setInterval(tick, 1000);
-  void restore();
+  const sharedSlug = new URLSearchParams(location.search).get('draft');
+  if (sharedSlug !== null) void openShared(sharedSlug);
+  else void restore();
 }

@@ -94,6 +94,38 @@ try {
     assert.equal(await page.locator('[data-builder-share]').isVisible(), true);
     assert.equal(await page.locator('[data-builder-lead] [name="value"]').inputValue(), '@qa_example');
     assert.equal(await page.locator('.draft-frame').evaluate((el) => el.classList.contains('is-blurred')), false);
+    await page.locator('[data-builder-share]').click();
+    const sharedLink = page.locator('[data-builder-lead-result] a');
+    await sharedLink.waitFor();
+    const sharedUrl = new URL(await sharedLink.getAttribute('href'));
+    const guest = await context.newPage();
+    // Context routing also applies to new tabs; page routing does not. Forward
+    // share reads explicitly to the same store without exposing session APIs.
+    const guestRequests = [];
+    await guest.route('**/api/site-builder/**', async (route) => {
+      guestRequests.push(route.request().url());
+      const response = await dispatchWizard({ method: 'GET', pathname: new URL(route.request().url()).pathname,
+        store, now: new Date() });
+      await route.fulfill({ status: response.status, json: response.payload });
+    });
+    const ownerState = await page.evaluate(() => localStorage.getItem('wcb-wizard-state-v1'));
+    await guest.goto(`${base}/create${sharedUrl.search}`);
+    await guest.locator('[data-builder-preview]').waitFor({ state: 'visible' });
+    assert.equal(await guest.locator('[data-draft-name]').textContent(), 'Тест хлеб');
+    assert.equal(await guest.locator('[data-builder-lead]').isVisible(), false);
+    assert.equal(await guest.locator('[data-wizard-form]').isVisible(), false);
+    assert.equal(guestRequests.every((url) => url.includes('/share/')), true);
+    assert.equal(await guest.evaluate(() => localStorage.getItem('wcb-wizard-state-v1')), ownerState);
+    await guest.reload();
+    await guest.locator('[data-builder-preview]').waitFor({ state: 'visible' });
+    store.get(currentId).expiresAt = new Date(Date.now() - 1000).toISOString();
+    await guest.reload();
+    await guest.locator('[data-builder-error]').waitFor({ state: 'visible' });
+    assert.match(await guest.locator('[data-builder-error]').textContent(), /истёк/);
+    await guest.goto(`${base}/create?draft=missing`);
+    await guest.locator('[data-builder-error]').waitFor({ state: 'visible' });
+    assert.match(await guest.locator('[data-builder-error]').textContent(), /не найден/);
+    await guest.close();
     // A failed generation can be retried, even after a refresh, with one lead.
     fail = true;
     await submit();

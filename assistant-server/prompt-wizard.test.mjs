@@ -4,11 +4,32 @@ import test from 'node:test';
 import {
   attachContact,
   createWizardSession,
+  dispatchWizard,
   demoView,
   retryGenerate,
   shareSession,
   syncOutbox,
 } from './prompt-wizard.mjs';
+
+test('shared links expose only the draft and expire without exposing owner credentials', async () => {
+  const store = new Map();
+  const now = new Date();
+  const session = await createWizardSession({ store, now, turnstileOk: true,
+    idempotencyKey: 'share-test', brief, complete: async () => validDraft() });
+  attachContact(store, session.sessionId, now, { channel: 'telegram', value: '@private' });
+  const link = shareSession(store, session.sessionId, now);
+  const slug = new URL(link.shareUrl).searchParams.get('draft');
+  const read = (suffix, at = now) => dispatchWizard({ method: 'GET',
+    pathname: `/api/site-builder/share/${suffix}`, store, now: at });
+  const result = await read(slug);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.payload.draft, validDraft());
+  for (const secret of ['@private', session.sessionId, 'share-test']) {
+    assert.equal(JSON.stringify(result.payload).includes(secret), false);
+  }
+  assert.equal((await read(slug, new Date(link.expiresAt))).status, 410);
+  assert.equal((await read('missing')).status, 404);
+});
 
 const brief = {
   siteType: 'landing_services',

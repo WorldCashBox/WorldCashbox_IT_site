@@ -257,6 +257,12 @@ export async function dispatchWizard({ method, pathname, body, store, now, turns
   if (shareMatch && method === 'GET') {
     const session = findByShareSlug(store, decodeURIComponent(shareMatch[1]));
     if (!session) return { status: 404, payload: { code: 'NOT_FOUND' } };
+    if (now.getTime() >= new Date(session.expiresAt).getTime()) {
+      return { status: 410, payload: { code: 'EXPIRED' } };
+    }
+    if (session.generationStatus !== 'ready' || !session.draft) {
+      return { status: 404, payload: { code: 'NOT_FOUND' } };
+    }
     return { status: 200, payload: demoView(store, session.sessionId, now) };
   }
 
