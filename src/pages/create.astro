@@ -138,6 +138,10 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
             </section>
           </div>
 
+        </div>
+      </section>
+    </div>
+
           <form class="builder-lead" data-builder-lead hidden>
             <div>
               <h3>Оставьте контакт, если хотите продолжить</h3>
@@ -163,9 +167,6 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
             </div>
             <p class="builder-lead__result" data-builder-lead-result role="status"></p>
           </form>
-        </div>
-      </section>
-    </div>
   </section>
 </Layout>
 
@@ -305,26 +306,22 @@ import { LoaderCircle, Sparkles } from '@lucide/astro';
 
   @media (min-width: 981px) {
     .builder-workspace {
-      height: min(760px, 80dvh);
-      min-height: 560px;
+      align-items: start;
+      overflow: visible;
       grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     }
     .builder-chat {
-      position: static;
-      height: 100%;
+      position: sticky;
+      top: calc(var(--site-header-height) + 1rem);
+      max-height: calc(100dvh - var(--site-header-height) - 2rem);
       overflow-y: auto;
-      border-bottom: 0;
-      border-radius: 0;
+      align-self: start;
+      border-radius: 1.25rem 0 0 1.25rem;
     }
-    .builder-chat__header { position: sticky; top: 0; z-index: 1; background: var(--card-bg); }
-    .builder-stage { display: flex; flex-direction: column; min-height: 0; }
-    .builder-stage__header, .builder-stylebar { flex-shrink: 0; }
-    .draft-frame { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior-y: contain; }
-    .builder-workspace .builder-empty, .builder-workspace .builder-loading { min-height: 0; flex: 1; }
-    .builder-lead { grid-template-columns: 1fr; }
+    .draft-frame { overflow: visible; }
     .builder-lead__fields { min-width: 0; }
     .builder-lead__fields input { min-width: 0; width: 100%; }
-    .builder-chat__header, .builder-stage__header { height: 80px; flex-shrink: 0; }
+    .builder-chat__header, .builder-stage__header { min-height: 80px; flex-shrink: 0; }
     .builder-workspace .builder-chat__header, .builder-workspace .builder-stage__header { align-items: flex-start; }
   }
 

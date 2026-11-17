@@ -114,15 +114,20 @@ try {
         return { leftTop: rect('.builder-chat').top, rightTop: rect('.builder-stage').top,
           leftTitle: rect('#builder-chat-title').top, rightTitle: rect('#builder-preview-title').top,
           leftHeight: rect('.builder-chat').height, rightHeight: rect('.builder-stage').height,
-          canScroll: frame.scrollHeight > frame.clientHeight };
+          canScroll: frame.scrollHeight > frame.clientHeight,
+          leadBelow: rect('[data-builder-lead]').top >= rect('.builder-workspace').bottom };
       });
       assert.ok(Math.abs(layout.leftTop - layout.rightTop) < 2);
       assert.ok(Math.abs(layout.leftTitle - layout.rightTitle) < 2);
-      assert.ok(Math.abs(layout.leftHeight - layout.rightHeight) < 2);
-      assert.equal(layout.canScroll, true);
+      assert.ok(layout.rightHeight > layout.leftHeight);
+      assert.equal(layout.canScroll, false);
+      assert.equal(layout.leadBelow, true);
+      await page.evaluate(() => window.scrollTo({ top: document.querySelector('.builder-workspace').getBoundingClientRect().top + scrollY + 300, behavior: 'instant' }));
       const formTop = await page.locator('.builder-chat').evaluate(el => el.getBoundingClientRect().top);
-      await page.locator('[data-builder-preview]').evaluate(el => el.scrollTop = 500);
-      assert.equal(await page.locator('.builder-chat').evaluate(el => el.getBoundingClientRect().top), formTop);
+      await page.evaluate(() => window.scrollBy({ top: 150, behavior: 'instant' }));
+      const followingTop = await page.locator('.builder-chat').evaluate(el => el.getBoundingClientRect().top);
+      assert.ok(Math.abs(followingTop - formTop) < 2, 'questionnaire should follow page scrolling');
+      assert.ok(followingTop >= 70 && followingTop < 150);
     }
     assert.equal(await page.locator('.draft-site').getAttribute('data-draft-palette'), 'violet');
     if (process.env.BB_THREAD_STORAGE) await page.screenshot({ path: `${process.env.BB_THREAD_STORAGE}/preview-${width}.png`, fullPage: true });
