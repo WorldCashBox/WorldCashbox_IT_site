@@ -13,6 +13,9 @@ try {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    page.on('response', (response) => {
+      if (response.url().includes('/_astro/') && response.status() >= 400) errors.push(`Asset ${response.status()}: ${response.url()}`);
+    });
     const store = new Map();
     let generations = 0;
     let fail = false;
