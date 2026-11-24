@@ -7,7 +7,7 @@ import IndustriesHub from '@/components/landing/IndustriesHub.astro';
 import { REGION_GROUPS, REGION_PAGES } from '@/data/regions';
 import { SITE } from '@/data/site';
 
-const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'khabarovsk'].flatMap((slug) => {
+const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'perm', 'khabarovsk'].flatMap((slug) => {
   const landing = REGION_PAGES[slug];
   if (!landing) return [];
   return [
@@ -22,7 +22,7 @@ const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'khabarovsk'].fl
 
 <Layout
   title="Города и регионы — WorldCashbox"
-  description="CRM, автоматизация и разработка WorldCashbox в городах России: Владивосток, Хабаровск, Новосибирск, Екатеринбург и другие. Офис во Владивостоке, проекты по всей стране."
+  description="CRM, автоматизация и разработка WorldCashbox в городах России: Владивосток, Хабаровск, Новосибирск, Екатеринбург, Пермь и другие. Офисы во Владивостоке и Перми, проекты по всей стране."
   canonical={`${SITE.url}/regions`}
 >
   <PageHero
@@ -31,7 +31,7 @@ const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'khabarovsk'].fl
     kicker="Города · CRM · автоматизация · по России"
     title="WorldCashbox"
     titleAccent="в вашем городе"
-    lede="Офис во Владивостоке. Digital-проекты ведём по Дальнему Востоку, Сибири и Уралу. Выберите город: локальный контекст, те же услуги и прозрачный удалённый запуск."
+    lede="Офисы во Владивостоке и Перми. Digital-проекты ведём по Дальнему Востоку, Сибири, Уралу и Пермскому краю. Выберите город, чтобы увидеть услуги и формат работы."
     magnetic="subtle"
   >
     <PageHeroPanel slot="aside" label="Крупные города" links={hubLinks} />

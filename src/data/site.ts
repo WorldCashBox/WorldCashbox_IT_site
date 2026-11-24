@@ -146,6 +146,7 @@ export const FOOTER_SECTIONS = [
       { href: '/services/1c', label: 'Интеграция 1С' },
       { href: '/regions', label: 'Города' },
       { href: '/regions/vladivostok', label: 'Владивосток' },
+      { href: '/regions/perm', label: 'Пермь' },
     ],
   },
 ] as const;
