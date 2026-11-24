@@ -695,6 +695,12 @@ export const REGION_PHOTOS: Record<string, RegionPhoto> = {
     caption: 'Екатеринбург · Городской пруд',
     credit: 'Wikimedia Commons',
   },
+  perm: {
+    src: '/images/regions/perm.jpg',
+    alt: 'Панорама Перми на закате',
+    caption: 'Пермь · панорама города',
+    credit: 'Фото предоставлено пользователем',
+  },
 };
 
 export function getRegionPhoto(slug: string): RegionPhoto | undefined {
