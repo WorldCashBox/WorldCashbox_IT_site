@@ -1,0 +1,67 @@
+---
+import { Search } from '@lucide/astro';
+import { SEARCH_QUERY_LIMIT } from '@/lib/site-search';
+
+interface Props {
+  label: string;
+  query?: string;
+}
+
+const { label, query } = Astro.props;
+---
+
+<form class="search-form" role="search" aria-label={label} action="/search" method="get">
+  <input
+    type="search"
+    name="q"
+    value={query}
+    aria-label="Поиск по сайту"
+    placeholder="Поиск по сайту"
+    maxlength={SEARCH_QUERY_LIMIT}
+    required
+  />
+  <button type="submit" aria-label="Найти" title="Найти">
+    <Search size={18} aria-hidden="true" />
+  </button>
+</form>
+
+<style>
+  .search-form {
+    display: flex;
+    min-width: 0;
+    border: 1px solid var(--theme-toggle-border);
+    border-radius: 0.625rem;
+    background: var(--theme-toggle-bg);
+    color: var(--color-text-primary);
+  }
+
+  input {
+    min-width: 0;
+    flex: 1;
+    padding-inline-start: 0.625rem;
+    font-size: 0.875rem;
+    border-radius: 0.625rem;
+  }
+
+  input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: 0.625rem;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--theme-toggle-bg-hover);
+  }
+
+  :is(input, button):focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: -2px;
+  }
+</style>

@@ -13,6 +13,7 @@ import {
 } from '@/data/site';
 import Logo from '@/components/ui/Logo.astro';
 import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import SiteSearchForm from '@/components/ui/SiteSearchForm.astro';
 import {
   Phone,
   Layers,
@@ -23,6 +24,7 @@ import {
   CircleHelp,
   ListOrdered,
   MessageCircle,
+  Search,
 } from '@lucide/astro';
 
 const pathname = Astro.url.pathname;
@@ -87,6 +89,9 @@ const navLinkClass = (href: string) => {
     </nav>
 
     <div class="site-header__actions hidden shrink-0 items-center lg:flex">
+      <div class="site-header__search">
+        <SiteSearchForm label="Поиск в шапке" />
+      </div>
       <ThemeToggle />
       <a
         href={`tel:${SITE.phone}`}
@@ -94,10 +99,18 @@ const navLinkClass = (href: string) => {
       >
         {SITE.phoneDisplay}
       </a>
-      <a href={contactHref} class="btn-primary-glow shrink-0 text-sm">Обсудить задачу</a>
+      <a href={contactHref} class="site-header__cta btn-primary-glow shrink-0 text-sm">Обсудить задачу</a>
     </div>
 
-    <div class="flex shrink-0 items-center gap-2 lg:hidden">
+    <div class="site-header__mobile-actions flex shrink-0 items-center gap-2 lg:hidden">
+      <details class="site-header__mobile-search">
+        <summary aria-label="Поиск по сайту" title="Поиск по сайту">
+          <Search size={18} aria-hidden="true" />
+        </summary>
+        <div class="site-header__search-panel">
+          <SiteSearchForm label="Поиск в шапке" />
+        </div>
+      </details>
       <ThemeToggle />
       <button
         type="button"
@@ -222,12 +235,91 @@ const navLinkClass = (href: string) => {
   .site-header__nav {
     flex: 1;
     justify-content: center;
-    gap: clamp(0.75rem, 1.6vw, 1.75rem);
-    padding-inline: 0.5rem;
+    gap: clamp(0.625rem, 0.9vw, 0.875rem);
+    padding-inline: 0.25rem;
   }
 
   .site-header__actions {
     gap: 0.625rem;
+  }
+
+  .site-header__search {
+    width: 10.5rem;
+  }
+
+  .site-header__cta {
+    padding-inline: 0.625rem;
+  }
+
+  @media (1024px <= width < 1152px) {
+    .site-header__bar {
+      padding-inline: 1.5rem;
+    }
+
+    .site-header__nav {
+      gap: 0.5rem;
+    }
+
+    .site-header__nav-link {
+      font-size: 0.8125rem;
+      letter-spacing: 0.015em;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .site-header__bar {
+      gap: 0.5rem;
+    }
+
+    .site-header__mobile-actions {
+      gap: 0.25rem;
+    }
+
+    .site-header__bar :global(.site-logo) {
+      gap: 0.375rem;
+    }
+
+    .site-header__bar :global(.site-logo__mark),
+    .site-header__bar :global(.site-logo__icon) {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    .site-header__bar :global(.site-logo__text) {
+      font-size: 0.875rem;
+    }
+  }
+
+  .site-header__mobile-search summary {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    list-style: none;
+    border: 1px solid var(--theme-toggle-border);
+    border-radius: 0.625rem;
+    background: var(--theme-toggle-bg);
+    color: var(--theme-toggle-color);
+    cursor: pointer;
+  }
+
+  .site-header__mobile-search summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-header__mobile-search summary:focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  .site-header__search-panel {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    padding: 0.75rem 1rem;
+    background: var(--page-base);
+    border-block: 1px solid var(--header-border);
+    box-shadow: var(--shadow-card);
   }
 
   @media (min-width: 1280px) {

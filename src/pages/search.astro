@@ -1,0 +1,111 @@
+---
+export const prerender = false;
+
+import { getCollection } from 'astro:content';
+import Layout from '@/layouts/Layout.astro';
+import SiteSearchForm from '@/components/ui/SiteSearchForm.astro';
+import { LANDING_PAGES, type LandingPage } from '@/data/landings';
+import { INDUSTRY_PAGES } from '@/data/industries';
+import { REGION_PAGES } from '@/data/regions';
+import { SITE } from '@/data/site';
+import { getArticlesServer } from '@/lib/articles-server';
+import { SEARCH_QUERY_LIMIT, searchSite, type SearchEntry } from '@/lib/site-search';
+
+function landingEntries(section: string, entries: Record<string, LandingPage>): SearchEntry[] {
+  return Object.entries(entries).map(([slug, landing]) => {
+    const isAiService = section === 'services' && slug === 'ai';
+    const title = isAiService ? 'AI-агенты и ИИ-ассистенты' : landing.navLabel;
+
+    return {
+      href: `/${section}/${slug}`,
+      title,
+      description: landing.description,
+      body: [
+        landing.title, landing.h1, landing.h1Accent, landing.eyebrow, landing.subtitle, landing.intro,
+        ...landing.features.flatMap(({ title, description }) => [title, description]),
+        ...landing.deliverables,
+        ...landing.faq.flatMap(({ question, answer }) => [question, answer]),
+        ...(landing.platforms ?? []),
+        ...(isAiService ? ['ИИ-агенты', 'AI Agent'] : []),
+      ].join(' '),
+    };
+  });
+}
+
+const query = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, SEARCH_QUERY_LIMIT);
+const hasQuery = /[\p{L}\p{N}]/u.test(query);
+let results: SearchEntry[] = [];
+
+if (hasQuery) {
+  const [cases, projects, articles] = await Promise.all([
+    getCollection('cases', ({ data }) => !data.draft),
+    getCollection('projects-websites', ({ data }) => !data.draft),
+    getArticlesServer(),
+  ]);
+
+  results = searchSite([
+    ...landingEntries('services', LANDING_PAGES),
+    ...landingEntries('industries', INDUSTRY_PAGES),
+    ...landingEntries('regions', REGION_PAGES),
+    { href: '/projects/crm', title: 'Кейсы CRM', description: 'Проекты по внедрению CRM и автоматизации продаж.' },
+    {
+      href: '/projects/websites',
+      title: 'Проекты сайтов',
+      description: 'Примеры сайтов, разработанных WorldCashbox.',
+      body: projects.map(({ data }) => `${data.title} ${data.description}`).join(' '),
+    },
+    ...cases.map(({ id, data, body }) => ({
+      href: `/cases/${id}`,
+      title: data.title,
+      description: data.description,
+      body: [data.task, data.solution, data.industry, ...data.deliverables, ...data.results, body].join(' '),
+    })),
+    ...articles.filter(({ slug }) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)).map((article) => ({
+      href: `/blog/${article.slug}`,
+      title: article.title,
+      description: article.description,
+      body: [
+        ...article.keywords,
+        ...article.sections.flatMap(({ content }) => content ?? []),
+        ...(article.faq ?? []).flatMap(({ question, answer }) => [question, answer]),
+      ].join(' '),
+    })),
+  ], query);
+}
+---
+
+<Layout
+  title="Поиск по сайту — WorldCashbox Digital"
+  description="Поиск по услугам, кейсам и статьям WorldCashbox Digital."
+  canonical={`${SITE.url}/search`}
+  noindex
+>
+  <section class="section-padding">
+    <div class="container-page">
+      <div class="mx-auto max-w-3xl">
+        <h1 class="section-title-display mb-6">Поиск по сайту</h1>
+        <SiteSearchForm label="Поиск по результатам" query={query} />
+
+        {!hasQuery ? (
+          <p class="mt-6 text-text-secondary">Введите название услуги, город или тему статьи.</p>
+        ) : results.length === 0 ? (
+          <p class="mt-6 wrap-anywhere text-text-secondary">
+            По запросу «{query}» ничего не найдено. Попробуйте сократить запрос или изменить формулировку.
+          </p>
+        ) : (
+          <>
+            <p class="mt-6 wrap-anywhere text-text-secondary">Результаты по запросу «{query}»</p>
+            <ul class="mt-4 grid gap-4" aria-label="Результаты поиска">
+              {results.map(({ href, title, description }) => (
+                <li class="card-surface wrap-anywhere">
+                  <h2 class="text-lg font-semibold"><a href={href} class="inline-text-link">{title}</a></h2>
+                  <p class="mt-2 text-text-secondary">{description}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</Layout>
