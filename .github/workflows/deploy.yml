@@ -56,12 +56,6 @@ jobs:
           curl -fsS --retry 5 --retry-delay 5 -o /dev/null https://digital.worldcashbox.ru/
           curl -fsS --retry 5 --retry-delay 5 -o /dev/null https://digital.worldcashbox.ru/create
           curl -fsS --retry 5 --retry-delay 5 -o /dev/null https://digital.worldcashbox.ru/blog
-      - name: Trigger Hub article sync
-        if: success()
-        continue-on-error: true
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.HUB_REPO_DISPATCH_PAT }}
-          repository: WorldCashBox/wcb-content-hub
-          event-type: site-deployed
-          client-payload: '{"site":"digital"}'
+      # Runtime article JSON is preserved by deploy-timeweb.sh. Hub handles new
+      # publications directly and reconciles published articles nightly. Manual
+      # reconciliation stays in the Hub repository's own workflow and secret.
