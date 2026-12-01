@@ -15,17 +15,21 @@ const items = limit ? reviews.slice(0, limit) : reviews;
   <div class="container-page relative z-[1]">
     <div class="mb-8 text-center" data-reveal>
       <h2 class="section-title">Отзывы клиентов</h2>
-      <p class="section-subtitle mx-auto">После внедрения CRM и автоматизации</p>
+      <p class="section-subtitle mx-auto">CRM и настройка 1С — отзывы на 2ГИС</p>
     </div>
 
     <div class:list={['grid gap-6', items.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2']}>
       {
         items.map((review) => (
-          <blockquote class="card-surface" data-reveal>
+          <article class="card-surface" data-reveal>
             <Quote class="mb-4 text-brand-400" size={24} aria-hidden="true" />
-            <p class="text-text-secondary">«{review.text}»</p>
-            <footer class="mt-4 text-sm font-medium text-text-muted">— {review.author}</footer>
-          </blockquote>
+            <h3 class="font-semibold text-text-primary">{review.service}</h3>
+            <p class="mt-3 text-text-secondary">{review.text}</p>
+            <p class="mt-3 text-xs text-text-muted">Краткое содержание отзыва</p>
+            <footer class="mt-4 text-sm font-medium text-text-muted">{review.author}</footer>
+            <a href={review.source} class="inline-text-link mt-2 inline-flex min-h-11 items-center"
+              target="_blank" rel="noopener noreferrer">Отзывы WorldCashbox на 2ГИС ↗</a>
+          </article>
         ))
       }
     </div>

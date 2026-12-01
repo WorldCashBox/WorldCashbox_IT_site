@@ -1,8 +1,7 @@
 ---
-import { SITE, resolveContactHref } from '@/data/site';
+import { SITE } from '@/data/site';
 import { Phone } from '@lucide/astro';
 
-const contactHref = resolveContactHref(Astro.url.pathname);
 ---
 
 <div
@@ -16,8 +15,8 @@ const contactHref = resolveContactHref(Astro.url.pathname);
       <Phone size={18} aria-hidden="true" />
       <span>Позвонить</span>
     </a>
-    <a href={contactHref} class="sticky-cta-bar__primary btn-primary-glow">
-      Обсудить задачу
+    <a href={`mailto:${SITE.email}`} class="sticky-cta-bar__primary btn-primary-glow" aria-label="Написать на электронную почту" data-contact-write>
+      Написать
     </a>
   </div>
 </div>

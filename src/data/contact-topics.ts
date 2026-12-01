@@ -17,6 +17,7 @@ const SERVICE_TOPIC_HINTS: Record<string, ContactTopicId> = {
   websites: 'website',
   crm: 'crm',
   bitrix24: 'crm',
+  ai: 'bot',
   amocrm: 'crm',
   bots: 'bot',
   development: 'custom',
