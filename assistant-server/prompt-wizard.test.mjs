@@ -16,7 +16,7 @@ test('shared links expose only the draft and expire without exposing owner crede
   const now = new Date();
   const session = await createWizardSession({ store, now, turnstileOk: true,
     idempotencyKey: 'share-test', brief, complete: async () => validDraft() });
-  attachContact(store, session.sessionId, now, { channel: 'telegram', value: '@private' });
+  attachContact(store, session.sessionId, now, { channel: 'telegram', value: '@private', replyContact: 'test@example.com' });
   const link = shareSession(store, session.sessionId, now);
   const slug = new URL(link.shareUrl).searchParams.get('draft');
   const read = (suffix, at = now) => dispatchWizard({ method: 'GET',
@@ -173,11 +173,21 @@ test('guest demo blurs after five minutes and share waits for a contact', async 
   const extended = attachContact(store, session.sessionId, later, {
     channel: 'telegram',
     value: '@clinic',
+    replyContact: 'test@example.com',
   });
   assert.equal(demoView(store, extended.sessionId, later).blurred, false);
   const shared = shareSession(store, session.sessionId, later);
   assert.match(shared.shareUrl, /draft=/);
   assert.equal(store.get(session.sessionId).lead.contact.channel, 'telegram');
+});
+
+test('contact rejects invalid phone, email and messenger without a reply address', () => {
+  const store = new Map([['test', { lead: {}, expiresAt: '' }]]);
+  for (const contact of [{ channel:'phone', value:'123' }, { channel:'email', value:'not-email' }, { channel:'telegram', value:'@test' }]) {
+    assert.throws(() => attachContact(store, 'test', new Date(), contact), /INVALID_CONTACT/);
+  }
+  attachContact(store, 'test', new Date(), { channel:'telegram', value:'@test', replyContact:'test@example.com' });
+  assert.equal(store.get('test').lead.contact.replyContact, 'test@example.com');
 });
 
 test('retry does not create a second lead', async () => {

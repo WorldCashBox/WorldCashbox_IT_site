@@ -1,12 +1,12 @@
 ---
 import SectionShell from '@/components/ui/SectionShell.astro';
-import { HOMEPAGE_BLOG_LINKS } from '@/data/blog-clusters';
 import { ArrowUpRight } from '@lucide/astro';
 ---
 
+<div data-blog-preview hidden>
 <SectionShell>
   <div class="container-page blog-preview relative z-[1]">
-    <header class="blog-preview__header" data-reveal>
+    <header class="blog-preview__header">
       <h2 class="section-title-display">Читайте в блоге</h2>
       <p class="blog-preview__lede">
         Практические материалы по CRM, сайтам, ИИ-консультанту и разработке — в связке с нашими услугами.
@@ -17,27 +17,48 @@ import { ArrowUpRight } from '@lucide/astro';
       </a>
     </header>
 
-    <ul class="blog-preview__grid" role="list">
-      {
-        HOMEPAGE_BLOG_LINKS.map((item, index) => (
-          <li class="list-none" data-reveal style={`--reveal-delay: ${index * 50}ms`}>
+    <ul class="blog-preview__grid" role="list" data-blog-list></ul>
+    <template data-blog-card>
+          <li class="list-none">
             <article class="blog-preview__card">
-              <a href={item.href} class="blog-preview__link">
-                <h3 class="blog-preview__title">{item.title}</h3>
-                <p class="blog-preview__desc">{item.description}</p>
+              <a class="blog-preview__link">
+                <h3 class="blog-preview__title"></h3>
+                <p class="blog-preview__desc"></p>
               </a>
-              {item.serviceHref && item.serviceLabel && (
-                <a href={item.serviceHref} class="blog-preview__service">
-                  {item.serviceLabel}
-                </a>
-              )}
             </article>
           </li>
-        ))
-      }
-    </ul>
+    </template>
   </div>
 </SectionShell>
+</div>
+
+<script>
+  async function loadPublishedArticles() {
+    const root = document.querySelector<HTMLElement>('[data-blog-preview]');
+    const list = root?.querySelector('[data-blog-list]');
+    const template = root?.querySelector<HTMLTemplateElement>('[data-blog-card]');
+    if (!root || !list || !template) return;
+    try {
+      const response = await fetch('/blog/preview-data', { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) return;
+      const articles: unknown = await response.json();
+      if (!Array.isArray(articles)) return;
+      for (const item of articles.slice(0, 4)) {
+        if (!item || typeof item.title !== 'string' || typeof item.description !== 'string'
+          || typeof item.href !== 'string' || !/^\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.href)) continue;
+        const card = template.content.cloneNode(true) as DocumentFragment;
+        card.querySelector('a')!.setAttribute('href', item.href);
+        card.querySelector('h3')!.textContent = item.title;
+        card.querySelector('p')!.textContent = item.description;
+        list.append(card);
+      }
+      root.hidden = list.childElementCount === 0;
+    } catch {
+      // Hide the block while publications are unavailable.
+    }
+  }
+  void loadPublishedArticles();
+</script>
 
 <style>
   .blog-preview__header {

@@ -10,7 +10,7 @@
     "start": "node ./dist/server/entry.mjs",
     "assistant:dev": "node assistant-server/server.mjs",
     "assistant:knowledge": "node assistant-server/build-knowledge.mjs",
-    "test:builder": "node --test assistant-server/site-builder.test.mjs assistant-server/prompt-wizard.test.mjs assistant-server/wizard-email.test.mjs assistant-server/assistant-ai.test.mjs"
+    "test:builder": "node --test assistant-server/site-builder.test.mjs assistant-server/prompt-wizard.test.mjs assistant-server/wizard-email.test.mjs assistant-server/assistant-ai.test.mjs assistant-server/wizard-crm.test.mjs assistant-server/saby-lead.test.mjs assistant-server/content-publish.test.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.0.2",

@@ -11,6 +11,7 @@ import { handleHealthGet, handleContentPublishPost } from './content-publish.mjs
 import { createSabyLeadFromContact, isSabyConfigured } from './saby-lead.mjs';
 import { describeClientTime } from './client-time.mjs';
 import { createWizardEmailQueue } from './wizard-email.mjs';
+import { createWizardCrmQueue, wizardContactPayload } from './wizard-crm.mjs';
 import {
   buildConversationReply,
   buildLandingDraft,
@@ -21,7 +22,6 @@ import {
   dispatchWizard,
   loadSessionStore,
   saveSessionStore,
-  syncOutbox,
 } from './prompt-wizard.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -536,6 +536,11 @@ async function sendWizardLead(lead) {
   if (lead.contact?.channel === 'email') {
     fields.EMAIL = [{ VALUE: lead.contact.value, VALUE_TYPE: 'WORK' }];
   }
+  if (lead.contact?.replyContact) {
+    const reply = lead.contact.replyContact;
+    if (reply.includes('@')) fields.EMAIL = [{ VALUE: reply, VALUE_TYPE: 'WORK' }];
+    else fields.PHONE = [{ VALUE: reply, VALUE_TYPE: 'WORK' }];
+  }
   const response = await fetch(`${bitrixBase}crm.lead.add.json`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -557,11 +562,18 @@ const drainWizardEmails = createWizardEmailQueue({
 async function flushWizardEmails() {
   if (isMailConfigured()) await drainWizardEmails();
 }
-async function flushWizardLeads() {
-  if (!BITRIX24_WEBHOOK_URL) return;
-  await syncOutbox({ store: wizardStore, now: new Date(), send: sendWizardLead });
-  persistWizard();
-}
+const flushWizardLeads = createWizardCrmQueue({
+  store: wizardStore,
+  persist: persistWizard,
+  senders: {
+    ...(isSabyConfigured() ? { saby: async session => {
+      const result = await createSabyLeadFromContact(wizardContactPayload(session));
+      if (!result.ok) throw new Error(result.error);
+      return true;
+    } } : {}),
+    ...(BITRIX24_WEBHOOK_URL ? { bitrix: session => sendWizardLead(session.lead) } : {}),
+  },
+});
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin ?? '';
@@ -683,10 +695,9 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       persistWizard();
-      if (checkingCaptcha) void flushWizardLeads();
       if (req.method === 'POST' && /\/sessions\/[^/]+\/contact$/.test(url.pathname) && result.status === 200) {
         void flushWizardEmails();
-  setInterval(() => void flushWizardEmails(), 60_000).unref();
+        void flushWizardLeads();
       }
       json(res, result.status, result.payload, origin);
     } catch (error) {
@@ -790,6 +801,8 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`Assistant API listening on http://127.0.0.1:${PORT}`);
   void flushWizardEmails();
   setInterval(() => void flushWizardEmails(), 60_000).unref();
+  void flushWizardLeads();
+  setInterval(() => void flushWizardLeads(), 60_000).unref();
   if ((process.env.OLLAMA_WARMUP ?? 'true').toLowerCase() !== 'false') {
     void warmupAssistant();
   }

@@ -159,7 +159,15 @@ export function attachContact(store, sessionId, now, contact) {
   const channel = contact?.channel;
   const value = text(contact?.value, 160);
   if (!CHANNELS.has(channel) || !value) throw new Error('INVALID_CONTACT');
-  session.lead.contact = { channel, value };
+  const replyContact = text(contact?.replyContact, 160);
+  const isPhone = value => /^\+?[\d\s()-]{10,25}$/.test(value) && value.replace(/\D/g, '').length >= 10;
+  const isEmail = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  if (channel === 'phone' && !isPhone(value)) throw new Error('INVALID_CONTACT');
+  if (channel === 'email' && !isEmail(value)) throw new Error('INVALID_CONTACT');
+  if (!['phone', 'email'].includes(channel) && !replyContact) throw new Error('INVALID_CONTACT');
+  if (replyContact && !isPhone(replyContact) && !isEmail(replyContact)) throw new Error('INVALID_CONTACT');
+  session.lead.contact = { channel, value, ...(replyContact ? { replyContact } : {}) };
+  session.lead.status = 'pending';
   session.expiresAt = new Date(now.getTime() + EXTENDED_MS).toISOString();
   return publicSession(session);
 }

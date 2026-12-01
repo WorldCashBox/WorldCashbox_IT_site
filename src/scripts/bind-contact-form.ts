@@ -255,7 +255,7 @@ export function bindContactForm(options: BindContactFormOptions) {
     const email = emailEl?.value.trim() ?? '';
     const message = messageEl?.value.trim() ?? '';
     const consent = consentEl?.checked ?? !requireConsent;
-    const source = sourceField?.value.trim() || undefined;
+    const source = sourceField?.value.trim() || window.location.pathname;
     const website = honeypotEl?.value.trim() ?? '';
 
     const invalidFields: ValidatedField[] = [];

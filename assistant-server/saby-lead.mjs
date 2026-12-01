@@ -39,6 +39,7 @@ async function rpc(url, method, params, headers = {}) {
   });
   const res = await fetch(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(20_000),
     headers: {
       'Content-Type': 'application/json-rpc; charset=utf-8',
       Accept: 'application/json-rpc',
@@ -136,8 +137,9 @@ export async function createSabyLeadFromContact(payload) {
   }
 
   const phone = normalizeSabyPhone(payload.phone);
-  if (!phone || phone.length < 10) {
-    return { ok: false, error: `Bad phone: ${payload.phone}` };
+  const email = typeof payload.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) ? payload.email : '';
+  if ((!phone || phone.length < 10) && !email) {
+    return { ok: false, error: 'Saby requires a valid phone or email' };
   }
 
   const noteParts = [
@@ -156,14 +158,16 @@ export async function createSabyLeadFromContact(payload) {
 
   const contactD = {
     ФИО: payload.name,
-    Телефон: phone,
   };
   const contactS = {
     ФИО: 'Строка',
-    Телефон: 'Строка',
   };
-  if (payload.email) {
-    contactD.email = payload.email;
+  if (phone && phone.length >= 10) {
+    contactD.Телефон = phone;
+    contactS.Телефон = 'Строка';
+  }
+  if (email) {
+    contactD.email = email;
     contactS.email = 'Строка';
   }
 
@@ -225,8 +229,9 @@ export async function createSabyLeadFromContact(payload) {
       throw new Error(`Saby lead not created: ${d?.Состояние || 'unknown'}`);
     }
 
-    console.info(`[digital contact] Saby lead created @Документ=${leadId}`);
-    return { ok: true, leadId };
+    const responsibleId = d?.Ответственный || undefined;
+    console.info(`[digital contact] Saby lead created @Документ=${leadId}; responsible=${responsibleId || 'unassigned'}`);
+    return { ok: true, leadId, responsibleId };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('[digital contact] Saby failed:', msg);

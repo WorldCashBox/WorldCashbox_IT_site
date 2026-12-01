@@ -6,6 +6,7 @@ import type {
 } from '@/data/landings';
 import SectionShell from '@/components/ui/SectionShell.astro';
 import { ArrowUpRight } from '@lucide/astro';
+import { getArticlesServer } from '@/lib/articles-server';
 
 interface Props {
   audience?: readonly LandingAudienceItem[];
@@ -21,9 +22,13 @@ const {
   timelineNote,
   pricingHint,
   caseHighlights = [],
-  relatedArticles = [],
+  relatedArticles: suggestedArticles = [],
   alt = false,
 } = Astro.props;
+
+const publishedArticles = suggestedArticles.length > 0 ? await getArticlesServer() : [];
+const publishedPaths = new Set(publishedArticles.map(({ slug }) => `/blog/${slug}`));
+const relatedArticles = suggestedArticles.filter(({ href }) => publishedPaths.has(href));
 
 const hasDepth =
   audience.length > 0 ||

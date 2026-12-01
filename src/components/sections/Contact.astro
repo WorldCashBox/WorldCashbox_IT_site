@@ -57,7 +57,7 @@ const selectedTopic = isContactTopicId(defaultTopic) ? defaultTopic : undefined;
         <p class="mt-2 text-sm text-text-muted">Ответим в рабочее время — обычно в тот же день.</p>
 
         <form id="contact-form" class="mt-6 space-y-4" novalidate>
-          {source && <input type="hidden" name="source" value={source} />}
+          <input type="hidden" name="source" value={source ?? ''} />
           <div class="sr-only" aria-hidden="true">
             <label for="website">Website</label>
             <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />

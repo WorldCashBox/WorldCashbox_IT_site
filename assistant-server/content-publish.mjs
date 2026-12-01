@@ -12,7 +12,7 @@ function validateArticle(data) {
   if (!data || typeof data !== 'object') return false;
 
   const article = data;
-  if (typeof article.slug !== 'string' || !article.slug.trim()) return false;
+  if (typeof article.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug)) return false;
   if (typeof article.title !== 'string' || !article.title.trim()) return false;
   if (typeof article.description !== 'string') return false;
   if (!Array.isArray(article.sections)) return false;

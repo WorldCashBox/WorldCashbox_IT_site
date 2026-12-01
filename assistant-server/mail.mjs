@@ -151,11 +151,12 @@ export async function sendWizardLeadEmail(session) {
   const { brief, lead, draft } = session;
   const contact = lead?.contact;
   if (!contact) return false;
+  const extraContact = contact.replyContact ? `\nТелефон/email для заявки: ${contact.replyContact}` : '';
 
   await deliver({
     subject: `Заявка из конструктора сайта — ${brief?.companyName || brief?.niche || 'без названия'}`,
-    text: buildWizardLeadText({ brief: brief ?? {}, contact, draft }),
-    replyTo: contact.channel === 'email' ? contact.value : undefined,
+    text: buildWizardLeadText({ brief: brief ?? {}, contact, draft }) + extraContact,
+    replyTo: contact.channel === 'email' ? contact.value : contact.replyContact?.includes('@') ? contact.replyContact : undefined,
   });
   return true;
 }

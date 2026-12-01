@@ -301,6 +301,16 @@ if (root) {
     }
   }
 
+  const channelSelect = lead.elements.namedItem('channel') as HTMLSelectElement;
+  const replyField = lead.elements.namedItem('replyContact') as HTMLInputElement;
+  channelSelect.addEventListener('change', () => {
+    const needsReplyContact = !['phone', 'email'].includes(channelSelect.value);
+    lead.querySelector<HTMLElement>('[data-builder-reply-contact]')!.hidden = !needsReplyContact;
+    replyField.required = needsReplyContact;
+    const valueField = lead.elements.namedItem('value') as HTMLInputElement;
+    valueField.placeholder = channelSelect.value === 'phone' ? '+7 900 000-00-00' : channelSelect.value === 'email' ? 'you@example.com' : 'Ник или ссылка на профиль';
+  });
+
   lead.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!sessionId) return;
@@ -309,6 +319,7 @@ if (root) {
       await post(`/api/site-builder/sessions/${sessionId}/contact`, {
         channel: String(data.get('channel') ?? ''),
         value: String(data.get('value') ?? ''),
+        replyContact: replyField.required ? replyField.value.trim() : '',
       });
       hasContact = true;
       expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;

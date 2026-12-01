@@ -495,6 +495,14 @@ export function initAssistantWidget(root: HTMLElement): () => void {
   if (contactCta) {
     contactCta.href = resolveAssistantContactHref();
     contactCta.addEventListener('click', () => {
+      const contactForm = document.querySelector<HTMLFormElement>('#contact-form');
+      const message = contactForm?.elements.namedItem('message') as HTMLTextAreaElement | null;
+      const source = contactForm?.elements.namedItem('source') as HTMLInputElement | null;
+      if (message && !message.value.trim()) {
+        message.value = messages.filter(item => !item.isError).slice(-6)
+          .map(item => `${item.role === 'user' ? 'Клиент' : 'AI'}: ${item.text}`).join('\n').slice(0, 2000);
+      }
+      if (source) source.value = `${window.location.pathname}#assistant`;
       closePanel();
     });
   }
