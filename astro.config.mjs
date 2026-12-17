@@ -27,6 +27,36 @@ export default defineConfig({
       },
       serialize(item) {
         item.url = toCanonicalUrl(item.url);
+        try {
+          const pathname = new URL(item.url).pathname.replace(/\/+$/, '') || '/';
+          if (pathname === '/') {
+            item.changefreq = 'weekly';
+            item.priority = 1.0;
+          } else if (
+            pathname === '/services' ||
+            pathname === '/industries' ||
+            pathname === '/regions' ||
+            pathname === '/blog'
+          ) {
+            item.changefreq = 'weekly';
+            item.priority = 0.9;
+          } else if (
+            pathname.startsWith('/services/') ||
+            pathname.startsWith('/industries/') ||
+            pathname.startsWith('/regions/')
+          ) {
+            item.changefreq = 'monthly';
+            item.priority = 0.8;
+          } else if (pathname.startsWith('/blog/') || pathname.startsWith('/cases/')) {
+            item.changefreq = 'monthly';
+            item.priority = 0.7;
+          } else {
+            item.changefreq = 'monthly';
+            item.priority = 0.5;
+          }
+        } catch {
+          /* keep defaults */
+        }
         return item;
       },
     }),

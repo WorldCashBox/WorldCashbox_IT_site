@@ -5,6 +5,7 @@ import FeaturedCases from '@/components/sections/FeaturedCases.astro';
 import IndustryPreview from '@/components/sections/IndustryPreview.astro';
 import LeadBand from '@/components/sections/LeadBand.astro';
 import Services from '@/components/sections/Services.astro';
+import SeoDirectory from '@/components/sections/SeoDirectory.astro';
 import Faq from '@/components/sections/Faq.astro';
 import Steps from '@/components/sections/Steps.astro';
 import Reviews from '@/components/sections/Reviews.astro';
@@ -12,6 +13,10 @@ import BlogPreview from '@/components/sections/BlogPreview.astro';
 import Contact from '@/components/sections/Contact.astro';
 import { SITE } from '@/data/site';
 import { FAQ_ITEMS } from '@/data/faq';
+import { LANDING_PAGES } from '@/data/landings';
+import { INDUSTRY_PAGES } from '@/data/industries';
+import { REGION_PAGES } from '@/data/regions';
+import { buildItemListSchema } from '@/data/seo';
 
 const faqSchema = {
   '@type': 'FAQPage',
@@ -24,6 +29,30 @@ const faqSchema = {
     },
   })),
 };
+
+const servicesList = buildItemListSchema(
+  'Услуги WorldCashbox Digital',
+  Object.values(LANDING_PAGES).map((page) => ({
+    name: page.schemaServiceType,
+    url: `${SITE.url}/services/${page.slug}`,
+  })),
+);
+
+const industriesList = buildItemListSchema(
+  'Отрасли WorldCashbox Digital',
+  Object.values(INDUSTRY_PAGES).map((page) => ({
+    name: page.schemaServiceType,
+    url: `${SITE.url}/industries/${page.slug}`,
+  })),
+);
+
+const regionsList = buildItemListSchema(
+  'Города WorldCashbox Digital',
+  Object.values(REGION_PAGES).map((page) => ({
+    name: page.schemaServiceType,
+    url: `${SITE.url}/regions/${page.slug}`,
+  })),
+);
 ---
 
 <Layout
@@ -33,7 +62,7 @@ const faqSchema = {
   ogImageWidth={1200}
   ogImageHeight={630}
   schemaType="LocalBusiness"
-  schema={{ '@graph': [faqSchema] }}
+  schema={{ '@graph': [faqSchema, servicesList, industriesList, regionsList] }}
 >
   <Hero />
   <Services />
@@ -43,6 +72,7 @@ const faqSchema = {
   <Steps />
   <Reviews />
   <BlogPreview />
+  <SeoDirectory />
   <Faq />
   <Contact source="Главная" />
 </Layout>

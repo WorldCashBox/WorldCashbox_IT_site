@@ -1,8 +1,8 @@
 export const SITE = {
   name: 'WorldCashbox',
-  title: 'Разработка, CRM и автоматизация бизнеса — WorldCashbox',
+  title: 'Разработка ПО, CRM Bitrix24 и amoCRM, сайты и автоматизация — WorldCashbox',
   description:
-    'Разрабатываем ПО, внедряем CRM (Bitrix24, amoCRM и др.), делаем сайты, ботов и ИИ-ассистентов по всей России. Интеграции, доработки и поддержка после запуска.',
+    'WorldCashbox Digital: внедрение Bitrix24 и amoCRM, разработка сайтов и ПО, боты, ИИ-ассистенты, интеграции с 1С и маркировка. Офисы во Владивостоке и Перми, проекты по всей России.',
   url: 'https://digital.worldcashbox.ru',
   locale: 'ru_RU',
   phone: '+74232799759',
@@ -141,12 +141,23 @@ export const FOOTER_SECTIONS = [
     links: [
       { href: '/services/bitrix24', label: 'Битрикс24' },
       { href: '/services/amocrm', label: 'amoCRM' },
+      { href: '/services/crm', label: 'CRM под ключ' },
+      { href: '/services/websites', label: 'Сайты' },
       { href: '/services/uchet', label: 'Товароучёт' },
       { href: '/services/markirovka', label: 'Маркировка' },
       { href: '/services/1c', label: 'Интеграция 1С' },
-      { href: '/regions', label: 'Города' },
+      { href: '/services/ai', label: 'ИИ-ассистенты' },
+    ],
+  },
+  {
+    title: 'Города',
+    links: [
+      { href: '/regions', label: 'Все города' },
       { href: '/regions/vladivostok', label: 'Владивосток' },
       { href: '/regions/perm', label: 'Пермь' },
+      { href: '/regions/novosibirsk', label: 'Новосибирск' },
+      { href: '/regions/ekaterinburg', label: 'Екатеринбург' },
+      { href: '/regions/khabarovsk', label: 'Хабаровск' },
     ],
   },
 ] as const;

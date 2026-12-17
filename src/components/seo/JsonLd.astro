@@ -5,16 +5,27 @@ interface Props {
 }
 
 import { SITE } from '@/data/site';
+import {
+  SEO_KNOWS_ABOUT,
+  buildOfferCatalogSchema,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from '@/data/seo';
 
 const { type = 'LocalBusiness', data = {} } = Astro.props;
 
+const organization = buildOrganizationSchema();
+const website = buildWebSiteSchema();
+
 const localBusiness = {
   '@type': ['LocalBusiness', 'ProfessionalService'],
+  '@id': `${SITE.url}/#localbusiness`,
   name: SITE.name,
   url: SITE.url,
   telephone: SITE.phone,
   email: SITE.email,
   image: new URL(SITE.ogImage, SITE.url).href,
+  priceRange: '₽₽',
   address: {
     '@type': 'PostalAddress',
     addressLocality: SITE.address.locality,
@@ -31,6 +42,8 @@ const localBusiness = {
     '@type': 'Country',
     name: SITE.areaServed,
   },
+  knowsAbout: [...SEO_KNOWS_ABOUT],
+  hasOfferCatalog: buildOfferCatalogSchema(),
   ...(SITE.sameAs.length > 0 ? { sameAs: [...SITE.sameAs] } : {}),
   serviceType: [
     'Внедрение CRM',
@@ -45,27 +58,32 @@ const localBusiness = {
     'ИИ-ассистенты',
     'Интеграция информационных систем',
   ],
+  parentOrganization: {
+    '@type': 'Organization',
+    name: SITE.parentBrand.name,
+    url: SITE.parentBrand.url,
+  },
 };
 
 const extraGraph = Array.isArray(data['@graph']) ? data['@graph'] : [];
 
 let schema: Record<string, unknown>;
 
-if (type === 'LocalBusiness' && extraGraph.length > 0) {
+if (type === 'LocalBusiness') {
   schema = {
     '@context': 'https://schema.org',
-    '@graph': [localBusiness, ...extraGraph],
-  };
-} else if (type === 'LocalBusiness') {
-  schema = {
-    '@context': 'https://schema.org',
-    ...localBusiness,
-    ...data,
+    '@graph': [organization, website, localBusiness, ...extraGraph],
   };
 } else if (extraGraph.length > 0) {
-  schema = { '@context': 'https://schema.org', '@graph': extraGraph };
+  schema = {
+    '@context': 'https://schema.org',
+    '@graph': [organization, website, ...extraGraph],
+  };
 } else {
-  schema = { '@context': 'https://schema.org', ...data };
+  schema = {
+    '@context': 'https://schema.org',
+    '@graph': [organization, website, { ...data }],
+  };
 }
 ---
 

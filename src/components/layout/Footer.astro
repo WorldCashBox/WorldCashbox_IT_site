@@ -148,6 +148,12 @@ const year = new Date().getFullYear();
     gap: 1.5rem 2rem;
   }
 
+  @media (min-width: 640px) {
+    .site-footer__nav-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .site-footer__links {
     display: flex;
     flex-direction: column;

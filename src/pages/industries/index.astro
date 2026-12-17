@@ -6,6 +6,7 @@ import Contact from '@/components/sections/Contact.astro';
 import IndustriesHub from '@/components/landing/IndustriesHub.astro';
 import { INDUSTRY_GROUPS, INDUSTRY_PAGES } from '@/data/industries';
 import { SITE } from '@/data/site';
+import { buildItemListSchema } from '@/data/seo';
 
 const hubSlugs = INDUSTRY_GROUPS[0].slugs.slice(0, 6);
 
@@ -18,12 +19,33 @@ const hubLinks = hubSlugs.flatMap((slug) => {
     hint: landing.previewHook ?? landing.subtitle,
   }];
 });
+
+const canonical = `${SITE.url}/industries`;
+
+const schemaGraph = [
+  buildItemListSchema(
+    'Отрасли WorldCashbox Digital',
+    Object.values(INDUSTRY_PAGES).map((page) => ({
+      name: page.schemaServiceType,
+      url: `${SITE.url}/industries/${page.slug}`,
+    })),
+  ),
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Отрасли', item: canonical },
+    ],
+  },
+];
 ---
 
 <Layout
-  title="Решения по отраслям — WorldCashbox"
-  description="CRM и автоматизация для услуг, e-commerce, B2B, строительства, медицины, логистики, недвижимости, общепита и розницы по всей России."
-  canonical={`${SITE.url}/industries`}
+  title="CRM и автоматизация по отраслям — рестораны, розница, B2B, медицина | WorldCashbox"
+  description="Решения WorldCashbox для общепита, розницы, e-commerce, B2B, строительства, медицины, логистики, недвижимости, EdTech и сервиса. CRM и интеграции по всей России."
+  canonical={canonical}
+  schemaType="Article"
+  schema={{ '@graph': schemaGraph }}
 >
   <PageHero
     variant="hub"

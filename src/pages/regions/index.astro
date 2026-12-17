@@ -6,6 +6,7 @@ import Contact from '@/components/sections/Contact.astro';
 import IndustriesHub from '@/components/landing/IndustriesHub.astro';
 import { REGION_GROUPS, REGION_PAGES } from '@/data/regions';
 import { SITE } from '@/data/site';
+import { buildItemListSchema } from '@/data/seo';
 
 const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'perm', 'khabarovsk'].flatMap((slug) => {
   const landing = REGION_PAGES[slug];
@@ -18,12 +19,33 @@ const hubLinks = ['vladivostok', 'novosibirsk', 'ekaterinburg', 'perm', 'khabaro
     },
   ];
 });
+
+const canonical = `${SITE.url}/regions`;
+
+const schemaGraph = [
+  buildItemListSchema(
+    'Города WorldCashbox Digital',
+    Object.values(REGION_PAGES).map((page) => ({
+      name: page.schemaServiceType,
+      url: `${SITE.url}/regions/${page.slug}`,
+    })),
+  ),
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Города', item: canonical },
+    ],
+  },
+];
 ---
 
 <Layout
-  title="Города и регионы — WorldCashbox"
-  description="CRM, автоматизация и разработка WorldCashbox в городах России: Владивосток, Хабаровск, Новосибирск, Екатеринбург, Пермь и другие. Офисы во Владивостоке и Перми, проекты по всей стране."
-  canonical={`${SITE.url}/regions`}
+  title="CRM и автоматизация в городах России — Владивосток, Новосибирск, Пермь | WorldCashbox"
+  description="WorldCashbox в Владивостоке, Хабаровске, Новосибирске, Екатеринбурге, Перми и других городах: CRM, сайты, интеграции и разработка. Офисы во Владивостоке и Перми."
+  canonical={canonical}
+  schemaType="Article"
+  schema={{ '@graph': schemaGraph }}
 >
   <PageHero
     variant="hub"

@@ -1,6 +1,17 @@
 User-agent: *
 Allow: /
 Disallow: /prototypes/
+Disallow: /api/
+Disallow: /search
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&ysclid&fbclid&_openstat
+
+User-agent: Yandex
+Allow: /
+Disallow: /prototypes/
+Disallow: /api/
+Disallow: /search
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&ysclid&fbclid&_openstat
+Host: https://digital.worldcashbox.ru
 
 Sitemap: https://digital.worldcashbox.ru/sitemap-index.xml
 Sitemap: https://digital.worldcashbox.ru/sitemap-articles.xml

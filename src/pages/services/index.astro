@@ -7,6 +7,7 @@ import ServicesHub from '@/components/landing/ServicesHub.astro';
 import FeaturedCases from '@/components/sections/FeaturedCases.astro';
 import { LANDING_PAGES } from '@/data/landings';
 import { SITE } from '@/data/site';
+import { buildItemListSchema } from '@/data/seo';
 
 const hubSlugs = ['crm', 'bitrix24', 'websites', 'bots', 'integrations', 'uchet'] as const;
 
@@ -19,12 +20,33 @@ const hubLinks = hubSlugs.flatMap((slug) => {
     hint: landing.previewHook ?? landing.subtitle,
   }];
 });
+
+const canonical = `${SITE.url}/services`;
+
+const schemaGraph = [
+  buildItemListSchema(
+    'Услуги WorldCashbox Digital',
+    Object.values(LANDING_PAGES).map((page) => ({
+      name: page.schemaServiceType,
+      url: `${SITE.url}/services/${page.slug}`,
+    })),
+  ),
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'Услуги', item: canonical },
+    ],
+  },
+];
 ---
 
 <Layout
-  title="Услуги — разработка, CRM и автоматизация | WorldCashbox"
-  description="Разработка ПО, внедрение CRM (Bitrix24, amoCRM и др.), сайты, боты, ИИ и интеграции по всей России. WorldCashbox — делаем и внедряем сами."
-  canonical={`${SITE.url}/services`}
+  title="Услуги — разработка ПО, CRM Bitrix24 и amoCRM, сайты и интеграции | WorldCashbox"
+  description="Каталог услуг WorldCashbox: внедрение Bitrix24 и amoCRM, разработка сайтов и ПО, боты, ИИ, интеграции с 1С, товароучёт и маркировка. Работаем по всей России."
+  canonical={canonical}
+  schemaType="Article"
+  schema={{ '@graph': schemaGraph }}
 >
   <PageHero
     variant="hub"

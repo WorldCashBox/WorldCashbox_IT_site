@@ -1,0 +1,121 @@
+---
+import SectionShell from '@/components/ui/SectionShell.astro';
+import { getSeoDirectoryGroups } from '@/data/seo';
+
+const groups = getSeoDirectoryGroups();
+---
+
+<SectionShell id="directions" class="seo-directory section-alt">
+  <div class="container-page relative z-[1]">
+    <header class="seo-directory__header" data-reveal>
+      <p class="seo-directory__eyebrow">Направления</p>
+      <h2 class="seo-directory__title">Чем занимаемся и где работаем</h2>
+      <p class="seo-directory__lede">
+        WorldCashbox Digital — разработка ПО, внедрение CRM (Bitrix24, amoCRM), сайты, боты, ИИ-ассистенты
+        и интеграции с 1С для бизнеса по всей России. Выберите услугу, отрасль или город.
+      </p>
+    </header>
+
+    <div class="seo-directory__grid">
+      {
+        groups.map((group, groupIndex) => (
+          <div class="seo-directory__group" data-reveal data-reveal-delay={String(groupIndex * 60)}>
+            <h3 class="seo-directory__group-title">{group.title}</h3>
+            <p class="seo-directory__group-desc">{group.description}</p>
+            <ul class="seo-directory__list">
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} class="seo-directory__link">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</SectionShell>
+
+<style>
+  .seo-directory__header {
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .seo-directory__eyebrow {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-600);
+  }
+
+  .seo-directory__title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-text-primary);
+  }
+
+  .seo-directory__lede {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .seo-directory__grid {
+    display: grid;
+    gap: 2rem 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .seo-directory__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .seo-directory__group-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: var(--color-text-primary);
+  }
+
+  .seo-directory__group-desc {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  .seo-directory__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .seo-directory__link {
+    display: inline;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-brand-500) 35%, transparent);
+    text-underline-offset: 0.18em;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+
+  .seo-directory__link:hover {
+    color: var(--color-brand-700);
+    text-decoration-color: color-mix(in srgb, var(--color-brand-600) 70%, transparent);
+  }
+</style>
