@@ -1,0 +1,65 @@
+---
+import SectionShell from '@/components/ui/SectionShell.astro';
+---
+
+<SectionShell id="reviews" class="reviews-2gis section-alt">
+  <div class="container-page relative z-[1]">
+    <div class="mb-8 text-center" data-reveal>
+      <h2 class="section-title">Отзывы клиентов</h2>
+      <p class="section-subtitle mx-auto">Оценки в 2ГИС и Яндексе — реальные отзывы</p>
+    </div>
+
+    <div class="reviews-2gis__viewport" data-reveal>
+      <div class="reviews-2gis__panel">
+        <iframe
+          id="big_light_70000001030029102"
+          title="Отзывы WorldCashbox в 2ГИС"
+          frameborder="0"
+          width="528"
+          height="824"
+          loading="lazy"
+          sandbox="allow-modals allow-forms allow-scripts allow-same-origin allow-popups allow-top-navigation-by-user-activation"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</SectionShell>
+
+<script is:inline>
+  ((r, u) => {
+    const l = document.getElementById(r);
+    if (!l || !l.contentWindow) return;
+    l.contentWindow.document.open();
+    l.contentWindow.document.write(decodeURIComponent(escape(atob(u))));
+    l.contentWindow.document.close();
+  })(
+    'big_light_70000001030029102',
+    'PGhlYWQ+PHNjcmlwdCB0eXBlPSJ0ZXh0L2phdmFzY3JpcHQiPgogICAgd2luZG93Ll9fc2l6ZV9fPSdiaWcnOwogICAgd2luZG93Ll9fdGhlbWVfXz0nbGlnaHQnOwogICAgd2luZG93Ll9fYnJhbmNoSWRfXz0nNzAwMDAwMDEwMzAwMjkxMDInCiAgICB3aW5kb3cuX19vcmdJZF9fPSc3MDAwMDAwMTAzMDAyOTEwMScKICAgPC9zY3JpcHQ+PHNjcmlwdCBjcm9zc29yaWdpbj0iYW5vbnltb3VzIiB0eXBlPSJtb2R1bGUiIHNyYz0iaHR0cHM6Ly9kaXNrLjJnaXMuY29tL3dpZGdldC1jb25zdHJ1Y3Rvci9hc3NldHMvaWZyYW1lLmpzIj48L3NjcmlwdD48bGluayByZWw9Im1vZHVsZXByZWxvYWQiIGNyb3Nzb3JpZ2luPSJhbm9ueW1vdXMiIGhyZWY9Imh0dHBzOi8vZGlzay4yZ2lzLmNvbS93aWRnZXQtY29uc3RydWN0b3IvYXNzZXRzL2RlZmF1bHRzLmpzIj48bGluayByZWw9InN0eWxlc2hlZXQiIGNyb3Nzb3JpZ2luPSJhbm9ueW1vdXMiIGhyZWY9Imh0dHBzOi8vZGlzay4yZ2lzLmNvbS93aWRnZXQtY29uc3RydWN0b3IvYXNzZXRzL2RlZmF1bHRzLmNzcyI+PC9oZWFkPjxib2R5PjxkaXYgaWQ9ImlmcmFtZSI+PC9kaXY+PC9ib2R5Pg==',
+  );
+</script>
+
+<style>
+  .reviews-2gis__viewport {
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .reviews-2gis__panel {
+    flex: 0 0 auto;
+    max-width: 100%;
+    border-radius: 1rem;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .reviews-2gis__panel iframe {
+    display: block;
+    max-width: 100%;
+    width: 528px;
+    height: 824px;
+    border: 0;
+    background: #fff;
+  }
+</style>
