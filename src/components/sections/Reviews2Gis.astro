@@ -1,65 +1,326 @@
 ---
 import SectionShell from '@/components/ui/SectionShell.astro';
+import {
+  REVIEW_BADGES,
+  REVIEW_CARDS,
+  REVIEWS_2GIS_URL,
+} from '@/data/reviews-widget';
+
+function starFill(index: number, rating: number): 'full' | 'empty' {
+  return index < rating ? 'full' : 'empty';
+}
 ---
 
-<SectionShell id="reviews" class="reviews-2gis section-alt">
+<SectionShell id="reviews" class="reviews-widget section-alt">
   <div class="container-page relative z-[1]">
     <div class="mb-8 text-center" data-reveal>
       <h2 class="section-title">Отзывы клиентов</h2>
       <p class="section-subtitle mx-auto">Оценки в 2ГИС и Яндексе — реальные отзывы</p>
     </div>
 
-    <div class="reviews-2gis__viewport" data-reveal>
-      <div class="reviews-2gis__panel">
-        <iframe
-          id="big_light_70000001030029102"
-          title="Отзывы WorldCashbox в 2ГИС"
-          frameborder="0"
-          width="528"
-          height="824"
-          loading="lazy"
-          sandbox="allow-modals allow-forms allow-scripts allow-same-origin allow-popups allow-top-navigation-by-user-activation"
-        ></iframe>
+    <div class="reviews-widget__inner" data-reveal>
+      <div class="reviews-widget__badges">
+        {
+          REVIEW_BADGES.map((badge) => (
+            <div class:list={['reviews-widget__badge', `reviews-widget__badge--${badge.id}`]}>
+              <div class="reviews-widget__badge-copy">
+                <a
+                  href={badge.href}
+                  class="reviews-widget__badge-title"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {badge.title}
+                </a>
+                {badge.actionLabel && badge.actionHref && (
+                  <a
+                    href={badge.actionHref}
+                    class="reviews-widget__badge-action"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {badge.actionLabel}
+                  </a>
+                )}
+              </div>
+              <a
+                href={badge.href}
+                class="reviews-widget__badge-score"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${badge.title}: ${badge.rating}`}
+              >
+                <span class="reviews-widget__badge-rating">{badge.rating}</span>
+                {badge.id === '2gis' ? (
+                  <span class="reviews-widget__logo reviews-widget__logo--2gis" aria-hidden="true">
+                    2ГИС
+                  </span>
+                ) : (
+                  <span class="reviews-widget__logo reviews-widget__logo--yandex" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                      <path
+                        fill="#fc3f1d"
+                        d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"
+                      />
+                    </svg>
+                  </span>
+                )}
+              </a>
+              <div class="reviews-widget__stars" aria-label={`Оценка ${badge.rating} из 5`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <span
+                    class:list={[
+                      'reviews-widget__star',
+                      starFill(i, badge.stars) === 'full'
+                        ? 'reviews-widget__star--full'
+                        : 'reviews-widget__star--empty',
+                    ]}
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))
+        }
       </div>
+
+      <div class="reviews-widget__cards">
+        {
+          REVIEW_CARDS.map((card) => (
+            <article class="reviews-widget__card">
+              <header class="reviews-widget__card-head">
+                <div>
+                  <h3 class="reviews-widget__card-author">{card.author}</h3>
+                  <p class="reviews-widget__card-meta">
+                    {card.source} · {card.date}
+                  </p>
+                </div>
+                <div class="reviews-widget__stars" aria-label={`${card.stars} из 5`}>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <span
+                      class:list={[
+                        'reviews-widget__star',
+                        'reviews-widget__star--sm',
+                        starFill(i, card.stars) === 'full'
+                          ? 'reviews-widget__star--full'
+                          : 'reviews-widget__star--empty',
+                      ]}
+                    >
+                      ★
+                    </span>
+                  ))}
+                </div>
+              </header>
+              <p class="reviews-widget__card-text">{card.text}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <p class="reviews-widget__footer">
+        <a href={REVIEWS_2GIS_URL} target="_blank" rel="noopener noreferrer">
+          Все отзывы в 2ГИС
+        </a>
+      </p>
     </div>
   </div>
 </SectionShell>
 
-<script is:inline>
-  ((r, u) => {
-    const l = document.getElementById(r);
-    if (!l || !l.contentWindow) return;
-    l.contentWindow.document.open();
-    l.contentWindow.document.write(decodeURIComponent(escape(atob(u))));
-    l.contentWindow.document.close();
-  })(
-    'big_light_70000001030029102',
-    'PGhlYWQ+PHNjcmlwdCB0eXBlPSJ0ZXh0L2phdmFzY3JpcHQiPgogICAgd2luZG93Ll9fc2l6ZV9fPSdiaWcnOwogICAgd2luZG93Ll9fdGhlbWVfXz0nbGlnaHQnOwogICAgd2luZG93Ll9fYnJhbmNoSWRfXz0nNzAwMDAwMDEwMzAwMjkxMDInCiAgICB3aW5kb3cuX19vcmdJZF9fPSc3MDAwMDAwMTAzMDAyOTEwMScKICAgPC9zY3JpcHQ+PHNjcmlwdCBjcm9zc29yaWdpbj0iYW5vbnltb3VzIiB0eXBlPSJtb2R1bGUiIHNyYz0iaHR0cHM6Ly9kaXNrLjJnaXMuY29tL3dpZGdldC1jb25zdHJ1Y3Rvci9hc3NldHMvaWZyYW1lLmpzIj48L3NjcmlwdD48bGluayByZWw9Im1vZHVsZXByZWxvYWQiIGNyb3Nzb3JpZ2luPSJhbm9ueW1vdXMiIGhyZWY9Imh0dHBzOi8vZGlzay4yZ2lzLmNvbS93aWRnZXQtY29uc3RydWN0b3IvYXNzZXRzL2RlZmF1bHRzLmpzIj48bGluayByZWw9InN0eWxlc2hlZXQiIGNyb3Nzb3JpZ2luPSJhbm9ueW1vdXMiIGhyZWY9Imh0dHBzOi8vZGlzay4yZ2lzLmNvbS93aWRnZXQtY29uc3RydWN0b3IvYXNzZXRzL2RlZmF1bHRzLmNzcyI+PC9oZWFkPjxib2R5PjxkaXYgaWQ9ImlmcmFtZSI+PC9kaXY+PC9ib2R5Pg==',
-  );
-</script>
-
 <style>
-  .reviews-2gis__viewport {
-    display: flex;
-    justify-content: center;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+  .reviews-widget__inner {
+    max-width: 52rem;
+    margin-inline: auto;
   }
 
-  .reviews-2gis__panel {
-    flex: 0 0 auto;
-    max-width: 100%;
-    border-radius: 1rem;
+  .reviews-widget__badges {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .reviews-widget__badges {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .reviews-widget__badge {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 0.35rem 0.75rem;
+    align-items: start;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
     background: #fff;
-    overflow: hidden;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
-  .reviews-2gis__panel iframe {
+  .reviews-widget__badge:hover {
+    border-color: rgba(101, 163, 13, 0.35);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+
+  .reviews-widget__badge-copy {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .reviews-widget__badge-title {
     display: block;
-    max-width: 100%;
-    width: 528px;
-    height: 824px;
-    border: 0;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: #64748b;
+    text-decoration: none;
+  }
+
+  .reviews-widget__badge-action {
+    display: inline-block;
+    margin-top: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #16a34a;
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+
+  .reviews-widget__badge-score {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: center;
+    text-decoration: none;
+  }
+
+  .reviews-widget__badge-rating {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+
+  .reviews-widget__logo--2gis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.35rem;
+    height: 1.35rem;
+    padding: 0 0.35rem;
+    border-radius: 0.3rem;
+    background: #06b716;
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .reviews-widget__logo--yandex {
+    display: inline-flex;
+    line-height: 0;
+  }
+
+  .reviews-widget__stars {
+    grid-column: 1;
+    grid-row: 2;
+    display: inline-flex;
+    gap: 0.08rem;
+    line-height: 1;
+  }
+
+  .reviews-widget__star {
+    font-size: 0.95rem;
+    color: #d4d4d8;
+  }
+
+  .reviews-widget__star--full {
+    color: #f5a623;
+  }
+
+  .reviews-widget__star--sm {
+    font-size: 0.85rem;
+  }
+
+  .reviews-widget__cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .reviews-widget__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .reviews-widget__card {
+    padding: 1rem 1.1rem;
+    border-radius: 0.85rem;
+    background: #f3f4f6;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .reviews-widget__card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .reviews-widget__card-author {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .reviews-widget__card-meta {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+
+  .reviews-widget__card-text {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #334155;
+  }
+
+  .reviews-widget__footer {
+    margin: 1.1rem 0 0;
+    text-align: center;
+  }
+
+  .reviews-widget__footer a {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #334155;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+    text-decoration-color: rgba(51, 65, 85, 0.35);
+  }
+
+  .reviews-widget__footer a:hover {
+    color: var(--color-brand-700);
+    text-decoration-color: color-mix(in srgb, var(--color-brand-600) 60%, transparent);
+  }
+
+  html[data-theme='dark'] .reviews-widget__badge {
     background: #fff;
+  }
+
+  html[data-theme='dark'] .reviews-widget__footer a {
+    color: #cbd5e1;
   }
 </style>
