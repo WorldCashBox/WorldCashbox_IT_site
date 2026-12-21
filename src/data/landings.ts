@@ -77,7 +77,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   crm: {
     slug: 'crm',
     navLabel: 'CRM под вас',
-    title: 'CRM под ключ — внедрение и автоматизация продаж | WorldCashbox',
+    title: 'CRM под ключ — внедрение и автоматизация продаж | Цифробокс',
     description:
       'Внедряем CRM под ключ по всей России: Bitrix24, amoCRM и другие платформы. Воронки, роботы, интеграции, обучение. Типовой запуск ≈ 4 недели.',
     eyebrow: 'CRM · автоматизация · воронки · по всей России',
@@ -212,7 +212,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   bitrix24: {
     slug: 'bitrix24',
     navLabel: 'Bitrix24',
-    title: 'Интегратор Bitrix24 во Владивостоке — партнёр 1С-Битрикс | WorldCashbox',
+    title: 'Интегратор Bitrix24 во Владивостоке — партнёр 1С-Битрикс | Цифробокс',
     description:
       'Партнёр 1С-Битрикс (статус Бизнес): внедрение Bitrix24, CRM, роботы, интеграции и разработка. Владивосток, +7 (423) 279-97-59. Работаем по всей России.',
     eyebrow: 'Bitrix24 · партнёр 1С-Битрикс · статус Бизнес · Владивосток',
@@ -347,7 +347,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   development: {
     slug: 'development',
     navLabel: 'Разработка',
-    title: 'Разработка MVP и ПО на заказ — WorldCashbox',
+    title: 'Разработка MVP и ПО на заказ — Цифробокс',
     description:
       'Разрабатываем MVP мобильных и веб-приложений, модули, API и сервисы по всей России. От идеи до запуска и поддержки — своей командой.',
     eyebrow: 'Разработка · MVP · API · модули',
@@ -457,7 +457,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   websites: {
     slug: 'websites',
     navLabel: 'Сайты',
-    title: 'Корпоративный сайт под ключ: этапы и сроки | WorldCashbox',
+    title: 'Корпоративный сайт под ключ: этапы и сроки | Цифробокс',
     description:
       'Разработка корпоративных сайтов и лендингов по всей России: этапы, сроки 4–10 недель, дизайн, SEO-база и связка с CRM. Не на конструкторе.',
     eyebrow: 'Сайты · лендинги · корпоративные · этапы и сроки',
@@ -575,7 +575,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   bots: {
     slug: 'bots',
     navLabel: 'Боты',
-    title: 'Чат-боты Telegram и WhatsApp для бизнеса | WorldCashbox',
+    title: 'Чат-боты Telegram и WhatsApp для бизнеса | Цифробокс',
     description:
       'Telegram, WhatsApp и другие мессенджеры: боты для заявок, записи клиентов и продаж по всей России. Разрабатываем и интегрируем с CRM.',
     eyebrow: 'Telegram · WhatsApp · мессенджеры · CRM',
@@ -690,7 +690,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   ai: {
     slug: 'ai',
     navLabel: 'ИИ',
-    title: 'ИИ-консультант для сайта — внедрение под ключ | WorldCashbox',
+    title: 'ИИ-консультант для сайта — внедрение под ключ | Цифробокс',
     description:
       'ИИ-консультант для сайта: ответы по вашим материалам, сбор заявок и эскалация менеджеру. Внедрение по всей России. Попробуйте Александру на странице «Попробовать».',
     eyebrow: 'ИИ-консультант · сайт · CRM · автоматизация обращений',
@@ -805,7 +805,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   integrations: {
     slug: 'integrations',
     navLabel: 'Интеграции',
-    title: 'Интеграция CRM, 1С и сервисов — WorldCashbox',
+    title: 'Интеграция CRM, 1С и сервисов — Цифробокс',
     description:
       'Связываем CRM, 1С, телефонию, сайты, маркетплейсы и API по всей России. Проектируем и разрабатываем обмены данных под ключ.',
     eyebrow: '1С · API · CRM · телефония',
@@ -863,7 +863,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   amocrm: {
     slug: 'amocrm',
     navLabel: 'amoCRM',
-    title: 'Внедрение и разработка amoCRM — WorldCashbox',
+    title: 'Внедрение и разработка amoCRM — Цифробокс',
     description:
       'amoCRM под ключ по всей России: воронки, интеграции, виджеты и доработки. Настраиваем, обучаем и пишем код, когда коробки не хватает.',
     eyebrow: 'amoCRM · воронки · интеграции · разработка',
@@ -922,7 +922,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   '1c': {
     slug: '1c',
     navLabel: '1С',
-    title: 'Интеграция 1С с CRM и сервисами — WorldCashbox',
+    title: 'Интеграция 1С с CRM и сервисами — Цифробокс',
     description:
       'Связываем 1С:УТ, УНФ, ERP и другие конфигурации с CRM, сайтами и маркетплейсами. Проектируем и разрабатываем обмены по всей России.',
     eyebrow: '1С · CRM · склад · обмен данными',
@@ -981,7 +981,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   uchet: {
     slug: 'uchet',
     navLabel: 'Товароучёт',
-    title: 'Разработка товароучётных систем под ваши БП — WorldCashbox',
+    title: 'Разработка товароучётных систем под ваши БП — Цифробокс',
     description:
       'Разрабатываем товароучётные системы под ваши бизнес-процессы: общепит, алкоголь, розница и услуги. Не коробка «как у всех» — учёт под ваш контур.',
     eyebrow: 'Товароучёт · общепит · алкоголь · розница · услуги',
@@ -1040,7 +1040,7 @@ export const LANDING_PAGES: Record<string, LandingPage> = {
   markirovka: {
     slug: 'markirovka',
     navLabel: 'Маркировка',
-    title: 'Разработка ПО для задач маркировки — WorldCashbox',
+    title: 'Разработка ПО для задач маркировки — Цифробокс',
     description:
       'Разрабатываем программы и интеграции, которые закрывают проблемы маркировки: обмен с ГИС, сверки, автоматизация рутины. По всей России.',
     eyebrow: 'Маркировка · разработка · интеграции · автоматизация',
@@ -1105,7 +1105,7 @@ export const SERVICE_GROUPS = [
     slugs: ['crm', 'bitrix24', 'amocrm'],
   },
   {
-    title: 'Разработка и digital',
+    title: 'Разработка и цифровые сервисы',
     subtitle: 'Сайты, боты и ИИ под ваш процесс',
     slugs: ['development', 'websites', 'bots', 'ai'],
   },

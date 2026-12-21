@@ -8,7 +8,7 @@ const { class: className = '', variant = 'header' } = Astro.props;
 const iconSize = variant === 'footer' ? 32 : 36;
 ---
 
-<a href="/" class:list={['site-logo', `site-logo--${variant}`, className]}>
+<a href="/" class:list={['site-logo', `site-logo--${variant}`, className]} aria-label="Цифробокс">
   <span class="site-logo__mark" aria-hidden="true">
     <img
       src="/images/logo-icon-green.png"
@@ -21,7 +21,7 @@ const iconSize = variant === 'footer' ? 32 : 36;
     />
   </span>
   <span class="site-logo__text">
-    <span class="site-logo__world">World</span><span class="site-logo__cashbox">Cashbox</span>
+    <span class="site-logo__world">Цифро</span><span class="site-logo__cashbox">бокс</span>
   </span>
 </a>
 

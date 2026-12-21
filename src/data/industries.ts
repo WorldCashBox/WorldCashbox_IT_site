@@ -4,7 +4,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   restaurant: {
     slug: 'restaurant',
     navLabel: 'Общепит',
-    title: 'Автоматизация ресторанов и кафе — WorldCashbox',
+    title: 'Автоматизация ресторанов и кафе — Цифробокс',
     description:
       'CRM, интеграции и разработка для общепита по всей России: зал и кухня, товароучёт под БП, лояльность, связка с 1С и доставкой.',
     eyebrow: 'Рестораны · кафе · доставка · общепит',
@@ -64,7 +64,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   retail: {
     slug: 'retail',
     navLabel: 'Розница',
-    title: 'Автоматизация розничной торговли — WorldCashbox',
+    title: 'Автоматизация розничной торговли — Цифробокс',
     description:
       'CRM, 1С, маркировка и интеграции для магазинов и аптек по России. ОФД, ЕГАИС, «Честный знак» — связка учёта и продаж.',
     eyebrow: 'Магазины · аптеки · розница · маркировка',
@@ -124,7 +124,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   'service-business': {
     slug: 'service-business',
     navLabel: 'Сфера услуг',
-    title: 'Автоматизация бизнеса услуг — WorldCashbox',
+    title: 'Автоматизация бизнеса услуг — Цифробокс',
     description:
       'CRM, онлайн-запись и интеграции для салонов, клиник, сервисных компаний по России. График сотрудников, лояльность, учёт.',
     eyebrow: 'Салоны · сервис · запись · лояльность',
@@ -183,7 +183,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   ecommerce: {
     slug: 'ecommerce',
     navLabel: 'E-commerce',
-    title: 'Автоматизация интернет-магазина — WorldCashbox',
+    title: 'Автоматизация интернет-магазина — Цифробокс',
     description:
       'CRM, воронки, боты и интеграции для e-commerce по России. Заказы с сайта и маркетплейсов в единой системе продаж.',
     eyebrow: 'Интернет-магазин · маркетплейсы · воронка',
@@ -242,7 +242,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   edtech: {
     slug: 'edtech',
     navLabel: 'EdTech',
-    title: 'CRM и автоматизация для онлайн-школ — WorldCashbox',
+    title: 'CRM и автоматизация для онлайн-школ — Цифробокс',
     description:
       'Внедрение CRM для EdTech по России: заявки на курсы, WhatsApp, база студентов, воронка от лида до оплаты.',
     eyebrow: 'Онлайн-школы · курсы · EdTech',
@@ -301,7 +301,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   'b2b-sales': {
     slug: 'b2b-sales',
     navLabel: 'B2B и опт',
-    title: 'CRM для B2B и оптовых продаж — WorldCashbox',
+    title: 'CRM для B2B и оптовых продаж — Цифробокс',
     description:
       'Bitrix24, amoCRM и интеграции с 1С для опта и B2B по России: длинный цикл сделки, КП, отгрузки и контроль менеджеров.',
     eyebrow: 'Опт · дистрибуция · B2B · производство',
@@ -360,7 +360,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   'real-estate': {
     slug: 'real-estate',
     navLabel: 'Недвижимость',
-    title: 'CRM для агентств и застройщиков — WorldCashbox',
+    title: 'CRM для агентств и застройщиков — Цифробокс',
     description:
       'Bitrix24 и amoCRM для недвижимости по России: заявки с сайта и агрегаторов, показы, брони, сделки и контроль агентов.',
     eyebrow: 'Агентства · застройщики · аренда · коммерция',
@@ -419,7 +419,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   construction: {
     slug: 'construction',
     navLabel: 'Строительство',
-    title: 'CRM для строительства и девелопмента — WorldCashbox',
+    title: 'CRM для строительства и девелопмента — Цифробокс',
     description:
       'Bitrix24 и интеграции для строительных компаний, дистрибьюторов и девелоперов по России: заявки с сайта, сделки, снабжение и контроль менеджеров.',
     eyebrow: 'Стройматериалы · подрядчики · девелопмент · снабжение',
@@ -480,7 +480,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   logistics: {
     slug: 'logistics',
     navLabel: 'Логистика',
-    title: 'Автоматизация логистики и складов — WorldCashbox',
+    title: 'Автоматизация логистики и складов — Цифробокс',
     description:
       'CRM, 1С и интеграции для логистических компаний и складов по России: заявки, маршруты, статусы отгрузок и контроль менеджеров.',
     eyebrow: 'Склады · доставка · экспедирование · 3PL',
@@ -539,7 +539,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   manufacturing: {
     slug: 'manufacturing',
     navLabel: 'Производство',
-    title: 'CRM и автоматизация для производства — WorldCashbox',
+    title: 'CRM и автоматизация для производства — Цифробокс',
     description:
       'Bitrix24, 1С и интеграции для производственных компаний по России: B2B-продажи, заказы, снабжение и контроль отдела продаж.',
     eyebrow: 'Заводы · цеха · B2B · снабжение',
@@ -598,7 +598,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   medicine: {
     slug: 'medicine',
     navLabel: 'Медицина',
-    title: 'CRM для клиник и медцентров — WorldCashbox',
+    title: 'CRM для клиник и медцентров — Цифробокс',
     description:
       'Онлайн-запись, CRM и интеграции для клиник, стоматологий и медцентров по России: пациенты, напоминания, лояльность и учёт.',
     eyebrow: 'Клиники · стоматология · диагностика · запись',
@@ -658,7 +658,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   auto: {
     slug: 'auto',
     navLabel: 'Автобизнес',
-    title: 'CRM для автосалонов и сервисов — WorldCashbox',
+    title: 'CRM для автосалонов и сервисов — Цифробокс',
     description:
       'Bitrix24 и интеграции для автодилеров, автосервисов и СТО по России: лиды, тест-драйвы, сервисная запись и контроль менеджеров.',
     eyebrow: 'Автосалоны · СТО · сервис · запчасти',
@@ -717,7 +717,7 @@ export const INDUSTRY_PAGES: Record<string, LandingPage> = {
   hospitality: {
     slug: 'hospitality',
     navLabel: 'Отели и туризм',
-    title: 'CRM для отелей и туризма — WorldCashbox',
+    title: 'CRM для отелей и туризма — Цифробокс',
     description:
       'Автоматизация для отелей, гостиниц и туроператоров по России: бронирования, гости, лояльность и интеграции с PMS.',
     eyebrow: 'Отели · гостиницы · хостелы · туроператоры',

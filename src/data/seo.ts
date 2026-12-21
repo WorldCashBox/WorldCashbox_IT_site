@@ -72,7 +72,7 @@ export function getSeoDirectoryGroups(): SeoDirectoryGroup[] {
 export function buildOfferCatalogSchema() {
   return {
     '@type': 'OfferCatalog',
-    name: 'Услуги WorldCashbox Digital',
+    name: 'Услуги Цифробокс',
     itemListElement: Object.values(LANDING_PAGES).map((page, index) => ({
       '@type': 'OfferCatalog',
       name: page.schemaServiceType,

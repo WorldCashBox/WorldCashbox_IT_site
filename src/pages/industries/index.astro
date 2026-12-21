@@ -1,4 +1,4 @@
----
+﻿---
 import Layout from '@/layouts/Layout.astro';
 import PageHero from '@/components/ui/PageHero.astro';
 import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
@@ -24,7 +24,7 @@ const canonical = `${SITE.url}/industries`;
 
 const schemaGraph = [
   buildItemListSchema(
-    'Отрасли WorldCashbox Digital',
+    'Отрасли Цифробокс',
     Object.values(INDUSTRY_PAGES).map((page) => ({
       name: page.schemaServiceType,
       url: `${SITE.url}/industries/${page.slug}`,
@@ -41,7 +41,7 @@ const schemaGraph = [
 ---
 
 <Layout
-  title="CRM и автоматизация по отраслям — рестораны, розница, B2B, медицина | WorldCashbox"
+  title="CRM и автоматизация по отраслям — рестораны, розница, B2B, медицина | Цифробокс"
   description="Решения WorldCashbox для общепита, розницы, e-commerce, B2B, строительства, медицины, логистики, недвижимости, EdTech и сервиса. CRM и интеграции по всей России."
   canonical={canonical}
   schemaType="Article"

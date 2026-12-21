@@ -31,7 +31,7 @@ const faqSchema = {
 };
 
 const servicesList = buildItemListSchema(
-  'Услуги WorldCashbox Digital',
+  'Услуги Цифробокс',
   Object.values(LANDING_PAGES).map((page) => ({
     name: page.schemaServiceType,
     url: `${SITE.url}/services/${page.slug}`,
@@ -39,7 +39,7 @@ const servicesList = buildItemListSchema(
 );
 
 const industriesList = buildItemListSchema(
-  'Отрасли WorldCashbox Digital',
+  'Отрасли Цифробокс',
   Object.values(INDUSTRY_PAGES).map((page) => ({
     name: page.schemaServiceType,
     url: `${SITE.url}/industries/${page.slug}`,
@@ -47,7 +47,7 @@ const industriesList = buildItemListSchema(
 );
 
 const regionsList = buildItemListSchema(
-  'Города WorldCashbox Digital',
+  'Города Цифробокс',
   Object.values(REGION_PAGES).map((page) => ({
     name: page.schemaServiceType,
     url: `${SITE.url}/regions/${page.slug}`,

@@ -1,4 +1,4 @@
----
+﻿---
 import Layout from '@/layouts/Layout.astro';
 import PageHero from '@/components/ui/PageHero.astro';
 import PageHeroPanel from '@/components/ui/PageHeroPanel.astro';
@@ -24,7 +24,7 @@ const canonical = `${SITE.url}/regions`;
 
 const schemaGraph = [
   buildItemListSchema(
-    'Города WorldCashbox Digital',
+    'Города Цифробокс',
     Object.values(REGION_PAGES).map((page) => ({
       name: page.schemaServiceType,
       url: `${SITE.url}/regions/${page.slug}`,
@@ -41,7 +41,7 @@ const schemaGraph = [
 ---
 
 <Layout
-  title="CRM и автоматизация в городах России — Владивосток, Новосибирск, Пермь | WorldCashbox"
+  title="CRM и автоматизация в городах России — Владивосток, Новосибирск, Пермь | Цифробокс"
   description="WorldCashbox в Владивостоке, Хабаровске, Новосибирске, Екатеринбурге, Перми и других городах: CRM, сайты, интеграции и разработка. Офисы во Владивостоке и Перми."
   canonical={canonical}
   schemaType="Article"
@@ -51,7 +51,7 @@ const schemaGraph = [
     variant="hub"
     breadcrumbs={[{ label: 'Главная', href: '/' }, { label: 'Города' }]}
     kicker="Города · CRM · автоматизация · по России"
-    title="WorldCashbox"
+    title="Цифробокс"
     titleAccent="в вашем городе"
     lede="Офисы во Владивостоке и Перми. Digital-проекты ведём по Дальнему Востоку, Сибири, Уралу и Пермскому краю. Выберите город, чтобы увидеть услуги и формат работы."
     magnetic="subtle"

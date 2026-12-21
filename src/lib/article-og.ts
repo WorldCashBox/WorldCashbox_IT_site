@@ -102,7 +102,7 @@ export function renderArticleOgSvg(article: Pick<Article, 'title' | 'description
   <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#bg)"/>
   <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#glow)"/>
   <rect x="0" y="0" width="8" height="${OG_HEIGHT}" fill="#84cc16"/>
-  <text x="72" y="88" fill="#d9f99d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" font-weight="700" letter-spacing="0.04em">WORLDCASHBOX</text>
+  <text x="72" y="88" fill="#d9f99d" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" font-weight="700" letter-spacing="0.04em">ЦИФРОБОКС</text>
   <rect x="72" y="112" width="120" height="4" rx="2" fill="#65a30d"/>
   <rect x="72" y="148" width="132" height="40" rx="20" fill="#84cc16" fill-opacity="0.14" stroke="#a3e635" stroke-opacity="0.35"/>
   <text x="96" y="174" fill="#ecfccb" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="600">${escapeXml(tag)}</text>
