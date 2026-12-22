@@ -23,6 +23,7 @@ export type AssistantReply = {
 };
 
 export type AssistantSuggestionsResponse = {
+  name?: string;
   welcome: string;
   suggestions: AssistantSuggestion[];
 };

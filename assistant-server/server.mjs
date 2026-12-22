@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import './load-env.mjs';
-import { officeQueue, wizardId } from './office.mjs';
+import { officeBot, officeQueue, wizardId } from './office.mjs';
 import { chatWithAssistant, checkAssistantHealth, warmupAssistant } from './assistant-ai.mjs';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
@@ -27,6 +27,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const bot = officeBot(process.env.DIGITAL_OFFICE_TOKEN);
 const office = process.env.DIGITAL_OFFICE_TOKEN
   ? officeQueue(path.join(__dirname, '..', 'data', 'office-outbox'), process.env.DIGITAL_OFFICE_TOKEN)
   : null;
@@ -71,7 +72,7 @@ const CONTACT_TOPICS = {
 };
 
 const faq = JSON.parse(fs.readFileSync(path.join(__dirname, 'faq.json'), 'utf8'));
-const knowledgeBase = fs.readFileSync(path.join(__dirname, 'knowledge-base.md'), 'utf8');
+const knowledgeBase = office ? '' : fs.readFileSync(path.join(__dirname, 'knowledge-base.md'), 'utf8');
 const rateLimitBuckets = new Map();
 
 function trimAssistantAnswer(text) {
@@ -157,11 +158,20 @@ function matchFaqMessage(message) {
 }
 
 async function generateAssistantReply(message, history = []) {
+  const plan = await bot.decide(message, history);
+  const fallback = plan?.reply?.answer
+    ? {id: plan.reply.id, answer: plan.reply.answer, mood:'neutral', audioFile:null}
+    : null;
+  if (plan?.kind === 'answer' && fallback) return fallback;
+  if (office && !(plan?.kind === 'model' && plan.system && plan.user)) {
+    const {id, answer, audioFile, mood} = matchFaqMessage(message);
+    return {id, answer, audioFile, mood};
+  }
   try {
     const answer = trimAssistantAnswer(
       await chatWithAssistant({
-        system: SYSTEM_PROMPT,
-        user: buildUserMessage(knowledgeBase, message),
+        system: plan?.system || SYSTEM_PROMPT,
+        user: plan?.user || buildUserMessage(knowledgeBase, message),
         history,
       }),
     );
@@ -182,6 +192,7 @@ async function generateAssistantReply(message, history = []) {
     return reply;
   } catch (error) {
     console.warn('Assistant unavailable, FAQ fallback:', error instanceof Error ? error.message : error);
+    if (fallback) return fallback;
     const entry = matchFaqMessage(message);
     return {
       id: entry.id,
@@ -417,9 +428,9 @@ function validateContactPayload(data) {
   };
 }
 
-async function dispatchContactLead(payload) {
+async function dispatchContactLead(payload, conversationId) {
   const channels = [];
-  if (office) channels.push(['office', async () => office.enqueue(payload)]);
+  if (office) channels.push(['office', async () => office.enqueue({...payload, conversationId})]);
 
   if (isMailConfigured()) channels.push(['email', () => sendContactEmail(payload)]);
   if (isSabyConfigured()) {
@@ -482,7 +493,7 @@ async function handleContactPost(req, res, origin) {
       return;
     }
 
-    const dispatch = await dispatchContactLead(validated.payload);
+    const dispatch = await dispatchContactLead(validated.payload, validated.payload.source?.endsWith("#assistant") ? bot.conversation(req) : undefined);
 
     if (!dispatch.ok) {
       json(
@@ -616,12 +627,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/api/assistant/suggestions' && req.method === 'GET') {
+    const [profile, rules] = await Promise.all([bot.profile(), bot.suggestions()]);
+    res.setHeader('Cache-Control', 'private, no-store');
     json(
       res,
       200,
       {
-        welcome: faq.welcome,
-        suggestions: faq.entries
+        name: profile?.name || undefined,
+        welcome: profile?.welcome || faq.welcome,
+        suggestions: rules?.suggestions ?? faq.entries
           .filter((entry) => entry.id !== 'fallback')
           .map((entry) => ({
             id: entry.id,
@@ -651,6 +665,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const reply = await generateAssistantReply(message, history);
+      await bot.record(req, res, message, reply.answer);
       json(res, 200, reply, origin);
     } catch (error) {
       if (error instanceof Error && error.message === 'BODY_TOO_LARGE') {

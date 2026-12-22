@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,6 +12,7 @@ export function wizardId(session) {
 
 export function officeBody(p, id) {
   return {
+    ...(p.conversationId ? {conversationId:p.conversationId} : {}),
     external_id: id, formType: 'request', consent: null,
     name: p.name?.trim().slice(0,500) || 'Конструктор сайта',
     phone: p.phone || '', email: p.email || null, city: (p.city || '').slice(0,500),
@@ -53,4 +54,40 @@ export function officeQueue(dir, token, post = fetch) {
     return true;
   }
   return {enqueue, flush};
+}
+
+
+export function officeBot(token, post = fetch) {
+  function sign(value) {
+    return createHmac('sha256', token).update('digital-chat:' + value).digest('hex');
+  }
+  function conversation(req) {
+    const cookie = req.headers.cookie?.match(/(?:^|; *)__Host-digital-chat=([a-f0-9-]{36})[.](\d{13})[.]([a-f0-9]{64})(?:;|$)/);
+    if (!cookie || Number(cookie[2]) < Date.now()) return;
+    const expected = sign(cookie[1] + '.' + cookie[2]);
+    if (timingSafeEqual(Buffer.from(expected), Buffer.from(cookie[3]))) return cookie[1];
+  }
+  async function call(body, suffix = '') {
+    if (!token) return;
+    try {
+      const result = await post('http://127.0.0.1:8020/api/v1/chatbots/ingest/digital' + suffix, {
+        method: body ? 'POST' : 'GET', redirect:'error', signal:AbortSignal.timeout(1500),
+        headers:{'Content-Type':'application/json','X-Request-Org':'wcb',Authorization:'Bearer '+token},
+        body:body && JSON.stringify(body),
+      });
+      if (result.ok) return await result.json();
+    } catch { /* The local assistant stays available during Office outages. */ }
+  }
+  async function record(req,res,message,answer) {
+    if (!(await call())?.history_enabled) return;
+    const conversationId = conversation(req) || randomUUID();
+    const receipt = await call({external_id:randomUUID(),conversationId,message,answer});
+    if (!receipt?.created) return;
+    const value = conversationId + '.' + (Date.now()+1800000);
+    res.setHeader('Set-Cookie','__Host-digital-chat='+value+'.'+sign(value)+'; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax');
+  }
+  return {profile:()=>call(),record,conversation,
+    decide:(message,history)=>call({message,history:history.slice(-12)},'/resolve'),
+    suggestions:()=>call(undefined,'/suggestions'),
+  };
 }

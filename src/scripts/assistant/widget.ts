@@ -524,6 +524,8 @@ export function initAssistantWidget(root: HTMLElement): () => void {
 
   void fetchSuggestions()
     .then((payload) => {
+      const title = document.getElementById('assistant-title');
+      if (title && payload.name) title.textContent = payload.name;
       if (statusPill) {
         statusPill.dataset.state = 'idle';
         statusPill.textContent = STATE_LABELS.idle;
