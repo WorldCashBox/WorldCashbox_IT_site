@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import './load-env.mjs';
+import { officeQueue, wizardId } from './office.mjs';
 import { chatWithAssistant, checkAssistantHealth, warmupAssistant } from './assistant-ai.mjs';
 import { SYSTEM_PROMPT, buildUserMessage } from './prompt.mjs';
 import { synthesizeSpeech } from './tts.mjs';
@@ -25,6 +26,10 @@ import {
 } from './prompt-wizard.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const office = process.env.DIGITAL_OFFICE_TOKEN
+  ? officeQueue(path.join(__dirname, '..', 'data', 'office-outbox'), process.env.DIGITAL_OFFICE_TOKEN)
+  : null;
 
 const PORT = Number(process.env.ASSISTANT_PORT ?? 3100);
 const MAX_BODY_BYTES = Number(process.env.API_MAX_BODY_BYTES ?? 65536);
@@ -414,6 +419,7 @@ function validateContactPayload(data) {
 
 async function dispatchContactLead(payload) {
   const channels = [];
+  if (office) channels.push(['office', async () => office.enqueue(payload)]);
 
   if (isMailConfigured()) channels.push(['email', () => sendContactEmail(payload)]);
   if (isSabyConfigured()) {
@@ -566,6 +572,9 @@ const flushWizardLeads = createWizardCrmQueue({
   store: wizardStore,
   persist: persistWizard,
   senders: {
+    ...(office ? { office: session => office.enqueue({
+      ...wizardContactPayload(session), city: session.brief.city,
+    }, wizardId(session)) } : {}),
     ...(isSabyConfigured() ? { saby: async session => {
       const result = await createSabyLeadFromContact(wizardContactPayload(session));
       if (!result.ok) throw new Error(result.error);
@@ -799,6 +808,10 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Assistant API listening on http://127.0.0.1:${PORT}`);
+  if (office) {
+    void office.flush();
+    setInterval(office.flush, 30000).unref();
+  }
   void flushWizardEmails();
   setInterval(() => void flushWizardEmails(), 60_000).unref();
   void flushWizardLeads();

@@ -18,3 +18,4 @@ __pycache__/
 
 deploy/*.local.txt
 deploy/ga4-measurement-id.local.txt
+data/office-outbox/
