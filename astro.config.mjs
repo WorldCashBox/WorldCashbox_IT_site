@@ -2,10 +2,8 @@ import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import { NOINDEX_PATHS } from './src/data/site.ts';
+import { isSitemapExcludedPath } from './src/data/site.ts';
 import { toCanonicalUrl } from './src/lib/canonical.ts';
-
-const noindexSet = new Set(NOINDEX_PATHS);
 
 export default defineConfig({
   site: 'https://digital.worldcashbox.ru',
@@ -19,8 +17,7 @@ export default defineConfig({
       customPages: ['https://digital.worldcashbox.ru/blog'],
       filter: (page) => {
         try {
-          const pathname = new URL(page).pathname.replace(/\/+$/, '') || '/';
-          return !noindexSet.has(pathname) && !noindexSet.has(`${pathname}/`);
+          return !isSitemapExcludedPath(new URL(page).pathname);
         } catch {
           return true;
         }

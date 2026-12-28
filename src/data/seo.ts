@@ -27,6 +27,31 @@ export const SEO_GEO = {
   icbm: '43.115542, 131.885494',
 } as const;
 
+const REGION_GEO: Record<string, { region: string; placename: string; position: string; icbm: string }> = {
+  vladivostok: { region: 'RU-PRI', placename: 'Владивосток', position: '43.115542;131.885494', icbm: '43.115542, 131.885494' },
+  khabarovsk: { region: 'RU-KHA', placename: 'Хабаровск', position: '48.482700;135.083800', icbm: '48.482700, 135.083800' },
+  blagoveshchensk: { region: 'RU-AMU', placename: 'Благовещенск', position: '50.290700;127.527200', icbm: '50.290700, 127.527200' },
+  novosibirsk: { region: 'RU-NVS', placename: 'Новосибирск', position: '55.008400;82.935700', icbm: '55.008400, 82.935700' },
+  krasnoyarsk: { region: 'RU-KYA', placename: 'Красноярск', position: '56.015300;92.893200', icbm: '56.015300, 92.893200' },
+  irkutsk: { region: 'RU-IRK', placename: 'Иркутск', position: '52.287000;104.305000', icbm: '52.287000, 104.305000' },
+  omsk: { region: 'RU-OMS', placename: 'Омск', position: '54.988500;73.324200', icbm: '54.988500, 73.324200' },
+  ekaterinburg: { region: 'RU-SVE', placename: 'Екатеринбург', position: '56.838900;60.605700', icbm: '56.838900, 60.605700' },
+  perm: { region: 'RU-PER', placename: 'Пермь', position: '58.010500;56.250200', icbm: '58.010500, 56.250200' },
+};
+
+function seoPathname(pathname: string) {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return path.endsWith('.html') ? path.slice(0, -'.html'.length) || '/' : path;
+}
+
+export function resolveSeoGeo(pathname: string) {
+  const slug = seoPathname(pathname).split('/').filter(Boolean);
+  if (slug[0] === 'regions' && slug[1] && REGION_GEO[slug[1]]) {
+    return REGION_GEO[slug[1]];
+  }
+  return SEO_GEO;
+}
+
 export type SeoDirectoryGroup = {
   title: string;
   description: string;
@@ -107,6 +132,7 @@ export function buildOrganizationSchema() {
     '@type': 'Organization',
     '@id': `${SITE.url}/#organization`,
     name: SITE.name,
+    alternateName: ['WorldCashbox', 'WorldCashbox Digital'],
     url: SITE.url,
     logo: new URL('/favicon.png', SITE.url).href,
     email: SITE.email,

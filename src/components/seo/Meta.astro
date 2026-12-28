@@ -13,7 +13,7 @@ interface Props {
 }
 
 import { SITE } from '@/data/site';
-import { SEO_GEO } from '@/data/seo';
+import { resolveSeoGeo } from '@/data/seo';
 import { toCanonicalUrl } from '@/lib/canonical';
 
 const {
@@ -35,6 +35,7 @@ const fullOgImage = new URL(ogImage, SITE.url).href;
 const robotsContent = noindex
   ? 'noindex, nofollow'
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const geo = resolveSeoGeo(Astro.url.pathname);
 ---
 
 <meta charset="UTF-8" />
@@ -50,10 +51,10 @@ const robotsContent = noindex
 <meta name="author" content={SITE.name} />
 <meta name="theme-color" content="#0f766e" />
 <meta name="format-detection" content="telephone=yes" />
-<meta name="geo.region" content={SEO_GEO.region} />
-<meta name="geo.placename" content={SEO_GEO.placename} />
-<meta name="geo.position" content={SEO_GEO.position} />
-<meta name="ICBM" content={SEO_GEO.icbm} />
+<meta name="geo.region" content={geo.region} />
+<meta name="geo.placename" content={geo.placename} />
+<meta name="geo.position" content={geo.position} />
+<meta name="ICBM" content={geo.icbm} />
 
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

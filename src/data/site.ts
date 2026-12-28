@@ -354,13 +354,27 @@ export const NOINDEX_PATHS = [
   '/vladivostok/',
   '/privacy',
   '/privacy/',
+  '/search',
+  '/search/',
+  '/create',
+  '/create/',
   '/prototypes',
   '/prototypes/',
   '/prototypes/enterprise-trust',
   '/prototypes/enterprise-trust/',
   '/prototypes/tech-studio',
   '/prototypes/tech-studio/',
+  '/prototypes/flagship-fold',
+  '/prototypes/flagship-fold/',
 ] as const;
+
+/** Служебные разделы, которые не должны попадать в sitemap */
+export function isSitemapExcludedPath(pathname: string): boolean {
+  const raw = pathname.replace(/\/+$/, '') || '/';
+  const path = raw.endsWith('.html') ? raw.slice(0, -'.html'.length) || '/' : raw;
+  if (NOINDEX_PATHS.some((item) => item.replace(/\/+$/, '') === path)) return true;
+  return path.startsWith('/prototypes') || path === '/search' || path === '/create' || path.startsWith('/api');
+}
 
 export const REDIRECTS: Record<string, string> = {
   '/vladivostok': '/regions/vladivostok',
